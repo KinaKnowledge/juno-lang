@@ -3,9 +3,9 @@ import * as path_module from 'https://deno.land/std@0.110.0/path/mod.ts'
 export const path=path_module;
 
 
-// Build Time: 2025-03-13 05:29:35
-// Version: 2025.03.13.05.29
-export const DLISP_ENV_VERSION='2025.03.13.05.29';
+// Build Time: 2026-11-29 09:12:07
+// Version: 2026.11.29.09.12
+export const DLISP_ENV_VERSION='2026.11.29.09.12';
 
 
 
@@ -3749,18 +3749,6 @@ export async function init_dlisp(Environment)  {
 },"repl":{ "name":"repl","fn_args":"(instream outstream opts)","description":["=:+","Implements a Read-Eval-Print for Juno.  This function takes ","an input stream, an output stream, and an optional options object ","and starts up a continuously running loop that waits for input ","and, once a fully closed expression is received, evaluates it ","and returns the result on the output stream.  The options object ","will affect the behavior of the REPL: <br><br>","raw:boolean:false:If raw mode is true, no prompt will be emitted ","into the output stream.<br>","prompt:function|string:the prompt to display when the REPL is ready ","for input.  If no values are given the default prompt is displayed ","which contains the current namespace and an arrow to indicate ","ready for input.<br>","subprompt:function|string::When a form isn't complete, and the user ","has pressed return, the subprompt is displayed until the form is closed.<br>","sigint_message:string:If the SIGINT signal is received, the prompt for the ","REPL to display.<br>","output_processor:function::The function to call when the REPL has received output ","from the evaluation process.  This function can be used to encode or otherwise ","package the return value for consumption by the output stream.<br>","use_console:boolean:false:If true, the output is sent to the console, as opposed ","to the direct output stream. <br>"],"usage":["input:stream","output:stream","options:object"],"tags":["repl","eval","read","output"],"requires":["either","resolve_path","*env_config*","is_function?","is_string?","current_namespace","join","map","range","length","range_inc","warn","reader","add","push","prepend","first","pop","*namespace*","$","$$","second","$$$"],"externals":["Uint8Array","Deno","TextDecoder","TextEncoder","prompt","JSON","console","Error","LispSyntaxError"],"source_name":"./src/repl.lisp"
 },"set_repl":{ "name":"set_repl","fn_args":"(key value)","description":"Given a configuration key and a value, sets the provided REPL config key to the value.","usage":["key:string","value:*"],"tags":["repl","config"],"requires":["set_path","*env_config*"],"externals":["Uint8Array","Deno","TextDecoder","TextEncoder","prompt","JSON","console","Error","LispSyntaxError"],"source_name":"./src/repl.lisp"
 },"repl_config":{ "name":"repl_config","fn_args":"[]","description":["=:+","Returns the environment configuration options that are ","available for the repl and their current settings."],"tags":["repl","config"],"usage":[],"requires":["add","resolve_path","*env_config*"],"externals":["Uint8Array","Deno","TextDecoder","TextEncoder","prompt","JSON","console","Error","LispSyntaxError"],"source_name":"./src/repl.lisp"
-},"*repl_run*":{ "requires":[],"externals":["Uint8Array","Deno","TextDecoder","TextEncoder","prompt","JSON","console","Error","LispSyntaxError"],"source_name":"./src/repl.lisp"
-},"$":{ "requires":[],"externals":["Uint8Array","Deno","TextDecoder","TextEncoder","prompt","JSON","console","Error","LispSyntaxError"],"source_name":"./src/repl.lisp"
-},"$$":{ "requires":[],"externals":["Uint8Array","Deno","TextDecoder","TextEncoder","prompt","JSON","console","Error","LispSyntaxError"],"source_name":"./src/repl.lisp"
-},"$$$":{ "requires":[],"externals":["Uint8Array","Deno","TextDecoder","TextEncoder","prompt","JSON","console","Error","LispSyntaxError"],"source_name":"./src/repl.lisp"
-},"path":{ "is_import":true,"initializer":["=:import",["=:path"],"https://deno.land/std@0.110.0/path/mod.ts"],"source_name":"pkg/base-io.lisp"
-},"write_text_file":{ "description":"Given a string path to a filename, an argument containing the string of text to be written, and an optional options argument write the file to the filesystem.<br><br>.The WriteFileOptions corresponds to the Deno WriteFileOptions interface","usage":["filepath:string","textdata:string","options:WriteFileOptions"],"tags":["file","write","io","text","string"],"initializer":["=:bind","=:Deno.writeTextFile","=:Deno"],"requires":["Deno","EvalError","JSON","Uint8Array"],"source_name":"pkg/base-io.lisp"
-},"load":{ "name":"load","fn_args":"(filename)","description":["=:+","Compile and load the contents of the specified lisp filename (including path) into the Lisp environment. ","The file contents are expected to be Lisp source code in text format."],"tags":["compile","read","io","file"],"usage":["filename:string"],"requires":["path","evaluate","read_text_file"],"externals":["Deno","EvalError","JSON","Uint8Array"],"source_name":"pkg/base-io.lisp"
-},"with_fs_events":{ "eval_when":{ "compile_time":true
-},"name":"with_fs_events","macro":true,"fn_args":"[(event_binding location) body]","description":["=:+","This function sets up a watcher scope for events on a filesystem. ","The symbol passed to the event_binding is bound to new events that occur ","at the provided location.  Once an event occurs, the body forms are executed."],"usage":["event_binding:symbol","location:string","body:array"],"tags":["file","filesystem","events","io","watch"],"requires":[],"externals":["Deno","EvalError","JSON","Uint8Array"],"source_name":"pkg/base-io.lisp"
-},"compile_buffer":{ "name":"compile_buffer","fn_args":"(input_buffer export_function_name options)","description":["=:+","Given an input lisp file, and an optional initalizer function name and options ","object, compile the lisp file into a javascript file. The options object will ","allow the specification of an output path and filename, given by the key ","output_file.  If the initializer function isn't specified it is named ","initializer, which when used with load, will be automatically called ","one the file is loaded.  Otherwise the initializer function should be ","called when after dynamically importing, using dynamic_import. If the ","options object is to be used, with a default initializer, nil should be ","used as a placeholder for the initializer_function name.<br><br>","Options are as follows:<br><br>","js_headers: array: If provided, this is an array of strings that represent","lines to be inserted at the top of the file.","include_source: boolean: If provided will append the block forms and ","expressions within the text as comments.","output_file: string: If provided the path and filename of the compiled ","javascript file to be produced.","include_boilerplate: boolean: If set to false explicity, the boilerplate","code will be not be included in the build.","<br><br>","NOTE: this function's API is unstable and subject to change due to ","the early phase of this language."],"usage":["input_file:string","initializer_function:string?","options:object?"],"tags":["compile","environment","building","javascript","lisp","file","export"],"requires":["add","is_object?","map","pairs","length","scan_str","push","is_array?","compiler","warn","contains?","is_string?","join","not","write_text_file","success"],"externals":["Date","RegExp","SyntaxError","console","JSON"],"source_name":"src/build-tools.lisp"
-},"compile_file":{ "name":"compile_file","fn_args":"(lisp_file export_function_name options)","requires":["path","read_text_file","read_lisp","compile_buffer","add"],"externals":["Date","RegExp","SyntaxError","console","JSON"],"source_name":"src/build-tools.lisp"
-},"rebuild_env":{ "name":"rebuild_env","fn_args":"(opts)","description":["=:+","Builds the lisp environment from the Lisp sources and produces the Javascript output files ","necessary for initializing the environment. Options: <br>","source_dir:string:The directory of the Lisp sources, the default is './src'.<br>","output_dir:string:The directory to where the output Javascript files are placed.  The default is './js'.<br>","include_source:boolean:If true, the compiler will include comments of the lisp source (not fully supported yet).<br>","version_tag:string:A string based label signifying the text to use as the version.  If not specified, the version ","tag uses the format year.month.day.hour.minute.<br>"],"usage":["options:object?"],"tags":["compile","export","build","environment","javascript"],"requires":["date_components","not","blank?","join","formatted_date","path","*namespace*","push","success","compile_file"],"externals":["Date","RegExp","SyntaxError","console","JSON"],"source_name":"src/build-tools.lisp"
 },"if_undefined":{ "eval_when":{ "compile_time":true
 },"name":"if_undefined","macro":true,"fn_args":"(value replacer)","description":"If the first value is undefined, return the second value","usage":["value:*","replacer:*"],"requires":[],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"src/core-ext.lisp"
 },"str":{ "name":"str","fn_args":"[\"&\" \"args\"]","description":"Joins arguments into a single string separated by spaces and returns a single string.","usage":["arg0:string","argn:string"],"tags":["string","join","text"],"requires":["slice","join"],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"src/core-ext.lisp"
@@ -3847,7 +3835,7 @@ export async function init_dlisp(Environment)  {
 },"camel_case_to_lower":{ "name":"camel_case_to_lower","fn_args":"(val)","usage":[],"description":"Given a camel case string such as camelCase, returns the equivalent lowercase/underscore: camel_case.","tags":["text","string","conversion","lowercase","uppercase"],"requires":["join","map","is_upper?","lowercase","is_lower?","split"],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"src/core-ext.lisp"
 },"scan_list":{ "name":"scan_list","fn_args":"(regex container)","description":["=:+","Scans a list for the provided regex expression and returns the indexes in the list where it is found.  ","The provided regex expression can be a plain string or a RegExp object."],"usage":["regex:string","container:list"],"tags":["search","index","list","regex","array","string"],"requires":["not","sub_type","is_string?","push"],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"src/core-ext.lisp"
 },"gather_up_prop":{ "name":"gather_up_prop","fn_args":"(key values)","usage":["key:string","values:array|object"],"description":"Given a key and an object or array of objects, return all the values associated with the provided key.","tags":["key","property","objects","iteration"],"requires":["is_array?","no_empties","map","gather_up_prop","is_object?"],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"src/core-ext.lisp"
-},"sum_up_prop":{ "name":"sum_up_prop","fn_args":"(key values)","usage":["key:string","values:array|object"],"description":"Given a key and an object or array of objects, return the total sum amount of the given key.","tags":["sum","key","property","objects","iteration"],"requires":["sum","flatten","gather_up_prop"],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"src/core-ext.lisp"
+},"sum_up_prop":{ "name":"sum_up_prop","fn_args":"(key values)","usage":["key:string","values:array|object"],"description":"Given a key and an object or array of objects, return the total sum amount of the given key.","tags":["sum","key","property","objects","iteration"],"requires":["add","flatten","gather_up_prop"],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"src/core-ext.lisp"
 },"scan_for":{ "name":"scan_for","fn_args":"(non_nil_prop list_of_objects)","description":"Given a property name and a list of objects, find the first object with the non-nil property value specified by non_nil_prop. Returns the value of the non-nil property.","usage":["non_nil_prop:string","list_of_objects:array"],"tags":["find","scan","object","list","array","value"],"requires":[],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"src/core-ext.lisp"
 },"make_sort_buckets":{ "name":"make_sort_buckets","fn_args":"[]","usage":[],"description":["=:+","Called with no arguments, this function returns a function that when called with a ","category and a value, will store that value under the category name in an array, ","which acts as an accumulator of items for that category.  In this mode, the function ","returns the passed item to be stored.<br><br>","When the returned function is called with no arguments, the function returns the ","object containing all passed categories as its keys, with the values being the accumulated","items passed in previous calls."],"tags":["objects","accumulator","values","sorting","categorize","categorization","buckets"],"requires":["push"],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"src/core-ext.lisp"
 },"bytes_from_int_16":{ "requires":[],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"src/core-ext.lisp"
@@ -3868,15 +3856,27 @@ export async function init_dlisp(Environment)  {
 },"unload_core_ext":{ "name":"unload_core_ext","fn_args":"[]","requires":["log"],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"src/core-ext.lisp"
 },"documentation_coverage":{ "name":"documentation_coverage","fn_args":"(ns)","description":["=:+","This function returns the coverage details for the documentation of ","global symbols by assessing how many descriptions are registered as part of a ","namespace's symbol meta data.  The lower the coverage score the less documented ","a namespace is.  The returned data is contained in an object with the total ","symbol count, the coverage ratio (number-of-documented-symbols / ","total-symbols), the amounts of good and missing documentation and the symbols ","grouped as arrays that represent completed and missing documentation ","respectively. "],"usage":["namespace:?string"],"tags":["documentation","coverage","help","namespace"],"requires":["push","pairs"],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"src/core-ext.lisp"
 },"cksum":{ "name":"cksum","fn_args":"(data algorithm)","description":["=:+","The `cksum` function returns a digest string for a ","given `string` or `ArrayBuffer` .  An optional algorithm argument can be ","provided which should be one of the values allowed by ","the `SubtleCrypto` library.  These are `SHA-1` , `SHA-256` , `SHA-384` , ","and `SHA-512` .  `SHA-256` is the default, if the specific algorithm to use ","isn't provided.<br>Example:```(cksum \"The quick brown fox jumped over the lazy ","dog.\")```<br><br>Returns:```\"68b1282b91de2c054c36629cb8dd447f12f096d3e3c587978dc2248444633483\"```<br>"],"usage":["data:string|ArrayBuffer","algorithm:string"],"tags":["crypto","digest","checksum","string","ArrayBuffer"],"requires":["is_string?","sub_type","join","map"],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"src/core-ext.lisp"
+},"*repl_run*":{ "requires":[],"externals":["Uint8Array","Deno","TextDecoder","TextEncoder","prompt","JSON","console","Error","LispSyntaxError"],"source_name":"./src/repl.lisp"
+},"$":{ "requires":[],"externals":["Uint8Array","Deno","TextDecoder","TextEncoder","prompt","JSON","console","Error","LispSyntaxError"],"source_name":"./src/repl.lisp"
+},"$$":{ "requires":[],"externals":["Uint8Array","Deno","TextDecoder","TextEncoder","prompt","JSON","console","Error","LispSyntaxError"],"source_name":"./src/repl.lisp"
+},"$$$":{ "requires":[],"externals":["Uint8Array","Deno","TextDecoder","TextEncoder","prompt","JSON","console","Error","LispSyntaxError"],"source_name":"./src/repl.lisp"
+},"path":{ "is_import":true,"initializer":["=:import",["=:path"],"https://deno.land/std@0.110.0/path/mod.ts"],"source_name":"pkg/base-io.lisp"
+},"write_text_file":{ "description":"Given a string path to a filename, an argument containing the string of text to be written, and an optional options argument write the file to the filesystem.<br><br>.The WriteFileOptions corresponds to the Deno WriteFileOptions interface","usage":["filepath:string","textdata:string","options:WriteFileOptions"],"tags":["file","write","io","text","string"],"initializer":["=:bind","=:Deno.writeTextFile","=:Deno"],"requires":["Deno","EvalError","JSON","Uint8Array"],"source_name":"pkg/base-io.lisp"
+},"load":{ "name":"load","fn_args":"(filename)","description":["=:+","Compile and load the contents of the specified lisp filename (including path) into the Lisp environment. ","The file contents are expected to be Lisp source code in text format."],"tags":["compile","read","io","file"],"usage":["filename:string"],"requires":["path","evaluate","read_text_file"],"externals":["Deno","EvalError","JSON","Uint8Array"],"source_name":"pkg/base-io.lisp"
+},"with_fs_events":{ "eval_when":{ "compile_time":true
+},"name":"with_fs_events","macro":true,"fn_args":"[(event_binding location) body]","description":["=:+","This function sets up a watcher scope for events on a filesystem. ","The symbol passed to the event_binding is bound to new events that occur ","at the provided location.  Once an event occurs, the body forms are executed."],"usage":["event_binding:symbol","location:string","body:array"],"tags":["file","filesystem","events","io","watch"],"requires":[],"externals":["Deno","EvalError","JSON","Uint8Array"],"source_name":"pkg/base-io.lisp"
+},"compile_buffer":{ "name":"compile_buffer","fn_args":"(input_buffer export_function_name options)","description":["=:+","Given an input lisp file, and an optional initalizer function name and options ","object, compile the lisp file into a javascript file. The options object will ","allow the specification of an output path and filename, given by the key ","output_file.  If the initializer function isn't specified it is named ","initializer, which when used with load, will be automatically called ","one the file is loaded.  Otherwise the initializer function should be ","called when after dynamically importing, using dynamic_import. If the ","options object is to be used, with a default initializer, nil should be ","used as a placeholder for the initializer_function name.<br><br>","Options are as follows:<br><br>","js_headers: array: If provided, this is an array of strings that represent","lines to be inserted at the top of the file.","include_source: boolean: If provided will append the block forms and ","expressions within the text as comments.","output_file: string: If provided the path and filename of the compiled ","javascript file to be produced.","include_boilerplate: boolean: If set to false explicity, the boilerplate","code will be not be included in the build.","<br><br>","NOTE: this function's API is unstable and subject to change due to ","the early phase of this language."],"usage":["input_file:string","initializer_function:string?","options:object?"],"tags":["compile","environment","building","javascript","lisp","file","export"],"requires":["add","is_object?","map","pairs","length","scan_str","push","is_array?","compiler","warn","contains?","is_string?","join","not","write_text_file","success"],"externals":["Date","RegExp","SyntaxError","console","JSON"],"source_name":"src/build-tools.lisp"
+},"compile_file":{ "name":"compile_file","fn_args":"(lisp_file export_function_name options)","requires":["path","read_text_file","read_lisp","compile_buffer","add"],"externals":["Date","RegExp","SyntaxError","console","JSON"],"source_name":"src/build-tools.lisp"
+},"rebuild_env":{ "name":"rebuild_env","fn_args":"(opts)","description":["=:+","Builds the lisp environment from the Lisp sources and produces the Javascript output files ","necessary for initializing the environment. Options: <br>","source_dir:string:The directory of the Lisp sources, the default is './src'.<br>","output_dir:string:The directory to where the output Javascript files are placed.  The default is './js'.<br>","include_source:boolean:If true, the compiler will include comments of the lisp source (not fully supported yet).<br>","version_tag:string:A string based label signifying the text to use as the version.  If not specified, the version ","tag uses the format year.month.day.hour.minute.<br>"],"usage":["options:object?"],"tags":["compile","export","build","environment","javascript"],"requires":["date_components","not","blank?","join","formatted_date","path","*namespace*","push","success","compile_file"],"externals":["Date","RegExp","SyntaxError","console","JSON"],"source_name":"src/build-tools.lisp"
 },"save_file":{ "name":"save_file","fn_args":"(filename array_buffer)","description":["=:+","<br><br>Given an pathname as a string, either relative or absolute, and an ","`array_buffer`, writes the provided array buffer as an unsigned 8 bit integer ","array to the target path.  Returns the total amount of bytes written. "],"tags":["io","save","write","binary"],"usage":["filename:string","array_buffer:ArrayBuffer"],"requires":["assert","is_string?"],"externals":["Deno","EvalError","JSON","Uint8Array"],"source_name":"pkg/base-io.lisp"
 },"*lz_string_contents*":{ "requires":["read_text_file"],"externals":[],"source_name":"pkg/lz-string.juno"
 },"LZString":{ "initializer":["=:eval",["=:function",[],["=:javascript"," {// Copyright (c) 2013 Pieroxy <pieroxy@pieroxy.net>\n// This work is free. You can redistribute it and/or modify it\n// under the terms of the WTFPL, Version 2\n// For more information see LICENSE.txt or http://www.wtfpl.net/\n//\n// For more information, the home page:\n// http://pieroxy.net/blog/pages/lz-string/testing.html\n//\n// LZ-based compression algorithm, version 1.4.4\n\n\n// private property\nvar f = String.fromCharCode;\nvar keyStrBase64 = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=\";\nvar keyStrUriSafe = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$\";\nvar baseReverseDic = {};\n\nfunction getBaseValue(alphabet, character) {\n  if (!baseReverseDic[alphabet]) {\n    baseReverseDic[alphabet] = {};\n    for (var i=0 ; i<alphabet.length ; i++) {\n      baseReverseDic[alphabet][alphabet.charAt(i)] = i;\n    }\n  }\n  return baseReverseDic[alphabet][character];\n}\n\nconst LZString = {\n  compressToBase64 : function (input) {\n    if (input == null) return \"\";\n    var res = LZString._compress(input, 6, function(a){return keyStrBase64.charAt(a);});\n    switch (res.length % 4) { // To produce valid Base64\n    default: // When could this happen ?\n    case 0 : return res;\n    case 1 : return res+\"===\";\n    case 2 : return res+\"==\";\n    case 3 : return res+\"=\";\n    }\n  },\n\n  decompressFromBase64 : function (input) {\n    if (input == null) return \"\";\n    if (input == \"\") return null;\n    return LZString._decompress(input.length, 32, function(index) { return getBaseValue(keyStrBase64, input.charAt(index)); });\n  },\n\n  compressToUTF16 : function (input) {\n    if (input == null) return \"\";\n    return LZString._compress(input, 15, function(a){return f(a+32);}) + \" \";\n  },\n\n  decompressFromUTF16: function (compressed) {\n    if (compressed == null) return \"\";\n    if (compressed == \"\") return null;\n    return LZString._decompress(compressed.length, 16384, function(index) { return compressed.charCodeAt(index) - 32; });\n  },\n\n  //compress into uint8array (UCS-2 big endian format)\n  compressToUint8Array: function (uncompressed) {\n    var compressed = LZString.compress(uncompressed);\n    var buf=new Uint8Array(compressed.length*2); // 2 bytes per character\n\n    for (var i=0, TotalLen=compressed.length; i<TotalLen; i++) {\n      var current_value = compressed.charCodeAt(i);\n      buf[i*2] = current_value >>> 8;\n      buf[i*2+1] = current_value % 256;\n    }\n    return buf;\n  },\n\n  //decompress from uint8array (UCS-2 big endian format)\n  decompressFromUint8Array:function (compressed) {\n    if (compressed===null || compressed===undefined){\n        return LZString.decompress(compressed);\n    } else {\n        var buf=new Array(compressed.length/2); // 2 bytes per character\n        for (var i=0, TotalLen=buf.length; i<TotalLen; i++) {\n          buf[i]=compressed[i*2]*256+compressed[i*2+1];\n        }\n\n        var result = [];\n        buf.forEach(function (c) {\n          result.push(f(c));\n        });\n        return LZString.decompress(result.join(''));\n\n    }\n\n  },\n\n\n  //compress into a string that is already URI encoded\n  compressToEncodedURIComponent: function (input) {\n    if (input == null) return \"\";\n    return LZString._compress(input, 6, function(a){return keyStrUriSafe.charAt(a);});\n  },\n\n  //decompress from an output of compressToEncodedURIComponent\n  decompressFromEncodedURIComponent:function (input) {\n    if (input == null) return \"\";\n    if (input == \"\") return null;\n    input = input.replace(/ /g, \"+\");\n    return LZString._decompress(input.length, 32, function(index) { return getBaseValue(keyStrUriSafe, input.charAt(index)); });\n  },\n\n  compress: function (uncompressed) {\n    return LZString._compress(uncompressed, 16, function(a){return f(a);});\n  },\n  _compress: function (uncompressed, bitsPerChar, getCharFromInt) {\n    if (uncompressed == null) return \"\";\n    var i, value,\n        context_dictionary= {},\n        context_dictionaryToCreate= {},\n        context_c=\"\",\n        context_wc=\"\",\n        context_w=\"\",\n        context_enlargeIn= 2, // Compensate for the first entry which should not count\n        context_dictSize= 3,\n        context_numBits= 2,\n        context_data=[],\n        context_data_val=0,\n        context_data_position=0,\n        ii;\n\n    for (ii = 0; ii < uncompressed.length; ii += 1) {\n      context_c = uncompressed.charAt(ii);\n      if (!Object.prototype.hasOwnProperty.call(context_dictionary,context_c)) {\n        context_dictionary[context_c] = context_dictSize++;\n        context_dictionaryToCreate[context_c] = true;\n      }\n\n      context_wc = context_w + context_c;\n      if (Object.prototype.hasOwnProperty.call(context_dictionary,context_wc)) {\n        context_w = context_wc;\n      } else {\n        if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate,context_w)) {\n          if (context_w.charCodeAt(0)<256) {\n            for (i=0 ; i<context_numBits ; i++) {\n              context_data_val = (context_data_val << 1);\n              if (context_data_position == bitsPerChar-1) {\n                context_data_position = 0;\n                context_data.push(getCharFromInt(context_data_val));\n                context_data_val = 0;\n              } else {\n                context_data_position++;\n              }\n            }\n            value = context_w.charCodeAt(0);\n            for (i=0 ; i<8 ; i++) {\n              context_data_val = (context_data_val << 1) | (value&1);\n              if (context_data_position == bitsPerChar-1) {\n                context_data_position = 0;\n                context_data.push(getCharFromInt(context_data_val));\n                context_data_val = 0;\n              } else {\n                context_data_position++;\n              }\n              value = value >> 1;\n            }\n          } else {\n            value = 1;\n            for (i=0 ; i<context_numBits ; i++) {\n              context_data_val = (context_data_val << 1) | value;\n              if (context_data_position ==bitsPerChar-1) {\n                context_data_position = 0;\n                context_data.push(getCharFromInt(context_data_val));\n                context_data_val = 0;\n              } else {\n                context_data_position++;\n              }\n              value = 0;\n            }\n            value = context_w.charCodeAt(0);\n            for (i=0 ; i<16 ; i++) {\n              context_data_val = (context_data_val << 1) | (value&1);\n              if (context_data_position == bitsPerChar-1) {\n                context_data_position = 0;\n                context_data.push(getCharFromInt(context_data_val));\n                context_data_val = 0;\n              } else {\n                context_data_position++;\n              }\n              value = value >> 1;\n            }\n          }\n          context_enlargeIn--;\n          if (context_enlargeIn == 0) {\n            context_enlargeIn = Math.pow(2, context_numBits);\n            context_numBits++;\n          }\n          delete context_dictionaryToCreate[context_w];\n        } else {\n          value = context_dictionary[context_w];\n          for (i=0 ; i<context_numBits ; i++) {\n            context_data_val = (context_data_val << 1) | (value&1);\n            if (context_data_position == bitsPerChar-1) {\n              context_data_position = 0;\n              context_data.push(getCharFromInt(context_data_val));\n              context_data_val = 0;\n            } else {\n              context_data_position++;\n            }\n            value = value >> 1;\n          }\n\n\n        }\n        context_enlargeIn--;\n        if (context_enlargeIn == 0) {\n          context_enlargeIn = Math.pow(2, context_numBits);\n          context_numBits++;\n        }\n        // Add wc to the dictionary.\n        context_dictionary[context_wc] = context_dictSize++;\n        context_w = String(context_c);\n      }\n    }\n\n    // Output the code for w.\n    if (context_w !== \"\") {\n      if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate,context_w)) {\n        if (context_w.charCodeAt(0)<256) {\n          for (i=0 ; i<context_numBits ; i++) {\n            context_data_val = (context_data_val << 1);\n            if (context_data_position == bitsPerChar-1) {\n              context_data_position = 0;\n              context_data.push(getCharFromInt(context_data_val));\n              context_data_val = 0;\n            } else {\n              context_data_position++;\n            }\n          }\n          value = context_w.charCodeAt(0);\n          for (i=0 ; i<8 ; i++) {\n            context_data_val = (context_data_val << 1) | (value&1);\n            if (context_data_position == bitsPerChar-1) {\n              context_data_position = 0;\n              context_data.push(getCharFromInt(context_data_val));\n              context_data_val = 0;\n            } else {\n              context_data_position++;\n            }\n            value = value >> 1;\n          }\n        } else {\n          value = 1;\n          for (i=0 ; i<context_numBits ; i++) {\n            context_data_val = (context_data_val << 1) | value;\n            if (context_data_position == bitsPerChar-1) {\n              context_data_position = 0;\n              context_data.push(getCharFromInt(context_data_val));\n              context_data_val = 0;\n            } else {\n              context_data_position++;\n            }\n            value = 0;\n          }\n          value = context_w.charCodeAt(0);\n          for (i=0 ; i<16 ; i++) {\n            context_data_val = (context_data_val << 1) | (value&1);\n            if (context_data_position == bitsPerChar-1) {\n              context_data_position = 0;\n              context_data.push(getCharFromInt(context_data_val));\n              context_data_val = 0;\n            } else {\n              context_data_position++;\n            }\n            value = value >> 1;\n          }\n        }\n        context_enlargeIn--;\n        if (context_enlargeIn == 0) {\n          context_enlargeIn = Math.pow(2, context_numBits);\n          context_numBits++;\n        }\n        delete context_dictionaryToCreate[context_w];\n      } else {\n        value = context_dictionary[context_w];\n        for (i=0 ; i<context_numBits ; i++) {\n          context_data_val = (context_data_val << 1) | (value&1);\n          if (context_data_position == bitsPerChar-1) {\n            context_data_position = 0;\n            context_data.push(getCharFromInt(context_data_val));\n            context_data_val = 0;\n          } else {\n            context_data_position++;\n          }\n          value = value >> 1;\n        }\n\n\n      }\n      context_enlargeIn--;\n      if (context_enlargeIn == 0) {\n        context_enlargeIn = Math.pow(2, context_numBits);\n        context_numBits++;\n      }\n    }\n\n    // Mark the end of the stream\n    value = 2;\n    for (i=0 ; i<context_numBits ; i++) {\n      context_data_val = (context_data_val << 1) | (value&1);\n      if (context_data_position == bitsPerChar-1) {\n        context_data_position = 0;\n        context_data.push(getCharFromInt(context_data_val));\n        context_data_val = 0;\n      } else {\n        context_data_position++;\n      }\n      value = value >> 1;\n    }\n\n    // Flush the last char\n    while (true) {\n      context_data_val = (context_data_val << 1);\n      if (context_data_position == bitsPerChar-1) {\n        context_data.push(getCharFromInt(context_data_val));\n        break;\n      }\n      else context_data_position++;\n    }\n    return context_data.join('');\n  },\n\n  decompress: function (compressed) {\n    if (compressed == null) return \"\";\n    if (compressed == \"\") return null;\n    return LZString._decompress(compressed.length, 32768, function(index) { return compressed.charCodeAt(index); });\n  },\n\n  _decompress: function (length, resetValue, getNextValue) {\n    var dictionary = [],\n        next,\n        enlargeIn = 4,\n        dictSize = 4,\n        numBits = 3,\n        entry = \"\",\n        result = [],\n        i,\n        w,\n        bits, resb, maxpower, power,\n        c,\n        data = {val:getNextValue(0), position:resetValue, index:1};\n\n    for (i = 0; i < 3; i += 1) {\n      dictionary[i] = i;\n    }\n\n    bits = 0;\n    maxpower = Math.pow(2,2);\n    power=1;\n    while (power!=maxpower) {\n      resb = data.val & data.position;\n      data.position >>= 1;\n      if (data.position == 0) {\n        data.position = resetValue;\n        data.val = getNextValue(data.index++);\n      }\n      bits |= (resb>0 ? 1 : 0) * power;\n      power <<= 1;\n    }\n\n    switch (next = bits) {\n      case 0:\n          bits = 0;\n          maxpower = Math.pow(2,8);\n          power=1;\n          while (power!=maxpower) {\n            resb = data.val & data.position;\n            data.position >>= 1;\n            if (data.position == 0) {\n              data.position = resetValue;\n              data.val = getNextValue(data.index++);\n            }\n            bits |= (resb>0 ? 1 : 0) * power;\n            power <<= 1;\n          }\n        c = f(bits);\n        break;\n      case 1:\n          bits = 0;\n          maxpower = Math.pow(2,16);\n          power=1;\n          while (power!=maxpower) {\n            resb = data.val & data.position;\n            data.position >>= 1;\n            if (data.position == 0) {\n              data.position = resetValue;\n              data.val = getNextValue(data.index++);\n            }\n            bits |= (resb>0 ? 1 : 0) * power;\n            power <<= 1;\n          }\n        c = f(bits);\n        break;\n      case 2:\n        return \"\";\n    }\n    dictionary[3] = c;\n    w = c;\n    result.push(c);\n    while (true) {\n      if (data.index > length) {\n        return \"\";\n      }\n\n      bits = 0;\n      maxpower = Math.pow(2,numBits);\n      power=1;\n      while (power!=maxpower) {\n        resb = data.val & data.position;\n        data.position >>= 1;\n        if (data.position == 0) {\n          data.position = resetValue;\n          data.val = getNextValue(data.index++);\n        }\n        bits |= (resb>0 ? 1 : 0) * power;\n        power <<= 1;\n      }\n\n      switch (c = bits) {\n        case 0:\n          bits = 0;\n          maxpower = Math.pow(2,8);\n          power=1;\n          while (power!=maxpower) {\n            resb = data.val & data.position;\n            data.position >>= 1;\n            if (data.position == 0) {\n              data.position = resetValue;\n              data.val = getNextValue(data.index++);\n            }\n            bits |= (resb>0 ? 1 : 0) * power;\n            power <<= 1;\n          }\n\n          dictionary[dictSize++] = f(bits);\n          c = dictSize-1;\n          enlargeIn--;\n          break;\n        case 1:\n          bits = 0;\n          maxpower = Math.pow(2,16);\n          power=1;\n          while (power!=maxpower) {\n            resb = data.val & data.position;\n            data.position >>= 1;\n            if (data.position == 0) {\n              data.position = resetValue;\n              data.val = getNextValue(data.index++);\n            }\n            bits |= (resb>0 ? 1 : 0) * power;\n            power <<= 1;\n          }\n          dictionary[dictSize++] = f(bits);\n          c = dictSize-1;\n          enlargeIn--;\n          break;\n        case 2:\n          return result.join('');\n      }\n\n      if (enlargeIn == 0) {\n        enlargeIn = Math.pow(2, numBits);\n        numBits++;\n      }\n\n      if (dictionary[c]) {\n        entry = dictionary[c];\n      } else {\n        if (c === dictSize) {\n          entry = w + w.charAt(0);\n        } else {\n          return null;\n        }\n      }\n      result.push(entry);\n\n      // Add w+entry[0] to the dictionary.\n      dictionary[dictSize++] = w + entry.charAt(0);\n      enlargeIn--;\n\n      w = entry;\n\n      if (enlargeIn == 0) {\n        enlargeIn = Math.pow(2, numBits);\n        numBits++;\n      }\n\n    }\n  }\n};\nreturn LZString;\n\n\n\n\n}"]]],"license":"Copyright (c) 2013 Pieroxy <pieroxy@pieroxy.net>\nThis work is free. You can redistribute it and/or modify it\nunder the terms of the WTFPL, Version 2\nFor more information see LICENSE.txt or http://www.wtfpl.net/\n\nFor more information, the home page:\nhttp://pieroxy.net/blog/pages/lz-string/testing.html","requires":["*lz_string_contents*"],"source_name":"pkg/lz-string.juno"
-},"*log_subscribers*":{ "requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent"],"source_name":"pkg/server_env.juno"
-},"saved_log_fn":{ "requires":["core/log"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent"],"source_name":"pkg/server_env.juno"
-},"logger":{ "name":"logger","fn_args":"[\"&\" args]","requires":["slice","formatted_date","map","push","pairs","*log_subscribers*","delete_prop","core/*log_subscribers*"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent"],"source_name":"pkg/server_env.juno"
-},"*env_skeleton*":{ "requires":["reader","read_text_file"],"externals":["ReferenceError","console"],"source_name":"pkg/save_env.juno"
-},"save_environment":{ "name":"save_environment","fn_args":"(options)","description":["=:+","The `save_environment` function is a server-side convenience function ","that wraps the lower level `save_env` function.  The function checks that the ","`build-tools` and the `base-io` feature have been installed in the image, sets ","up the initializer call for the core environment and then calls the `save_env` ","function to save the namespace.  The `save_env` call return value is returned ","from this function.<br>#### Options <br><br>save_as:string - If provided, the ","emitted image state file will be written with this name, as opposed to the ","value located at the path ","`*env_config*.export.save_path`.<br>do_not_include:array - Any symbols that ","shoudn't be included in the image can be listed here.  <br><br>  "],"usage":["options:object"],"tags":["state","save","image","export","environment","dehydrate","serialize"],"requires":["current_namespace","split_by","assert","is_function?","set_namespace","not","contains?","*env_config*","evaluate","read_text_file","to_object","set_path","is_string?","is_array?","first","resolve_path","make_path","core/save_env","namespaces","pairs","core/namespace_declarations","add"],"externals":["ReferenceError","console"],"source_name":"pkg/save_env.juno"
-},"*on_environment_ready*":{ "name":"*on_environment_ready*","fn_args":"[]","requires":["repl"],"externals":["ReferenceError","console"],"source_name":"pkg/save_env.juno"
+},"*log_subscribers*":{ "requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent","global"],"source_name":"pkg/server_env.juno"
+},"saved_log_fn":{ "requires":["core/log"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent","global"],"source_name":"pkg/server_env.juno"
+},"logger":{ "name":"logger","fn_args":"[\"&\" args]","requires":["slice","formatted_date","map","push","pairs","*log_subscribers*","delete_prop","core/*log_subscribers*"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent","global"],"source_name":"pkg/server_env.juno"
+},"*env_skeleton*":{ "requires":["reader","read_text_file"],"externals":["global","ReferenceError","console"],"source_name":"pkg/save_env.juno"
+},"save_environment":{ "name":"save_environment","fn_args":"(options)","description":["=:+","The `save_environment` function is a server-side convenience function ","that wraps the lower level `save_env` function.  The function checks that the ","`build-tools` and the `base-io` feature have been installed in the image, sets ","up the initializer call for the core environment and then calls the `save_env` ","function to save the namespace.  The `save_env` call return value is returned ","from this function.<br>#### Options <br><br>save_as:string - If provided, the ","emitted image state file will be written with this name, as opposed to the ","value located at the path ","`*env_config*.export.save_path`.<br>do_not_include:array - Any symbols that ","shoudn't be included in the image can be listed here.  <br><br>  "],"usage":["options:object"],"tags":["state","save","image","export","environment","dehydrate","serialize"],"requires":["current_namespace","split_by","assert","is_function?","set_namespace","not","contains?","*env_config*","evaluate","read_text_file","to_object","set_path","is_string?","is_array?","first","resolve_path","make_path","core/save_env","namespaces","pairs","core/namespace_declarations","add"],"externals":["global","ReferenceError","console"],"source_name":"pkg/save_env.juno"
+},"*on_environment_ready*":{ "name":"*on_environment_ready*","fn_args":"[]","requires":["repl"],"externals":["global","ReferenceError","console"],"source_name":"pkg/save_env.juno"
 }
 } 
 })(),declarations:{
@@ -3886,7 +3886,7 @@ export async function init_dlisp(Environment)  {
 },config:{
     export:{
         save_path:"js/juno.js",default_namespace:"user",include_source:false,save_executable:"bin/juno"
-    },features:["compiler","repl","io","Deno","build-tools","core-ext","system","http_server","http_client","*env_skeleton*"],build:"2025.03.13.05.29",imports:await ( async function(){
+    },features:["compiler","repl","core-ext","io","Deno","build-tools","system","http_server","http_client","*env_skeleton*"],build:"2026.11.29.09.11",imports:await ( async function(){
         let __obj__304=new Object();
         __obj__304["user/path"]={
             symbol:"path",namespace:"user",location:"https://deno.land/std@0.110.0/path/mod.ts"
@@ -5758,7 +5758,7 @@ export async function init_dlisp(Environment)  {
                                     }
                                 })()
                             }
-                        };__obj__1["*env_config*"]={export:{save_path:"js/juno.js",default_namespace:"user",include_source:false,save_executable:"bin/juno"},features:["compiler","repl","io","Deno","build-tools","core-ext","system","http_server","http_client","*env_skeleton*"],build:"2025.03.13.05.29",imports:await ( async function(){let __obj__2=new Object();__obj__2["user/path"]={symbol:"path",namespace:"user",location:"https://deno.land/std@0.110.0/path/mod.ts"};return __obj__2;})(),repl:new Object(),http_services:{listen_on_start:false,port:56432,address:"localhost",base_directory:"./"}};__obj__1["create_namespace"]=async function(name,options,defer_initialization) {
+                        };__obj__1["*env_config*"]={export:{save_path:"js/juno.js",default_namespace:"user",include_source:false,save_executable:"bin/juno"},features:["compiler","repl","core-ext","io","Deno","build-tools","system","http_server","http_client","*env_skeleton*"],build:"2026.11.29.09.11",imports:await ( async function(){let __obj__2=new Object();__obj__2["user/path"]={symbol:"path",namespace:"user",location:"https://deno.land/std@0.110.0/path/mod.ts"};return __obj__2;})(),repl:new Object(),http_services:{listen_on_start:false,port:56432,address:"localhost",base_directory:"./"}};__obj__1["create_namespace"]=async function(name,options,defer_initialization) {
                                 return await async function(){
                                     if (check_true (await not((name instanceof String || typeof name==='string')))) {
                                         throw new TypeError("namespace name must be a string");
@@ -12149,16 +12149,16 @@ return await (async function() {
                                     return await (async function() {
                                         let __for_body__310=async function(req) {
                                             {
-                                                let _expr_29150;
+                                                let _expr_6232;
                                                 let req_sym;
                                                 let req_ns;
                                                 let explicit;
-                                                _expr_29150=await (async function(){
+                                                _expr_6232=await (async function(){
                                                      return await (await Environment.get_global("decomp_symbol"))(req,name) 
                                                 })();
-                                                req_sym=(_expr_29150 && _expr_29150["0"]);
-                                                req_ns=(_expr_29150 && _expr_29150["1"]);
-                                                explicit=(_expr_29150 && _expr_29150["2"]);
+                                                req_sym=(_expr_6232 && _expr_6232["0"]);
+                                                req_ns=(_expr_6232 && _expr_6232["1"]);
+                                                explicit=(_expr_6232 && _expr_6232["2"]);
                                                 if (check_true ((req_ns&& await (await Environment.get_global("not"))((req===symname))&& await (await Environment.get_global("not"))(await (await Environment.get_global("contains?"))(req,invalids))))){
                                                     {
                                                         if (check_true (await (await Environment.get_global("not"))((req_ns===name)))){
@@ -15655,7 +15655,7 @@ return await (async function() {
                 };
                 let special;
                 let local;
-                let global;
+                let global_val;
                 let val;
                 {
                     symname=await (async function(){
@@ -15687,7 +15687,7 @@ return await (async function() {
                     ;
                     special=(ref&& symname&& await contains_ques_(symname,await conj(["unquotem","quotem"],await (await Environment.get_global("keys"))(op_lookup))));
                     local=(await not(special)&& await not(is_literal_ques_)&& symname&& ref&& await get_ctx_val(ctx,symname));
-                    global=(await not(special)&& await not(is_literal_ques_)&& ref&& symname&& await get_lisp_ctx(ctx,symname));
+                    global_val=(await not(special)&& await not(is_literal_ques_)&& ref&& symname&& await get_lisp_ctx(ctx,symname));
                     val=await (async function(){
                          return await async function(){
                             if (check_true (is_literal_ques_)) {
@@ -15700,8 +15700,8 @@ return await (async function() {
                                 return name
                             } else if (check_true (local)) {
                                 return local
-                            } else if (check_true ((await not((global===undefined))&& await not((global===NOT_FOUND))))) {
-                                return global
+                            } else if (check_true ((await not((global_val===undefined))&& await not((global_val===NOT_FOUND))))) {
+                                return global_val
                             } else if (check_true ((symname===name))) {
                                 return name
                             }
@@ -15722,8 +15722,8 @@ return await (async function() {
                                     return "literal"
                                 } else if (check_true (local)) {
                                     return await sub_type(local)
-                                } else if (check_true (await not((undefined==global)))) {
-                                    return await sub_type(global)
+                                } else if (check_true (await not((undefined==global_val)))) {
+                                    return await sub_type(global_val)
                                 } else if (check_true ((ref&& symname))) {
                                     return "unbound"
                                 } else if (check_true ((name===undefined))) {
@@ -15765,7 +15765,7 @@ return await (async function() {
                             } else {
                                 return false
                             }
-                        })(),local:(local|| null),global:((await not((undefined===global))&& await not((NOT_FOUND===global)))|| null)
+                        })(),local:(local|| null),global:((await not((undefined===global_val))&& await not((NOT_FOUND===global_val)))|| null)
                     }
                 }
             };
@@ -24456,6 +24456,2272 @@ return await (async function() {
     return await (await Environment.get_global("add"))({
         backtrace:false,raw_mode:false,output_processor:false
     },(await (await Environment.get_global("resolve_path"))(["repl"],(await Environment.get_global("*env_config*")))|| new Object()))
+};__obj__1["if_undefined"]=async function(value,replacer) {
+        return ["=:if",["=:==","=:undefined",value],replacer,value]
+    };__obj__1["str"]=async function(...args) {
+    args=await (await Environment.get_global("slice"))(args,0);
+    return (args).join(" ")
+};__obj__1["COPY_DATA"]=null;__obj__1["on_nil"]=async function(nil_form,value) {
+    return ["=:let",[["=:v",value]],["=:if",["=:eq","=:v","=:nil"],nil_form,"=:v"]]
+};__obj__1["on_empty"]=async function(on_empty_form,value) {
+    return ["=:let",[["=:v",value]],["=:if",["=:or",["=:eq","=:v","=:nil"],["=:and",["=:is_array?","=:v"],["=:==",0,["=:length","=:v"]]],["=:and",["=:is_object?","=:v"],["=:==",["=:length","=:v"],0]]],on_empty_form,"=:v"]]
+};__obj__1["sum"]=async function(vals) {
+    return ["=:apply","=:add",vals]
+};__obj__1["options_and_args"]=async function(arg_array) {
+    return await async function(){
+        if (check_true ((arg_array&& (arg_array instanceof Array)))) {
+            {
+                if (check_true ((await (await Environment.get_global("type"))((arg_array && arg_array["0"]))==="object"))){
+                    return await (async function(){
+                        let __array_op_rval__1=(arg_array && arg_array["0"]);
+                         if (__array_op_rval__1 instanceof Function){
+                            return await __array_op_rval__1(await (await Environment.get_global("slice"))(arg_array,1)) 
+                        } else {
+                            return [__array_op_rval__1,await (await Environment.get_global("slice"))(arg_array,1)]
+                        }
+                    })()
+                } else {
+                    return [null,arg_array]
+                }
+            }
+        } else {
+            return [null,arg_array]
+        }
+    } ()
+};__obj__1["enum"]=async function(value_list) {
+    let e=new Object();
+    ;
+    let i=-1;
+    ;
+    await (await Environment.get_global("assert"))((value_list instanceof Array),"Value_list must be an array");
+    await (async function() {
+        let __for_body__4=async function(v) {
+            return await async function(){
+                e[v]=i+=1;
+                return e;
+                
+            }()
+        };
+        let __array__5=[],__elements__3=value_list;
+        let __BREAK__FLAG__=false;
+        for(let __iter__2 in __elements__3) {
+            __array__5.push(await __for_body__4(__elements__3[__iter__2]));
+            if(__BREAK__FLAG__) {
+                 __array__5.pop();
+                break;
+                
+            }
+        }return __array__5;
+         
+    })();
+    return e
+};__obj__1["gen_id"]=async function(prefix) {
+    return (""+ prefix+ "_"+ await Date.now())
+};__obj__1["macros"]=async function() {
+    let __collector;
+    let __result;
+    let __action;
+    __collector=[];
+    __result=null;
+    __action=async function(v) {
+        if (check_true ((v && v["1"] && v["1"]["macro"]))){
+            return (v && v["0"])
+        }
+    };
+    ;
+    await (async function() {
+        let __for_body__9=async function(__item) {
+            __result=await __action(__item);
+            if (check_true (__result)){
+                return (__collector).push(__result)
+            }
+        };
+        let __array__10=[],__elements__8=await (await Environment.get_global("pairs"))(Environment.definitions);
+        let __BREAK__FLAG__=false;
+        for(let __iter__7 in __elements__8) {
+            __array__10.push(await __for_body__9(__elements__8[__iter__7]));
+            if(__BREAK__FLAG__) {
+                 __array__10.pop();
+                break;
+                
+            }
+        }return __array__10;
+         
+    })();
+    return __collector
+};__obj__1["pluck"]=async function(fields,data) {
+    return ["=:each",data,fields]
+};__obj__1["objects_from_list"]=async function(key_path,objects) {
+    let obj;
+    let __path__11= async function(){
+        return await (async function(){
+            if (check_true ((key_path instanceof Array))){
+                return key_path
+            } else {
+                return await (async function(){
+                    let __array_op_rval__12=key_path;
+                     if (__array_op_rval__12 instanceof Function){
+                        return await __array_op_rval__12() 
+                    } else {
+                        return [__array_op_rval__12]
+                    }
+                })()
+            }
+        })()
+    };
+    {
+        obj=new Object();
+        let path=await __path__11();
+        ;
+        await (async function() {
+            let __for_body__15=async function(o) {
+                return await async function(){
+                    obj[await (await Environment.get_global("resolve_path"))(path,o)]=o;
+                    return obj;
+                    
+                }()
+            };
+            let __array__16=[],__elements__14=objects;
+            let __BREAK__FLAG__=false;
+            for(let __iter__13 in __elements__14) {
+                __array__16.push(await __for_body__15(__elements__14[__iter__13]));
+                if(__BREAK__FLAG__) {
+                     __array__16.pop();
+                    break;
+                    
+                }
+            }return __array__16;
+             
+        })();
+        return obj
+    }
+};__obj__1["pairs_from_list"]=async function(value_list,size) {
+    let container;
+    let mod_size;
+    let pset;
+    let count;
+    container=[];
+    size=(size|| 2);
+    mod_size=(size- 1);
+    pset=[];
+    count=0;
+    await (async function() {
+        let __for_body__20=async function(item) {
+            (pset).push(item);
+            if (check_true ((mod_size===(count% size)))){
+                {
+                    (container).push(pset);
+                    pset=[]
+                }
+            };
+            return count+=1
+        };
+        let __array__21=[],__elements__19=value_list;
+        let __BREAK__FLAG__=false;
+        for(let __iter__18 in __elements__19) {
+            __array__21.push(await __for_body__20(__elements__19[__iter__18]));
+            if(__BREAK__FLAG__) {
+                 __array__21.pop();
+                break;
+                
+            }
+        }return __array__21;
+         
+    })();
+    if (check_true ((await (await Environment.get_global("length"))(pset)>0))){
+        (container).push(pset)
+    };
+    return container
+};__obj__1["reorder_keys"]=async function(key_list,obj) {
+    let objkeys;
+    let rval;
+    let __values__22= async function(){
+        return await (async function(){
+             return await (await Environment.get_global("nth"))(key_list,obj) 
+        })()
+    };
+    {
+        objkeys=await (await Environment.get_global("keys"))(obj);
+        rval=new Object();
+        let values=await __values__22();
+        ;
+        return await (await Environment.get_global("to_object"))(await (async function(){
+             return await (await Environment.get_global("pairs_from_list"))(await (async function(){
+                 return await (await Environment.get_global("interlace"))(key_list,values) 
+            })()) 
+        })())
+    }
+};__obj__1["only"]=async function(fields,data) {
+    return await async function(){
+        if (check_true ((data instanceof Array))) {
+            return await (await Environment.get_global("map"))(async function(v) {
+                return await (await Environment.get_global("reorder_keys"))(fields,v)
+            },data)
+        } else if (check_true ((data instanceof Object))) {
+            return await (await Environment.get_global("reorder_keys"))(fields,data)
+        } else {
+            return data
+        }
+    } ()
+};__obj__1["from_universal_time"]=function(seconds) {
+        let d;
+        let ue;
+        d=new Date(0);
+        ue=(seconds- 2208988800);
+         d["setUTCSeconds"].call(d,ue);
+        return d
+    };__obj__1["+="]=async function(...args) {
+    let symbol;
+    symbol=(args && args["0"]);
+    args=await (await Environment.get_global("slice"))(args,1);
+    return ["=:=",].concat(symbol,[["=:+",symbol,].concat(args)])
+};__obj__1["minmax_index"]=async function(container) {
+    let value_found=false;
+    ;
+    let idx_small=null;
+    ;
+    let idx_largest=null;
+    ;
+    let idx=0;
+    ;
+    let smallest=(await Environment.get_global("MAX_SAFE_INTEGER"));
+    ;
+    let biggest=(-1* (await Environment.get_global("MAX_SAFE_INTEGER")));
+    ;
+    if (check_true ((container&& (container instanceof Array)&& (await (await Environment.get_global("length"))(container)>0)))){
+        {
+            await (async function() {
+                let __for_body__30=async function(value) {
+                    return (await (await Environment.get_global("is_number?"))(value)&& await (async function(){
+                        value_found=true;
+                        if (check_true ((value<smallest))){
+                            {
+                                smallest=value;
+                                idx_small=idx
+                            }
+                        };
+                        if (check_true ((value>biggest))){
+                            {
+                                biggest=value;
+                                idx_largest=idx
+                            }
+                        };
+                        return idx+=1
+                    })())
+                };
+                let __array__31=[],__elements__29=container;
+                let __BREAK__FLAG__=false;
+                for(let __iter__28 in __elements__29) {
+                    __array__31.push(await __for_body__30(__elements__29[__iter__28]));
+                    if(__BREAK__FLAG__) {
+                         __array__31.pop();
+                        break;
+                        
+                    }
+                }return __array__31;
+                 
+            })();
+            if (check_true (value_found)){
+                return await (async function(){
+                    let __array_op_rval__32=idx_small;
+                     if (__array_op_rval__32 instanceof Function){
+                        return await __array_op_rval__32(idx_largest) 
+                    } else {
+                        return [__array_op_rval__32,idx_largest]
+                    }
+                })()
+            } else {
+                return null
+            }
+        }
+    } else {
+        return null
+    }
+};__obj__1["invert_pairs"]=async function(value) {
+    if (check_true ((value instanceof Array))){
+        return await (await Environment.get_global("map"))(async function(v) {
+            return await (async function(){
+                let __array_op_rval__33=(v && v["1"]);
+                 if (__array_op_rval__33 instanceof Function){
+                    return await __array_op_rval__33((v && v["0"])) 
+                } else {
+                    return [__array_op_rval__33,(v && v["0"])]
+                }
+            })()
+        },value)
+    } else {
+        throw new Error("invert_pairs passed a non-array value");
+        
+    }
+};__obj__1["noop"]=async function(val) {
+    return val
+};__obj__1["apply_list_to_list"]=async function(operator,list1,list2) {
+    return await (await Environment.get_global("map"))(async function(val,idx) {
+        return await (async function(){
+            let __array_op_rval__34=operator;
+             if (__array_op_rval__34 instanceof Function){
+                return await __array_op_rval__34(val,list1[(idx% await (await Environment.get_global("length"))(list1))]) 
+            } else {
+                return [__array_op_rval__34,val,list1[(idx% await (await Environment.get_global("length"))(list1))]]
+            }
+        })()
+    },list2)
+};__obj__1["apply_operator_list"]=async function(modifier_list,target_list) {
+    return await (await Environment.get_global("map"))(async function(val,idx) {
+        let op=await Environment["eval"].call(Environment,("=:"+ modifier_list[(idx% await (await Environment.get_global("length"))(modifier_list))]));
+        ;
+        return await (async function(){
+            let __array_op_rval__35=op;
+             if (__array_op_rval__35 instanceof Function){
+                return await __array_op_rval__35(val) 
+            } else {
+                return [__array_op_rval__35,val]
+            }
+        })()
+    },target_list)
+};__obj__1["range_overlap?"]=async function(range_a,range_b) {
+    return (((range_a && range_a["0"])<=(range_a && range_a["1"]))&& ((range_b && range_b["0"])<=(range_b && range_b["1"]))&& await (async function(){
+        if (check_true (((((range_a && range_a["0"])<=(range_b && range_b["0"]))&& ((range_b && range_b["0"])<=(range_a && range_a["1"])))|| (((range_a && range_a["0"])>=(range_b && range_b["0"]))&& ((range_a && range_a["0"])<=(range_b && range_b["1"])))))){
+            return true
+        } else {
+            return false
+        }
+    })())
+};__obj__1["remaining_in_range"]=async function(value,check_range) {
+    return await async function(){
+        if (check_true (((value<=(check_range && check_range["1"]))&& (value>=(check_range && check_range["0"]))))) {
+            return ((check_range && check_range["1"])- value)
+        } else {
+            return null
+        }
+    } ()
+};__obj__1["form_id"]=async function(name) {
+    return await (await Environment.get_global("replace"))(new RegExp("W","g"),"_",await (await Environment.get_global("replace"))(new RegExp("[+?':]","g"),"sssymss1",await (await Environment.get_global("replace"))("!","sexcs1",await (await Environment.get_global("replace"))("<","slts1",await (await Environment.get_global("replace"))(">","sgts1",(await (await Environment.get_global("split"))((name).toLowerCase()," ")).join("_"))))))
+};__obj__1["from_key"]=function(value,sep_ques_,ignore_ques_) {
+        if (check_true ((value instanceof String || typeof value==='string'))){
+            {
+                if (check_true (ignore_ques_)){
+                    return value;
+                    
+                };
+                sep_ques_=(sep_ques_|| "_");
+                return  ( Environment.get_global("dtext"))(( ( function() {
+                    let __for_body__39=function(v) {
+                        return (""+  ( function() {
+                            {
+                                 let __call_target__= v["charAt"].call(v,0), __call_method__="toUpperCase";
+                                return  __call_target__[__call_method__]()
+                            } 
+                        })()+  v["slice"].call(v,1))
+                    };
+                    let __array__40=[],__elements__38=(value).split(sep_ques_);
+                    let __BREAK__FLAG__=false;
+                    for(let __iter__37 in __elements__38) {
+                        __array__40.push( __for_body__39(__elements__38[__iter__37]));
+                        if(__BREAK__FLAG__) {
+                             __array__40.pop();
+                            break;
+                            
+                        }
+                    }return __array__40;
+                     
+                })()).join(" "))
+            }
+        } else {
+            return value
+        }
+    };__obj__1["from_key1"]=function(v) {
+        return  ( Environment.get_global("from_key"))(v)
+    };__obj__1["to_key"]=function(value,sep_ques_,ignore_ques_) {
+        if (check_true ((value instanceof String || typeof value==='string'))){
+            {
+                if (check_true (ignore_ques_)){
+                    return value;
+                    
+                };
+                sep_ques_="_";
+                let tokens= ( function() {
+                    let __for_body__44=function(v) {
+                        return (""+ (v).toLowerCase())
+                    };
+                    let __array__45=[],__elements__43=(value).split(" ");
+                    let __BREAK__FLAG__=false;
+                    for(let __iter__42 in __elements__43) {
+                        __array__45.push( __for_body__44(__elements__43[__iter__42]));
+                        if(__BREAK__FLAG__) {
+                             __array__45.pop();
+                            break;
+                            
+                        }
+                    }return __array__45;
+                     
+                })();
+                ;
+                let rv=(tokens).join(sep_ques_);
+                ;
+                return rv
+            }
+        } else {
+            {
+                return value
+            }
+        }
+    };__obj__1["is_object_or_function?"]=function anonymous(obj
+) {
+var type = typeof obj; return type === 'function' || type === 'object' && !!obj;
+};__obj__1["extend"]=async function(target_object,source_object) {
+    if (check_true (((target_object instanceof Object)&& (source_object instanceof Object)))){
+        {
+            await (async function() {
+                let __for_body__48=async function(pset) {
+                    return await async function(){
+                        target_object[(pset && pset["0"])]=(pset && pset["1"]);
+                        return target_object;
+                        
+                    }()
+                };
+                let __array__49=[],__elements__47=await (await Environment.get_global("pairs"))(source_object);
+                let __BREAK__FLAG__=false;
+                for(let __iter__46 in __elements__47) {
+                    __array__49.push(await __for_body__48(__elements__47[__iter__46]));
+                    if(__BREAK__FLAG__) {
+                         __array__49.pop();
+                        break;
+                        
+                    }
+                }return __array__49;
+                 
+            })();
+            return target_object
+        }
+    } else {
+        return target_object
+    }
+};__obj__1["no_empties"]=async function(items) {
+    let item_type=await (await Environment.get_global("sub_type"))(items);
+    ;
+    if (check_true (await (await Environment.get_global("not"))((item_type=="array")))){
+        items=[items]
+    };
+    {
+        let __collector;
+        let __result;
+        let __action;
+        __collector=[];
+        __result=null;
+        __action=async function(value) {
+            return await async function(){
+                if (check_true ((null==value))) {
+                    return false
+                } else if (check_true ((""==value))) {
+                    return false
+                } else {
+                    return value
+                }
+            } ()
+        };
+        ;
+        await (async function() {
+            let __for_body__53=async function(__item) {
+                __result=await __action(__item);
+                if (check_true (__result)){
+                    return (__collector).push(__result)
+                }
+            };
+            let __array__54=[],__elements__52=items;
+            let __BREAK__FLAG__=false;
+            for(let __iter__51 in __elements__52) {
+                __array__54.push(await __for_body__53(__elements__52[__iter__51]));
+                if(__BREAK__FLAG__) {
+                     __array__54.pop();
+                    break;
+                    
+                }
+            }return __array__54;
+             
+        })();
+        return __collector
+    }
+};__obj__1["first_with"]=async function(prop_list,data_value) {
+    let rval;
+    let found;
+    rval=null;
+    found=false;
+    await (async function() {
+        let __for_body__57=async function(p) {
+            rval=data_value[p];
+            if (check_true (await (await Environment.get_global("not"))((null==rval)))){
+                {
+                    found=true;
+                    return __BREAK__FLAG__=true;
+                    return
+                }
+            }
+        };
+        let __array__58=[],__elements__56=prop_list;
+        let __BREAK__FLAG__=false;
+        for(let __iter__55 in __elements__56) {
+            __array__58.push(await __for_body__57(__elements__56[__iter__55]));
+            if(__BREAK__FLAG__) {
+                 __array__58.pop();
+                break;
+                
+            }
+        }return __array__58;
+         
+    })();
+    if (check_true (found)){
+        return rval
+    } else {
+        return null
+    }
+};__obj__1["fixed"]=async function(v,p) {
+    if (check_true (p)){
+        return await (async function() {
+            {
+                 let __call_target__=await parseFloat(v), __call_method__="toFixed";
+                return await __call_target__[__call_method__].call(__call_target__,p)
+            } 
+        })()
+    } else {
+        return await (async function() {
+            {
+                 let __call_target__=await parseFloat(v), __call_method__="toFixed";
+                return await __call_target__[__call_method__].call(__call_target__,3)
+            } 
+        })()
+    }
+};__obj__1["hide"]=async function(value) {
+    return undefined
+};__obj__1["array_to_object"]=async function(input_array) {
+    let count;
+    let output;
+    let working_array;
+    count=0;
+    output=await (async function(){
+         return await clone(new Object()) 
+    })();
+    working_array=await (async function(){
+         return await clone(input_array) 
+    })();
+    await (async function(){
+         let __test_condition__63=async function() {
+            return (await (await Environment.get_global("length"))(working_array)>0)
+        };
+        let __body_ref__64=async function() {
+            let v1=(working_array).shift();
+            ;
+            let v1t=await (await Environment.get_global("type"))(v1);
+            ;
+            return await async function(){
+                if (check_true ((v1t==="object"))) {
+                    return output=await (await Environment.get_global("add"))(await (async function(){
+                        let __array_op_rval__65=output;
+                         if (__array_op_rval__65 instanceof Function){
+                            return await __array_op_rval__65(v1) 
+                        } else {
+                            return [__array_op_rval__65,v1]
+                        }
+                    })())
+                } else {
+                    return await async function(){
+                        output[v1]=(working_array).shift();
+                        return output;
+                        
+                    }()
+                }
+            } ()
+        };
+        let __BREAK__FLAG__=false;
+        while(await __test_condition__63()) {
+             await __body_ref__64();
+             if(__BREAK__FLAG__) {
+                 break;
+                
+            }
+        } ;
+        
+    })();
+    return output
+};__obj__1["split_text_in_array"]=async function(split_element,input_array) {
+    let output=[];
+    ;
+    await (async function() {
+        let __for_body__69=async function(item) {
+            return await async function(){
+                if (check_true ((item instanceof String || typeof item==='string'))) {
+                    return (output).push(await (await Environment.get_global("split"))(item,split_element))
+                } else {
+                    return (output).push(await (async function(){
+                         return [null,item] 
+                    })())
+                }
+            } ()
+        };
+        let __array__70=[],__elements__68=input_array;
+        let __BREAK__FLAG__=false;
+        for(let __iter__67 in __elements__68) {
+            __array__70.push(await __for_body__69(__elements__68[__iter__67]));
+            if(__BREAK__FLAG__) {
+                 __array__70.pop();
+                break;
+                
+            }
+        }return __array__70;
+         
+    })();
+    return output
+};__obj__1["words_and_quotes"]=async function(text) {
+    if (check_true (await (await Environment.get_global("not"))((text==null)))){
+        return await (await Environment.get_global("map"))(async function(x,i) {
+            if (check_true ((0===(i% 2)))){
+                return (await (async function(){
+                     return await (await Environment.get_global("no_empties"))(((x).trim()).split(" ")) 
+                })()).join(" ")
+            } else {
+                return x
+            }
+        },(text).split("\""))
+    } else {
+        return []
+    }
+};__obj__1["split_into_words"]=async function(text) {
+    if (check_true ((text instanceof String || typeof text==='string'))){
+        {
+            let words;
+            let word_acc;
+            let escaped;
+            let in_quotes;
+            words=[];
+            word_acc=[];
+            escaped=0;
+            in_quotes=false;
+            await (await Environment.get_global("map"))(async function(x,i) {
+                let ccode;
+                ccode=await x["charCodeAt"]();
+                await async function(){
+                    if (check_true (((escaped===0)&& ((ccode===34)|| (ccode===39))))) {
+                        return in_quotes=await (await Environment.get_global("not"))(in_quotes)
+                    } else if (check_true (((ccode===92)&& (escaped===0)))) {
+                        {
+                            escaped=2
+                        }
+                    } else if (check_true (((ccode===32)&& await (await Environment.get_global("not"))(in_quotes)))) {
+                        {
+                            if (check_true (((word_acc && word_acc.length)>0))){
+                                (words).push((word_acc).join(""))
+                            };
+                            word_acc=[]
+                        }
+                    } else {
+                        (word_acc).push(x)
+                    }
+                } ();
+                return escaped=await Math.max(0,(escaped- 1))
+            },(text).split(""));
+            if (check_true (((word_acc && word_acc.length)>0))){
+                (words).push((word_acc).join(""))
+            };
+            return words
+        }
+    } else {
+        return []
+    }
+};__obj__1["split_words"]=async function(text_string) {
+    return await (await Environment.get_global("no_empties"))(await (async function(){
+         return await (await Environment.get_global("map"))(async function(x,i) {
+            if (check_true ((0===(i% 2)))){
+                return await (await Environment.get_global("no_empties"))(((x).trim()).split(" "))
+            } else {
+                return await (async function(){
+                    let __array_op_rval__71=x;
+                     if (__array_op_rval__71 instanceof Function){
+                        return await __array_op_rval__71() 
+                    } else {
+                        return [__array_op_rval__71]
+                    }
+                })()
+            }
+        },await (async function(){
+             return await (await Environment.get_global("words_and_quotes"))(text_string) 
+        })()) 
+    })())
+};__obj__1["from_style_text"]=async function(text) {
+    let semi_reg;
+    let colon_reg;
+    semi_reg=await RegExp(";\n ","g");
+    colon_reg=await RegExp(": ","g");
+    return await (await Environment.get_global("no_empties"))(await (async function(){
+         return await (await Environment.get_global("map"))(async function(x) {
+            return [((x && x["0"])).trim(),(x && x["1"])]
+        },await (async function(){
+             return await (await Environment.get_global("map"))(async function(v) {
+                return (await (await Environment.get_global("replace"))(colon_reg,":",v)).split(":")
+            },await (await Environment.get_global("flatten"))(await (async function(){
+                 return await (await Environment.get_global("map"))(async function(v) {
+                    return (await (await Environment.get_global("replace"))(semi_reg,";",v)).split(";")
+                },await (async function(){
+                     return await (await Environment.get_global("words_and_quotes"))(text) 
+                })()) 
+            })())) 
+        })()) 
+    })())
+};__obj__1["sha1"]=async function(text) {
+    if (check_true ((text instanceof String || typeof text==='string'))){
+        {
+            let buffer;
+            let hash;
+            let hexcodes;
+            let view;
+            buffer=await (async function() {
+                {
+                     let __call_target__=new TextEncoder("utf-8"), __call_method__="encode";
+                    return await __call_target__[__call_method__].call(__call_target__,text)
+                } 
+            })();
+            hash=await crypto.subtle["digest"].call(crypto.subtle,"SHA-1",buffer);
+            hexcodes=[];
+            view=new DataView(hash);
+            await (async function() {
+                let __for_body__74=async function(i) {
+                    return (hexcodes).push(await (async function() {
+                        {
+                             let __call_target__=await (async function() {
+                                {
+                                     let __call_target__=await view["getUint8"].call(view,i), __call_method__="toString";
+                                    return await __call_target__[__call_method__].call(__call_target__,16)
+                                } 
+                            })(), __call_method__="padStart";
+                            return await __call_target__[__call_method__].call(__call_target__,2,0)
+                        } 
+                    })())
+                };
+                let __array__75=[],__elements__73=await (await Environment.get_global("range"))((view && view["byteLength"]));
+                let __BREAK__FLAG__=false;
+                for(let __iter__72 in __elements__73) {
+                    __array__75.push(await __for_body__74(__elements__73[__iter__72]));
+                    if(__BREAK__FLAG__) {
+                         __array__75.pop();
+                        break;
+                        
+                    }
+                }return __array__75;
+                 
+            })();
+            return (hexcodes).join("")
+        }
+    } else {
+        throw new TypeError(("sha1: requires a single string as an argument - got "+ await subtype(text)));
+        
+    }
+};__obj__1["remove_if"]=async function(f,container) {
+    let __collector;
+    let __result;
+    let __action;
+    __collector=[];
+    __result=null;
+    __action=async function(v) {
+        if (check_true (await (await Environment.get_global("not"))(await (async function(){
+            let __array_op_rval__76=f;
+             if (__array_op_rval__76 instanceof Function){
+                return await __array_op_rval__76(v) 
+            } else {
+                return [__array_op_rval__76,v]
+            }
+        })()))){
+            return v
+        }
+    };
+    ;
+    await (async function() {
+        let __for_body__79=async function(__item) {
+            __result=await __action(__item);
+            if (check_true (__result)){
+                return (__collector).push(__result)
+            }
+        };
+        let __array__80=[],__elements__78=container;
+        let __BREAK__FLAG__=false;
+        for(let __iter__77 in __elements__78) {
+            __array__80.push(await __for_body__79(__elements__78[__iter__77]));
+            if(__BREAK__FLAG__) {
+                 __array__80.pop();
+                break;
+                
+            }
+        }return __array__80;
+         
+    })();
+    return __collector
+};__obj__1["filter"]=async function(f,container) {
+    let __collector;
+    let __result;
+    let __action;
+    __collector=[];
+    __result=null;
+    __action=async function(v) {
+        if (check_true (await (async function(){
+            let __array_op_rval__81=f;
+             if (__array_op_rval__81 instanceof Function){
+                return await __array_op_rval__81(v) 
+            } else {
+                return [__array_op_rval__81,v]
+            }
+        })())){
+            return v
+        }
+    };
+    ;
+    await (async function() {
+        let __for_body__84=async function(__item) {
+            __result=await __action(__item);
+            if (check_true (__result)){
+                return (__collector).push(__result)
+            }
+        };
+        let __array__85=[],__elements__83=container;
+        let __BREAK__FLAG__=false;
+        for(let __iter__82 in __elements__83) {
+            __array__85.push(await __for_body__84(__elements__83[__iter__82]));
+            if(__BREAK__FLAG__) {
+                 __array__85.pop();
+                break;
+                
+            }
+        }return __array__85;
+         
+    })();
+    return __collector
+};__obj__1["add_hours"]=async function(date_obj,num_hours) {
+    await date_obj["setTime"].call(date_obj,await (await Environment.get_global("add"))(await date_obj["getTime"](),(1000* 60* 60* num_hours)));
+    return date_obj
+};__obj__1["add_days"]=async function(date_obj,num_days) {
+    await date_obj["setDate"].call(date_obj,await (await Environment.get_global("add"))(await date_obj["getDate"](),num_days));
+    return date_obj
+};__obj__1["day_of_week"]=async function(dval) {
+    return await dval["getDay"]()
+};__obj__1["set_hours"]=async function(date_obj,hours) {
+    await date_obj["setHours"].call(date_obj,hours);
+    return date_obj
+};__obj__1["clear_time"]=async function(date_obj) {
+    await date_obj["setHours"].call(date_obj,0,0,0,0);
+    return date_obj
+};__obj__1["yesterday"]=async function() {
+    let d1;
+    let d2;
+    d1=new Date();
+    d2=new Date();
+    return [await (await Environment.get_global("clear_time"))(await (async function(){
+         return await (await Environment.get_global("add_days"))(d1,-1) 
+    })()),await (async function(){
+         return await (await Environment.get_global("set_hours"))(await (async function(){
+             return await (await Environment.get_global("clear_time"))(await (async function(){
+                 return await (await Environment.get_global("add_days"))(d2,-1) 
+            })()) 
+        })(),24) 
+    })()]
+};__obj__1["next_sunday"]=async function(dval) {
+    let dv=(dval|| new Date());
+    ;
+    return await (await Environment.get_global("clear_time"))(await (async function(){
+         return await (await Environment.get_global("add_days"))(dv,(7- await (async function(){
+             return await (await Environment.get_global("day_of_week"))(dv) 
+        })())) 
+    })())
+};__obj__1["last_sunday"]=async function(dval) {
+    let dv=(dval|| new Date());
+    ;
+    return await (await Environment.get_global("clear_time"))(await (async function(){
+         return await (await Environment.get_global("add_days"))(dv,(-1* await (async function(){
+             return await (await Environment.get_global("day_of_week"))(dv) 
+        })())) 
+    })())
+};__obj__1["day_before_yesterday"]=async function() {
+    let d1;
+    let d2;
+    d1=await (async function(){
+         return await (await Environment.get_global("clear_time"))(await (async function(){
+             return await (await Environment.get_global("add_days"))(new Date(),-2) 
+        })()) 
+    })();
+    d2=await (async function(){
+         return await (await Environment.get_global("clear_time"))(await (async function(){
+             return await (await Environment.get_global("add_days"))(new Date(),-1) 
+        })()) 
+    })();
+    return await (async function(){
+        let __array_op_rval__94=d1;
+         if (__array_op_rval__94 instanceof Function){
+            return await __array_op_rval__94(d2) 
+        } else {
+            return [__array_op_rval__94,d2]
+        }
+    })()
+};__obj__1["last_week"]=async function() {
+    let d1;
+    let d2;
+    d1=new Date();
+    d2=new Date();
+    return [await (await Environment.get_global("clear_time"))(await (async function(){
+         return await (await Environment.get_global("add_days"))(await (async function(){
+             return await (await Environment.get_global("next_sunday"))() 
+        })(),-14) 
+    })()),await (async function(){
+         return await (await Environment.get_global("last_sunday"))() 
+    })()]
+};__obj__1["midnight-to-midnight"]=async function(dval) {
+    let d1;
+    let d2;
+    d1=await (async function(){
+         return await (await Environment.get_global("clear_time"))(new Date(dval)) 
+    })();
+    d2=await (async function(){
+         return await (await Environment.get_global("clear_time"))(new Date(dval)) 
+    })();
+    return await (async function(){
+        let __array_op_rval__95=d1;
+         if (__array_op_rval__95 instanceof Function){
+            return await __array_op_rval__95(await (async function(){
+                 return await (await Environment.get_global("set_hours"))(d2,24) 
+            })()) 
+        } else {
+            return [__array_op_rval__95,await (async function(){
+                 return await (await Environment.get_global("set_hours"))(d2,24) 
+            })()]
+        }
+    })()
+};__obj__1["to_date"]=function(value) {
+        return   (function(){
+            if (check_true ((value instanceof String || typeof value==='string'))) {
+                {
+                    let dval;
+                    dval=new Date(value);
+                    if (check_true (( dval["toString"]()==="Invalid Date"))){
+                        throw new RangeError("to_date: invalid format");
+                        
+                    };
+                    return dval
+                }
+            } else if (check_true ( ( Environment.get_global("is_number?"))(value))) {
+                return new Date(value)
+            } else if (check_true ( ( function(){
+                 return  ( Environment.get_global("is_date?"))(value) 
+            })())) {
+                return value
+            } else {
+                throw new TypeError(("to_date:invalid value type: "+  ( Environment.get_global("sub_type"))(value)));
+                
+            }
+        } )()
+    };__obj__1["date_to_string"]=async function(date_val,str_layout) {
+    let split_regex;
+    let comps;
+    let t_flag;
+    let construction;
+    let t_sep;
+    let acc;
+    let date_comps;
+    let formatter;
+    let add_formatter;
+    let format_desc;
+    split_regex=new RegExp("([\.:\ T/, \-]+)","g");
+    comps=(((str_layout instanceof String || typeof str_layout==='string')&& (str_layout).split(split_regex))|| []);
+    t_flag=null;
+    construction=[];
+    t_sep=null;
+    acc=[];
+    date_comps=null;
+    formatter=null;
+    add_formatter=async function(key,value) {
+        await async function(){
+            if (check_true ((key==="fractionalSecondDigits"))) {
+                return (construction).push("fractionalSecond")
+            } else if (check_true ((key==="hour24"))) {
+                {
+                    (construction).push("hour");
+                    await async function(){
+                        format_desc["hourCycle"]="h24";
+                        return format_desc;
+                        
+                    }();
+                    key="hour"
+                }
+            } else {
+                (construction).push(key)
+            }
+        } ();
+        return await async function(){
+            format_desc[key]=value;
+            return format_desc;
+            
+        }()
+    };
+    format_desc=new Object();
+    await (async function() {
+        let __for_body__100=async function(c) {
+            return await async function(){
+                if (check_true ((c==="yyyy"))) {
+                    return await add_formatter("year","numeric")
+                } else if (check_true ((c==="yy"))) {
+                    return await add_formatter("year","2-digit")
+                } else if (check_true ((c==="dd"))) {
+                    return await add_formatter("day","2-digit")
+                } else if (check_true ((c==="d"))) {
+                    return await add_formatter("day","numeric")
+                } else if (check_true ((c==="MM"))) {
+                    return await add_formatter("month","2-digit")
+                } else if (check_true ((c==="M"))) {
+                    return await add_formatter("month","numeric")
+                } else if (check_true ((c==="HH"))) {
+                    return await add_formatter("hour24","2-digit")
+                } else if (check_true ((c==="H"))) {
+                    return await add_formatter("hour24","numeric")
+                } else if (check_true ((c==="h"))) {
+                    return await add_formatter("hour","2-digit")
+                } else if (check_true ((c==="h"))) {
+                    return await add_formatter("hour","numeric")
+                } else if (check_true ((c==="mm"))) {
+                    return await add_formatter("minute","2-digit")
+                } else if (check_true ((c==="m"))) {
+                    return await add_formatter("minute","numeric")
+                } else if (check_true ((c==="s"))) {
+                    return await add_formatter("second","numeric")
+                } else if (check_true ((c==="ss"))) {
+                    return await add_formatter("second","2-digit")
+                } else if (check_true ((c==="sss"))) {
+                    return await add_formatter("fractionalSecondDigits",3)
+                } else if (check_true ((c==="TZ"))) {
+                    return await add_formatter("timeZoneName","short")
+                } else if (check_true ((c==="D"))) {
+                    return await add_formatter("weekday","narrow")
+                } else if (check_true ((c==="DD"))) {
+                    return await add_formatter("weekday","short")
+                } else if (check_true ((c==="DDD"))) {
+                    return await add_formatter("weekday","long")
+                } else {
+                    return (construction).push(c)
+                }
+            } ()
+        };
+        let __array__101=[],__elements__99=comps;
+        let __BREAK__FLAG__=false;
+        for(let __iter__98 in __elements__99) {
+            __array__101.push(await __for_body__100(__elements__99[__iter__98]));
+            if(__BREAK__FLAG__) {
+                 __array__101.pop();
+                break;
+                
+            }
+        }return __array__101;
+         
+    })();
+    formatter=new Intl.DateTimeFormat([],format_desc);
+    date_comps=await (async function(){
+         return await (await Environment.get_global("date_components"))(date_val,formatter) 
+    })();
+    return (await (async function() {
+        let __for_body__104=async function(key) {
+            return (date_comps[key]|| key)
+        };
+        let __array__105=[],__elements__103=construction;
+        let __BREAK__FLAG__=false;
+        for(let __iter__102 in __elements__103) {
+            __array__105.push(await __for_body__104(__elements__103[__iter__102]));
+            if(__BREAK__FLAG__) {
+                 __array__105.pop();
+                break;
+                
+            }
+        }return __array__105;
+         
+    })()).join("")
+};__obj__1["is_even?"]=async function(x) {
+    return (0===(x% 2))
+};__obj__1["is_odd?"]=async function(x) {
+    return (1===(x% 2))
+};__obj__1["set_path_value"]=async function(root,path,value) {
+    if (check_true ((path instanceof Array))){
+        {
+            let idx;
+            let parent;
+            idx=await (await Environment.get_global("last"))(path);
+            parent=await (await Environment.get_global("resolve_path"))(await (await Environment.get_global("chop"))(path),root);
+            if (check_true (parent)){
+                await async function(){
+                    parent[idx]=value;
+                    return parent;
+                    
+                }()
+            };
+            return parent
+        }
+    } else {
+        {
+            return root
+        }
+    }
+};__obj__1["has_items?"]=async function(value) {
+    if (check_true ((await (await Environment.get_global("not"))((null===value))&& (await (await Environment.get_global("length"))(value)>0)))){
+        return true
+    } else {
+        return false
+    }
+};__obj__1["match_all_js"]=function anonymous(regex_str,search_string
+) {
+let rval=[];let regex=new RegExp(regex_str,'g'); while ((m = regex.exec(search_string)) !== null) {rval.push(m);  if (m.index === regex.lastIndex) {  regex.lastIndex++; }  } return rval;
+};__obj__1["match_all"]=async function(regex_str,search_string) {
+    return await (await Environment.get_global("match_all_js"))(regex_str,search_string)
+};__obj__1["chop_front"]=function(container,amount) {
+        amount=(amount|| 1);
+        return   (function(){
+            if (check_true ((container instanceof String || typeof container==='string'))) {
+                return  container["substr"].call(container,amount)
+            } else if (check_true ((container instanceof Array))) {
+                return  container["slice"].call(container,amount)
+            } else {
+                throw new Error("chop: container must be a string or array");
+                
+            }
+        } )()
+    };__obj__1["compile_lisp"]=async function(text) {
+    if (check_true (text)){
+        return await (await Environment.get_global("reader"))(text)
+    } else {
+        return text
+    }
+};__obj__1["demarked_number"]=async function(value,separator,precision,no_show_sign) {
+    let abs_value;
+    let vf;
+    let comps;
+    let l;
+    let sep;
+    let prec;
+    let sign;
+    abs_value=await Math.abs(value);
+    vf=await Math.floor(abs_value);
+    comps=(await (await Environment.get_global("split"))((""+ vf),"")).slice(0).reverse();
+    l=await (await Environment.get_global("length"))(comps);
+    sep=(separator|| ",");
+    prec=(await (async function(){
+        if (check_true ((null==precision))){
+            return 2
+        }
+    })()|| precision);
+    sign=await (async function(){
+        if (check_true (((value<0)&& await (await Environment.get_global("not"))(no_show_sign)))){
+            return "-"
+        } else {
+            return ""
+        }
+    })();
+    if (check_true ((l>3))){
+        await (async function() {
+            let __for_body__109=async function(p) {
+                return await comps["splice"].call(comps,p,0,sep)
+            };
+            let __array__110=[],__elements__108=(await (await Environment.get_global("range"))(3,l,3)).slice(0).reverse();
+            let __BREAK__FLAG__=false;
+            for(let __iter__107 in __elements__108) {
+                __array__110.push(await __for_body__109(__elements__108[__iter__107]));
+                if(__BREAK__FLAG__) {
+                     __array__110.pop();
+                    break;
+                    
+                }
+            }return __array__110;
+             
+        })()
+    };
+    return (sign+ ((comps).slice(0).reverse()).join("")+ await (await Environment.get_global("chop_front"))(await (async function() {
+        {
+             let __call_target__=(abs_value% vf), __call_method__="toFixed";
+            return await __call_target__[__call_method__].call(__call_target__,prec)
+        } 
+    })()))
+};__obj__1["measure_time"]=async function(...args) {
+    let forms;
+    forms=await (await Environment.get_global("slice"))(args,0);
+    return ["=:let",[["=:end","=:nil"],["=:rval","=:nil"],["=:start",["=:time_in_millis"]]],["=:=","=:rval",["=:do",].concat(forms)],{ "time":["=:-",["=:time_in_millis"],"=:start"],"result":"=:rval"
+}]
+};__obj__1["compare_list_ends"]=async function(l1,l2) {
+    let long_short;
+    let long;
+    let short;
+    let match_count;
+    let idx;
+    let matcher;
+    long_short=await (async function(){
+        if (check_true ((await (await Environment.get_global("length"))(l1)>await (await Environment.get_global("length"))(l2)))){
+            return [l1,l2]
+        } else {
+            return [l2,l1]
+        }
+    })();
+    long=((long_short && long_short["0"])).slice(0).reverse();
+    short=((long_short && long_short["1"])).slice(0).reverse();
+    match_count=0;
+    idx=0;
+    matcher=async function(val) {
+        if (check_true ((val===long[idx]))){
+            match_count+=1
+        };
+        return idx=(idx+ 1)
+    };
+    await (await Environment.get_global("map"))(matcher,short);
+    if (check_true ((match_count===await (await Environment.get_global("length"))(short)))){
+        return true
+    } else {
+        return false
+    }
+};__obj__1["hsv_to_rgb"]=function anonymous(h,s,v
+) {
+{
+        var r, g, b, i, f, p, q, t;
+        if (arguments.length === 1) {
+            s = h.s, v = h.v, h = h.h;
+        }
+        i = Math.floor(h * 6);
+        f = h * 6 - i;
+        p = v * (1 - s);
+        q = v * (1 - f * s);
+        t = v * (1 - (1 - f) * s);
+        switch (i % 6) {
+            case 0: r = v, g = t, b = p; break;
+            case 1: r = q, g = v, b = p; break;
+            case 2: r = p, g = v, b = t; break;
+            case 3: r = p, g = q, b = v; break;
+            case 4: r = t, g = p, b = v; break;
+            case 5: r = v, g = p, b = q; break;
+        }
+        return {
+            r: r,
+            g: g,
+            b: b
+        }
+    }
+};__obj__1["rgb_to_text"]=async function(rgb) {
+    return (await (async function() {
+        let __for_body__113=async function(v) {
+            let vs=await (async function() {
+                {
+                     let __call_target__=await Math.round((v* 255)), __call_method__="toString";
+                    return await __call_target__[__call_method__].call(__call_target__,16)
+                } 
+            })();
+            ;
+            if (check_true ((await (await Environment.get_global("length"))(vs)===1))){
+                return ("0"+ vs)
+            } else {
+                return vs
+            }
+        };
+        let __array__114=[],__elements__112=rgb;
+        let __BREAK__FLAG__=false;
+        for(let __iter__111 in __elements__112) {
+            __array__114.push(await __for_body__113(__elements__112[__iter__111]));
+            if(__BREAK__FLAG__) {
+                 __array__114.pop();
+                break;
+                
+            }
+        }return __array__114;
+         
+    })()).join("")
+};__obj__1["text_to_rgb"]=async function(rgb_string) {
+    if (check_true (rgb_string)){
+        return await (async function(){
+            let __array_op_rval__115=(await parseInt((await (async function(){
+                 return await (await Environment.get_global("nth"))([0,1],rgb_string) 
+            })()).join(''),16)/ 255);
+             if (__array_op_rval__115 instanceof Function){
+                return await __array_op_rval__115((await parseInt((await (async function(){
+                     return await (await Environment.get_global("nth"))([2,3],rgb_string) 
+                })()).join(''),16)/ 255),(await parseInt((await (async function(){
+                     return await (await Environment.get_global("nth"))([4,5],rgb_string) 
+                })()).join(''),16)/ 255)) 
+            } else {
+                return [__array_op_rval__115,(await parseInt((await (async function(){
+                     return await (await Environment.get_global("nth"))([2,3],rgb_string) 
+                })()).join(''),16)/ 255),(await parseInt((await (async function(){
+                     return await (await Environment.get_global("nth"))([4,5],rgb_string) 
+                })()).join(''),16)/ 255)]
+            }
+        })()
+    } else {
+        return null
+    }
+};__obj__1["rgb_to_hsv"]=async function(rgb) {
+    if (check_true (rgb)){
+        {
+            let computedH;
+            let computedS;
+            let computedV;
+            let r;
+            let g;
+            let b;
+            let minRGB;
+            let maxRGB;
+            let d;
+            let h;
+            computedH=0;
+            computedS=0;
+            computedV=0;
+            r=(rgb && rgb["0"]);
+            g=(rgb && rgb["1"]);
+            b=(rgb && rgb["2"]);
+            minRGB=await Math.min(r,await Math.min(g,b));
+            maxRGB=await Math.max(r,await Math.max(g,b));
+            d=null;
+            h=null;
+            if (check_true ((minRGB===maxRGB))){
+                return [0,0,minRGB];
+                
+            };
+            d=await (async function(){
+                 return await async function(){
+                    if (check_true ((r===minRGB))) {
+                        return (g- b)
+                    } else if (check_true ((b===minRGB))) {
+                        return (r- g)
+                    } else {
+                        return (b- r)
+                    }
+                } () 
+            })();
+            h=await (async function(){
+                 return await async function(){
+                    if (check_true ((r===minRGB))) {
+                        return 3
+                    } else if (check_true ((b===minRGB))) {
+                        return 1
+                    } else {
+                        return 5
+                    }
+                } () 
+            })();
+            await console.log("");
+            computedH=((60* (h- (d/ (maxRGB- minRGB))))/ 360);
+            computedS=((maxRGB- minRGB)/ maxRGB);
+            computedV=maxRGB;
+            return await (async function(){
+                let __array_op_rval__117=computedH;
+                 if (__array_op_rval__117 instanceof Function){
+                    return await __array_op_rval__117(computedS,computedV) 
+                } else {
+                    return [__array_op_rval__117,computedS,computedV]
+                }
+            })()
+        }
+    }
+};__obj__1["tint_rgb"]=async function(rgb,tint_factor) {
+    if (check_true ((rgb&& tint_factor))){
+        return await (async function() {
+            let __for_body__120=async function(c) {
+                c=(255* c);
+                return (await (await Environment.get_global("add"))(c,((255- c)* tint_factor))/ 255)
+            };
+            let __array__121=[],__elements__119=rgb;
+            let __BREAK__FLAG__=false;
+            for(let __iter__118 in __elements__119) {
+                __array__121.push(await __for_body__120(__elements__119[__iter__118]));
+                if(__BREAK__FLAG__) {
+                     __array__121.pop();
+                    break;
+                    
+                }
+            }return __array__121;
+             
+        })()
+    } else {
+        return rgb
+    }
+};__obj__1["shade_rgb"]=async function(rgb,shade_factor) {
+    if (check_true ((rgb&& shade_factor))){
+        return await (async function() {
+            let __for_body__124=async function(c) {
+                c=(255* c);
+                return ((c* (1- shade_factor))/ 255)
+            };
+            let __array__125=[],__elements__123=rgb;
+            let __BREAK__FLAG__=false;
+            for(let __iter__122 in __elements__123) {
+                __array__125.push(await __for_body__124(__elements__123[__iter__122]));
+                if(__BREAK__FLAG__) {
+                     __array__125.pop();
+                    break;
+                    
+                }
+            }return __array__125;
+             
+        })()
+    } else {
+        return rgb
+    }
+};__obj__1["modify_color_ts"]=async function(rgb,factor) {
+    if (check_true ((0<=factor))){
+        return await (await Environment.get_global("tint_rgb"))(rgb,await Math.abs(factor))
+    } else {
+        return await (await Environment.get_global("shade_rgb"))(rgb,await Math.abs(factor))
+    }
+};__obj__1["is_lower?"]=async function(v) {
+    let c=await v["charCodeAt"].call(v,0);
+    ;
+    return ((c>96)&& (c<123))
+};__obj__1["is_upper?"]=async function(v) {
+    let c=await v["charCodeAt"].call(v,0);
+    ;
+    return ((c>64)&& (c<91))
+};__obj__1["camel_case_to_lower"]=async function(val) {
+    let last_upper=0;
+    ;
+    return (await (async function(){
+         return await (await Environment.get_global("map"))(async function(v,i) {
+            return await async function(){
+                if (check_true (((i>0)&& await (async function(){
+                     return await (await Environment.get_global("is_upper?"))(v) 
+                })()&& (0===last_upper)))) {
+                    {
+                        last_upper=1;
+                        return ("_"+ (v).toLowerCase())
+                    }
+                } else if (check_true (((i>0)&& await (async function(){
+                     return await (await Environment.get_global("is_upper?"))(v) 
+                })()&& (last_upper>0)))) {
+                    {
+                        last_upper=2;
+                        return (v).toLowerCase()
+                    }
+                } else if (check_true (((i===0)&& await (async function(){
+                     return await (await Environment.get_global("is_upper?"))(v) 
+                })()))) {
+                    return (v).toLowerCase()
+                } else if (check_true (await (async function(){
+                     return await (await Environment.get_global("is_lower?"))(v) 
+                })())) {
+                    {
+                        return await async function(){
+                            if (check_true ((last_upper===2))) {
+                                {
+                                    last_upper=0;
+                                    return ("_"+ (v).toLowerCase())
+                                }
+                            } else {
+                                {
+                                    last_upper=0;
+                                    return (v).toLowerCase()
+                                }
+                            }
+                        } ()
+                    }
+                } else {
+                    {
+                        last_upper=0;
+                        return v
+                    }
+                }
+            } ()
+        },await (await Environment.get_global("split"))(val,"")) 
+    })()).join("")
+};__obj__1["scan_list"]=async function(regex,container) {
+    let expr=regex;
+    ;
+    if (check_true (await (await Environment.get_global("not"))((await (await Environment.get_global("sub_type"))(regex)==="RegExp")))){
+        {
+            expr=new RegExp(regex)
+        }
+    };
+    let cnt=0;
+    ;
+    let results=[];
+    ;
+    let r=null;
+    ;
+    await (async function() {
+        let __for_body__128=async function(item) {
+            r=await (async function(){
+                if (check_true ((item instanceof String || typeof item==='string'))){
+                    return await item["match"].call(item,expr)
+                } else {
+                    return await (async function() {
+                        {
+                             let __call_target__=(""+ item), __call_method__="match";
+                            return await __call_target__[__call_method__].call(__call_target__,expr)
+                        } 
+                    })()
+                }
+            })();
+            if (check_true (r)){
+                (results).push(cnt)
+            };
+            return cnt+=1
+        };
+        let __array__129=[],__elements__127=(container|| []);
+        let __BREAK__FLAG__=false;
+        for(let __iter__126 in __elements__127) {
+            __array__129.push(await __for_body__128(__elements__127[__iter__126]));
+            if(__BREAK__FLAG__) {
+                 __array__129.pop();
+                break;
+                
+            }
+        }return __array__129;
+         
+    })();
+    return results
+};__obj__1["gather_up_prop"]=async function(key,values) {
+    return await async function(){
+        if (check_true ((values instanceof Array))) {
+            return await (await Environment.get_global("no_empties"))(await (async function(){
+                 return await (await Environment.get_global("map"))(async function(v) {
+                    return await async function(){
+                        if (check_true ((v instanceof Array))) {
+                            return await (await Environment.get_global("gather_up_prop"))(key,v)
+                        } else if (check_true ((v instanceof Object))) {
+                            return v[key]
+                        }
+                    } ()
+                },values) 
+            })())
+        } else if (check_true ((values instanceof Object))) {
+            return values[key]
+        }
+    } ()
+};__obj__1["sum_up_prop"]=async function(key,values) {
+    return await (async function(){
+        let __apply_args__130=await (await Environment.get_global("flatten"))(await (async function(){
+             return await (await Environment.get_global("gather_up_prop"))(key,values) 
+        })());
+        return ( (await Environment.get_global("add"))).apply(this,__apply_args__130)
+    })()
+};__obj__1["scan_for"]=async function(non_nil_prop,list_of_objects) {
+    let rval=null;
+    ;
+    await (async function() {
+        let __for_body__134=async function(val) {
+            if (check_true ((val&& val[non_nil_prop]))){
+                {
+                    rval=val[non_nil_prop];
+                    return __BREAK__FLAG__=true;
+                    return
+                }
+            }
+        };
+        let __array__135=[],__elements__133=(list_of_objects|| []);
+        let __BREAK__FLAG__=false;
+        for(let __iter__132 in __elements__133) {
+            __array__135.push(await __for_body__134(__elements__133[__iter__132]));
+            if(__BREAK__FLAG__) {
+                 __array__135.pop();
+                break;
+                
+            }
+        }return __array__135;
+         
+    })();
+    return rval
+};__obj__1["make_sort_buckets"]=async function() {
+    let buckets;
+    let push_to;
+    buckets=new Object();
+    push_to=async function(category,thing) {
+        let place;
+        place=null;
+        if (check_true ((null==category))){
+            return buckets
+        } else {
+            {
+                place=buckets[category];
+                if (check_true (place)){
+                    (place).push(thing)
+                } else {
+                    await async function(){
+                        buckets[category]=await (async function(){
+                            let __array_op_rval__137=thing;
+                             if (__array_op_rval__137 instanceof Function){
+                                return await __array_op_rval__137() 
+                            } else {
+                                return [__array_op_rval__137]
+                            }
+                        })();
+                        return buckets;
+                        
+                    }()
+                };
+                return thing
+            }
+        }
+    };
+    return push_to
+};__obj__1["bytes_from_int_16"]=function anonymous(x
+) {
+{ let bytes = []; let i = 2; do { bytes[(1 - --i)] = x & (255); x = x>>8; } while ( i ) return bytes;}
+};__obj__1["int_16_from_bytes"]=function anonymous(x,y
+) {
+ { let val = 0;  val +=y; val = val << 8; val +=x; return val; }
+};__obj__1["tokenize_delimited_text"]=async function(text,options) {
+    let delimiter;
+    let escaped;
+    let in_quotes;
+    let ccode;
+    let next_ccode;
+    let last_ccode;
+    let acc;
+    let c;
+    let num_lines;
+    let idx;
+    let split_buf;
+    let rval;
+    delimiter=((options && options["delimiter"])|| ",");
+    escaped=0;
+    in_quotes=0;
+    ccode=null;
+    next_ccode=null;
+    last_ccode=null;
+    acc=[];
+    c=null;
+    num_lines=0;
+    idx=-1;
+    split_buf=(text).split("");
+    rval=[];
+    if (check_true (((options && options["state"]) instanceof Object))){
+        {
+            rval=(options && options["state"] && options["state"]["remaining"]);
+            in_quotes=(options && options["state"] && options["state"]["in_quotes"]);
+            last_ccode=(options && options["state"] && options["state"]["last_ccode"]);
+            escaped=(options && options["state"] && options["state"]["escaped"])
+        }
+    };
+    (acc).push((await (async function(){
+        let __targ__138=(rval).pop();
+        if (__targ__138){
+             return(__targ__138)["text"]
+        } 
+    })()|| ""));
+    if (check_true ((split_buf instanceof Array))){
+        {
+            await (async function(){
+                 let __test_condition__139=async function() {
+                    return ((idx<(split_buf && split_buf.length))&& split_buf[(idx+ 1)])
+                };
+                let __body_ref__140=async function() {
+                    idx+=1;
+                    c=split_buf[idx];
+                    ccode=await c["charCodeAt"].call(c,0);
+                    next_ccode=await (async function(){
+                        let it;
+                        it=split_buf[(idx+ 1)];
+                        if (check_true (it)){
+                            return await it["charCodeAt"].call(it,0)
+                        } else {
+                            return 0
+                        }
+                    })();
+                    if (check_true ((options && options["debug"]))){
+                        {
+                            console.log("tokenize: ",idx," c: ",c,ccode,next_ccode,in_quotes,escaped,acc)
+                        }
+                    };
+                    await async function(){
+                        if (check_true ((ccode===92))) {
+                            return escaped=2
+                        } else if (check_true (((ccode===34)&& (escaped===0)&& (in_quotes===0)))) {
+                            {
+                                if (check_true (((acc && acc.length)>0))){
+                                    {
+                                        (rval).push({
+                                            type:in_quotes,text:(acc).join("")
+                                        })
+                                    }
+                                };
+                                acc=[];
+                                in_quotes=1
+                            }
+                        } else if (check_true (((ccode===34)&& (next_ccode===34)&& (in_quotes===1)&& (escaped===0)))) {
+                            {
+                                escaped=1;
+                                (acc).push(c)
+                            }
+                        } else if (check_true (((ccode===34)&& (escaped===0)&& (in_quotes===1)))) {
+                            {
+                                (rval).push({
+                                    type:in_quotes,text:(acc).join("")
+                                });
+                                acc=[];
+                                in_quotes=0
+                            }
+                        } else if (check_true (((options && options["single_quotes_are_quotes"])&& (ccode===39)&& (escaped===0)&& (in_quotes===0)))) {
+                            {
+                                if (check_true (((acc && acc.length)>0))){
+                                    {
+                                        (rval).push({
+                                            type:in_quotes,text:(acc).join("")
+                                        })
+                                    }
+                                };
+                                acc=[];
+                                in_quotes=2
+                            }
+                        } else if (check_true (((ccode===39)&& (escaped===0)&& (in_quotes===2)))) {
+                            {
+                                (rval).push({
+                                    type:in_quotes,text:(acc).join("")
+                                });
+                                acc=[];
+                                in_quotes=0
+                            }
+                        } else if (check_true (((in_quotes===0)&& (ccode===13)))) {
+                            null
+                        } else if (check_true (((in_quotes===0)&& (ccode===10)))) {
+                            {
+                                if (check_true (((acc && acc.length)>0))){
+                                    {
+                                        (rval).push({
+                                            type:in_quotes,text:(acc).join("")
+                                        })
+                                    }
+                                };
+                                if (check_true ((options && options["on_line_end"]))){
+                                    {
+                                        num_lines+=1;
+                                        await options["on_line_end"].call(options,rval);
+                                        rval=[]
+                                    }
+                                } else {
+                                    {
+                                        (rval).push({
+                                            type:10,text:c
+                                        })
+                                    }
+                                };
+                                acc=[]
+                            }
+                        } else if (check_true (((c===delimiter)&& (in_quotes===0)&& (escaped===0)))) {
+                            {
+                                if (check_true (await (await Environment.get_global("not"))((((acc && acc.length)===0)&& ((last_ccode===34)|| (last_ccode===39)))))){
+                                    {
+                                        (rval).push({
+                                            type:in_quotes,text:(acc).join("")
+                                        })
+                                    }
+                                };
+                                acc=[]
+                            }
+                        } else if (check_true ((escaped>0))) {
+                            escaped-=1
+                        } else {
+                            (acc).push(c)
+                        }
+                    } ();
+                    return last_ccode=ccode
+                };
+                let __BREAK__FLAG__=false;
+                while(await __test_condition__139()) {
+                     await __body_ref__140();
+                     if(__BREAK__FLAG__) {
+                         break;
+                        
+                    }
+                } ;
+                
+            })();
+            if (check_true (((acc && acc.length)>0))){
+                {
+                    (rval).push({
+                        type:in_quotes,text:(acc).join("")
+                    })
+                }
+            }
+        }
+    };
+    if (check_true ((options && options["on_line_end"]))){
+        return {
+            remaining:rval,in_quotes:in_quotes,escaped:escaped,last_ccode:last_ccode
+        }
+    } else {
+        return rval
+    }
+};__obj__1["parse_csv"]=async function(csv_data,options) {
+    let lbuffer;
+    let sepval;
+    let sepval_r;
+    let fixer_r;
+    let interruptions;
+    let line;
+    let count;
+    let tmp;
+    let rval;
+    let match_list;
+    let lines;
+    let total_lines;
+    lbuffer=null;
+    sepval=((options && options["separator"])|| ",");
+    sepval_r=new RegExp(sepval,"g");
+    fixer_r=new RegExp("!SEPVAL!","g");
+    interruptions=((options && options["interruptions"])|| false);
+    line=null;
+    count=0;
+    tmp=null;
+    rval=null;
+    match_list=null;
+    lines=await (async function(){
+         return await async function(){
+            if (check_true ((csv_data instanceof Array))) {
+                return csv_data
+            } else if (check_true ((csv_data instanceof String || typeof csv_data==='string'))) {
+                return (await (await Environment.get_global("replace"))(new RegExp("[\r]+","g"),"",csv_data)).split("\n")
+            }
+        } () 
+    })();
+    total_lines=(lines && lines.length);
+    if (check_true (interruptions)){
+        await (await Environment.get_global("sleep"))(0.1)
+    };
+    return await (async function() {
+        let __for_body__143=async function(v) {
+            if (check_true (interruptions)){
+                {
+                    count+=1;
+                    if (check_true (((count% 1000)===0))){
+                        {
+                            await (await Environment.get_global("sleep"))(0.1);
+                            if (check_true ((options && options["notifier"]))){
+                                await (async function(){
+                                    let __array_op_rval__145=(options && options["notifier"]);
+                                     if (__array_op_rval__145 instanceof Function){
+                                        return await __array_op_rval__145((count/ total_lines),count,total_lines) 
+                                    } else {
+                                        return [__array_op_rval__145,(count/ total_lines),count,total_lines]
+                                    }
+                                })()
+                            }
+                        }
+                    }
+                }
+            };
+            match_list=(await (await Environment.get_global("scan_str"))(new RegExp("\"([A-Za-z0-9, .  :;]+)\"","g"),v)).slice(0).reverse();
+            line=await (async function(){
+                if (check_true (((match_list && match_list.length)>0))){
+                    {
+                        rval=[];
+                        await (async function() {
+                            let __for_body__148=async function(m) {
+                                return (rval).push(await (async function(){
+                                    let __array_op_rval__150=(m && m["index"]);
+                                     if (__array_op_rval__150 instanceof Function){
+                                        return await __array_op_rval__150(await (await Environment.get_global("replace"))(sepval_r,"!SEPVAL!",m["1"]),m["1"]) 
+                                    } else {
+                                        return [__array_op_rval__150,await (await Environment.get_global("replace"))(sepval_r,"!SEPVAL!",m["1"]),m["1"]]
+                                    }
+                                })())
+                            };
+                            let __array__149=[],__elements__147=match_list;
+                            let __BREAK__FLAG__=false;
+                            for(let __iter__146 in __elements__147) {
+                                __array__149.push(await __for_body__148(__elements__147[__iter__146]));
+                                if(__BREAK__FLAG__) {
+                                     __array__149.pop();
+                                    break;
+                                    
+                                }
+                            }return __array__149;
+                             
+                        })();
+                        tmp=v;
+                        await (async function() {
+                            let __for_body__153=async function(r) {
+                                return tmp=(""+ await tmp["substr"].call(tmp,0,(r && r["0"]))+ (r && r["1"])+ await tmp["substr"].call(tmp,(2+ (r && r["0"])+ await (await Environment.get_global("length"))((r && r["2"])))))
+                            };
+                            let __array__154=[],__elements__152=rval;
+                            let __BREAK__FLAG__=false;
+                            for(let __iter__151 in __elements__152) {
+                                __array__154.push(await __for_body__153(__elements__152[__iter__151]));
+                                if(__BREAK__FLAG__) {
+                                     __array__154.pop();
+                                    break;
+                                    
+                                }
+                            }return __array__154;
+                             
+                        })();
+                        return tmp
+                    }
+                } else {
+                    return v
+                }
+            })();
+            return await (async function() {
+                let __for_body__157=async function(segment) {
+                    return await (await Environment.get_global("replace"))(fixer_r,sepval,segment)
+                };
+                let __array__158=[],__elements__156=(line).split(sepval);
+                let __BREAK__FLAG__=false;
+                for(let __iter__155 in __elements__156) {
+                    __array__158.push(await __for_body__157(__elements__156[__iter__155]));
+                    if(__BREAK__FLAG__) {
+                         __array__158.pop();
+                        break;
+                        
+                    }
+                }return __array__158;
+                 
+            })()
+        };
+        let __array__144=[],__elements__142=lines;
+        let __BREAK__FLAG__=false;
+        for(let __iter__141 in __elements__142) {
+            __array__144.push(await __for_body__143(__elements__142[__iter__141]));
+            if(__BREAK__FLAG__) {
+                 __array__144.pop();
+                break;
+                
+            }
+        }return __array__144;
+         
+    })()
+};__obj__1["to_csv"]=async function(rows,delimiter) {
+    let quote_quoter=new RegExp("\"","g");
+    ;
+    return (await (async function() {
+        let __for_body__161=async function(row) {
+            return (await (async function(){
+                 return await (await Environment.get_global("map"))(async function(v) {
+                    if (check_true (((v instanceof String || typeof v==='string')&& (await (await Environment.get_global("contains?"))(" ",(""+ v+ ""))|| await (await Environment.get_global("contains?"))(delimiter,v)|| await (await Environment.get_global("contains?"))("\"",v))))){
+                        return ("\""+ await (await Environment.get_global("replace"))(quote_quoter,"\"\"",v)+ "\"")
+                    } else {
+                        return (""+ v+ "")
+                    }
+                },row) 
+            })()).join(await (async function(){
+                if (check_true (delimiter)){
+                    return delimiter
+                } else {
+                    return ","
+                }
+            })())
+        };
+        let __array__162=[],__elements__160=rows;
+        let __BREAK__FLAG__=false;
+        for(let __iter__159 in __elements__160) {
+            __array__162.push(await __for_body__161(__elements__160[__iter__159]));
+            if(__BREAK__FLAG__) {
+                 __array__162.pop();
+                break;
+                
+            }
+        }return __array__162;
+         
+    })()).join("\n")
+};__obj__1["squeeze"]=async function(s) {
+    return await (await Environment.get_global("replace"))(new RegExp(" ","g"),"",s)
+};__obj__1["ensure_keys"]=async function(keylist,obj,default_value) {
+    default_value=await (async function(){
+        if (check_true ((undefined===default_value))){
+            return null
+        } else {
+            return default_value
+        }
+    })();
+    if (check_true ((null==obj))){
+        {
+            obj=new Object()
+        }
+    };
+    await (async function() {
+        let __for_body__165=async function(key) {
+            if (check_true ((undefined===obj[key]))){
+                {
+                    return await async function(){
+                        obj[key]=default_value;
+                        return obj;
+                        
+                    }()
+                }
+            }
+        };
+        let __array__166=[],__elements__164=keylist;
+        let __BREAK__FLAG__=false;
+        for(let __iter__163 in __elements__164) {
+            __array__166.push(await __for_body__165(__elements__164[__iter__163]));
+            if(__BREAK__FLAG__) {
+                 __array__166.pop();
+                break;
+                
+            }
+        }return __array__166;
+         
+    })();
+    return obj
+};__obj__1["show_time_in_words"]=function anonymous(seconds,options
+) {
+options=options||{}
+        if (options['longForm']==null) {
+            if (seconds<2) return "now";
+            if (seconds<61) return parseInt(seconds)+" secs";
+            if ((seconds>61)&&(seconds<120)) return "1 min";
+            if (seconds<3601) {
+                // less than an hour
+                return parseInt(seconds/60)+" mins";
+            }
+        } else if (options['longForm']==true) {
+            if (seconds<61) return parseInt(seconds)+" seconds";
+            if ((seconds>61)&&(seconds<120)) return "1 minute";
+            if (seconds<3601) {
+                // less than an hour
+                return parseInt(seconds / 60) + " minutes";
+            }
+        }
+
+        if (seconds<86400) {
+            return parseInt(seconds/3600)+" hours";
+        }
+        if (seconds<172801) {
+            return parseInt(seconds/86400)+" day";
+        }
+        if (seconds < 31536000) {
+            return parseInt(seconds/86400)+" days";
+        }
+        if (seconds < (2 * 31536000)) {
+            return "1 year";
+        }
+        return parseInt(seconds/31536000)+" years";
+ 
+};__obj__1["ago"]=async function(dval) {
+    return await (await Environment.get_global("show_time_in_words"))(((await (async function() {
+        {
+             let __call_target__=new Date(), __call_method__="getTime";
+            return await __call_target__[__call_method__]()
+        } 
+    })()- await dval["getTime"]())/ 1000))
+};__obj__1["lifespan"]=async function(dval) {
+    return await (await Environment.get_global("show_time_in_words"))(((await dval["getTime"]()- await (async function() {
+        {
+             let __call_target__=new Date(), __call_method__="getTime";
+            return await __call_target__[__call_method__]()
+        } 
+    })())/ 1000))
+};__obj__1["rotate_right"]=function(array_obj) {
+        (array_obj).unshift((array_obj).pop());
+        return array_obj
+    };__obj__1["rotate_left"]=function(array_obj) {
+        (array_obj).push((array_obj).shift());
+        return array_obj
+    };__obj__1["interpolate"]=function(from,to,steps) {
+        let cur;
+        let step_size;
+        let tmp;
+        let acc;
+        cur=from;
+        step_size=1;
+        tmp=0;
+        acc=[];
+         ( Environment.get_global("assert"))(( ( Environment.get_global("is_number?"))(from)&&  ( Environment.get_global("is_number?"))(to)&&  ( Environment.get_global("is_number?"))(steps)),"interpolate: all arguments must be numbers");
+         ( Environment.get_global("assert"))(( Math.abs((from- to))>0),"interpolate: from and to numbers cannot be the same");
+         ( Environment.get_global("assert"))((steps>1),"interpolate: steps must be greater than 1");
+        step_size=((to- from)/ (steps- 1));
+        if (check_true ((to>from))){
+            {
+                 ( function(){
+                     let __test_condition__168=function() {
+                        return (cur<=to)
+                    };
+                    let __body_ref__169=function() {
+                        (acc).push(cur);
+                        return cur=(cur+ step_size)
+                    };
+                    let __BREAK__FLAG__=false;
+                    while( __test_condition__168()) {
+                          __body_ref__169();
+                         if(__BREAK__FLAG__) {
+                             break;
+                            
+                        }
+                    } ;
+                    
+                })();
+                if (check_true (((acc && acc.length)<steps))){
+                    (acc).push(to)
+                }
+            }
+        } else {
+            {
+                 ( function(){
+                     let __test_condition__170=function() {
+                        return (cur>=to)
+                    };
+                    let __body_ref__171=function() {
+                        (acc).push(cur);
+                        return cur=(cur+ step_size)
+                    };
+                    let __BREAK__FLAG__=false;
+                    while( __test_condition__170()) {
+                          __body_ref__171();
+                         if(__BREAK__FLAG__) {
+                             break;
+                            
+                        }
+                    } ;
+                    
+                })();
+                if (check_true (((acc && acc.length)<steps))){
+                    (acc).push(to)
+                }
+            }
+        };
+        return acc
+    };__obj__1["encode_to_base64"]=async function(array_buffer_data) {
+    return new Promise(async function(resolve) {
+        let __reader__172= async function(){
+            return new FileReader()
+        };
+        let complete;
+        {
+            let reader=await __reader__172();
+            ;
+            complete=async function() {
+                return await (async function(){
+                    let __array_op_rval__173=resolve;
+                     if (__array_op_rval__173 instanceof Function){
+                        return await __array_op_rval__173(await (await Environment.get_global("second"))(((reader && reader["result"])).split(","))) 
+                    } else {
+                        return [__array_op_rval__173,await (await Environment.get_global("second"))(((reader && reader["result"])).split(","))]
+                    }
+                })()
+            };
+            await async function(){
+                reader["onload"]=complete;
+                return reader;
+                
+            }();
+            return await reader["readAsDataURL"].call(reader,new Blob(await (async function(){
+                let __array_op_rval__175=array_buffer_data;
+                 if (__array_op_rval__175 instanceof Function){
+                    return await __array_op_rval__175() 
+                } else {
+                    return [__array_op_rval__175]
+                }
+            })()))
+        }
+    })
+};__obj__1["prune_push"]=function(place,max_size,thing) {
+         ( Environment.get_global("assert"))(((place instanceof Array)&& ( ( Environment.get_global("is_number?"))(max_size)&& (max_size>0))));
+        (place).push(thing);
+        if (check_true (((place && place.length)>max_size))){
+            return (place).shift()
+        } else {
+            return null
+        }
+    };__obj__1["unload_core_ext"]=async function() {
+    let count;
+    let core_handle;
+    count=0;
+    core_handle=await Environment["get_namespace_handle"].call(Environment,"core");
+    await (async function() {
+        let __for_body__178=async function(def) {
+            if (check_true (((def && def["source_name"])==="src/core-ext.lisp"))){
+                {
+                    console.log(("(undefine `"+ (def && def.name)+ ")"));
+                    if (check_true (await core_handle["evaluate_local"].call(core_handle,("(undefine `"+ (def && def.name)+ ")")))){
+                        return count+=1
+                    }
+                }
+            }
+        };
+        let __array__179=[],__elements__177=(core_handle && core_handle["definitions"]);
+        let __BREAK__FLAG__=false;
+        for(let __iter__176 in __elements__177) {
+            __array__179.push(await __for_body__178(__elements__177[__iter__176]));
+            if(__BREAK__FLAG__) {
+                 __array__179.pop();
+                break;
+                
+            }
+        }return __array__179;
+         
+    })();
+    console.log(("removed "+ count+ " definitions."));
+    return count
+};__obj__1["documentation_coverage"]=async function(ns) {
+    let env;
+    let good;
+    let missing;
+    let total;
+    env=await (async function(){
+        if (check_true (ns)){
+            return await Environment["get_namespace_handle"].call(Environment,ns)
+        } else {
+            return Environment
+        }
+    })();
+    good=[];
+    missing=[];
+    total=0;
+    await (async function() {
+        let __for_body__182=async function(_pset) {
+            {
+                let sym;
+                let meta;
+                sym=(_pset && _pset["0"]);
+                meta=(_pset && _pset["1"]);
+                if (check_true ((meta && meta["description"]))){
+                    return (good).push(sym)
+                } else {
+                    return (missing).push(sym)
+                }
+            }
+        };
+        let __array__183=[],__elements__181=await (await Environment.get_global("pairs"))((env && env["definitions"]));
+        let __BREAK__FLAG__=false;
+        for(let __iter__180 in __elements__181) {
+            __array__183.push(await __for_body__182(__elements__181[__iter__180]));
+            if(__BREAK__FLAG__) {
+                 __array__183.pop();
+                break;
+                
+            }
+        }return __array__183;
+         
+    })();
+    total=((good && good.length)+ (missing && missing.length));
+    return {
+        total:total,ratio:((good && good.length)/ total),num_good:(good && good.length),num_missing:(missing && missing.length),good:good,missing:missing
+    }
+};__obj__1["cksum"]=async function(data,algorithm) {
+    let result;
+    algorithm=(algorithm|| "SHA-256");
+    result=null;
+    data=await (async function(){
+         return await async function(){
+            if (check_true ((data instanceof String || typeof data==='string'))) {
+                return await (async function() {
+                    {
+                         let __call_target__=new TextEncoder(), __call_method__="encode";
+                        return await __call_target__[__call_method__].call(__call_target__,data)
+                    } 
+                })()
+            } else if (check_true (("ArrayBuffer"===await (await Environment.get_global("sub_type"))(data)))) {
+                return data
+            } else {
+                throw new RangeError("cksum: data must be string or an ArrayBuffer");
+                
+            }
+        } () 
+    })();
+    result=await crypto.subtle["digest"].call(crypto.subtle,algorithm,data);
+    if (check_true ((await (await Environment.get_global("sub_type"))(result)==="ArrayBuffer"))){
+        return (await (async function(){
+             return await (await Environment.get_global("map"))(async function(b) {
+                return await (async function() {
+                    {
+                         let __call_target__=await b["toString"].call(b,16), __call_method__="padStart";
+                        return await __call_target__[__call_method__].call(__call_target__,2,"0")
+                    } 
+                })()
+            },await Array["from"].call(Array,new Uint8Array(result))) 
+        })()).join("")
+    } else {
+        throw new Error("cksum: unable to digest provided data");
+        
+    }
 };__obj__1["*repl_run*"]=true;__obj__1["path"]=await (async function(){ return "placeholder" })();__obj__1["write_text_file"]=await (async function(){ return "placeholder" })();__obj__1["load"]=async function(filename) {
         let fname;
         let js_mod;
@@ -24930,2211 +27196,6 @@ return await (async function() {
     });
     await (await Environment.get_global("success"))("complete");
     return true
-};__obj__1["if_undefined"]=async function(value,replacer) {
-        return ["=:if",["=:==","=:undefined",value],replacer,value]
-    };__obj__1["str"]=async function(...args) {
-    args=await (await Environment.get_global("slice"))(args,0);
-    return (args).join(" ")
-};__obj__1["COPY_DATA"]=null;__obj__1["on_nil"]=async function(nil_form,value) {
-    return ["=:let",[["=:v",value]],["=:if",["=:eq","=:v","=:nil"],nil_form,"=:v"]]
-};__obj__1["on_empty"]=async function(on_empty_form,value) {
-    return ["=:let",[["=:v",value]],["=:if",["=:or",["=:eq","=:v","=:nil"],["=:and",["=:is_array?","=:v"],["=:==",0,["=:length","=:v"]]],["=:and",["=:is_object?","=:v"],["=:==",["=:length","=:v"],0]]],on_empty_form,"=:v"]]
-};__obj__1["sum"]=async function(vals) {
-    return ["=:apply","=:add",vals]
-};__obj__1["options_and_args"]=async function(arg_array) {
-    return await async function(){
-        if (check_true ((arg_array&& (arg_array instanceof Array)))) {
-            {
-                if (check_true ((await (await Environment.get_global("type"))((arg_array && arg_array["0"]))==="object"))){
-                    return await (async function(){
-                        let __array_op_rval__1=(arg_array && arg_array["0"]);
-                         if (__array_op_rval__1 instanceof Function){
-                            return await __array_op_rval__1(await (await Environment.get_global("slice"))(arg_array,1)) 
-                        } else {
-                            return [__array_op_rval__1,await (await Environment.get_global("slice"))(arg_array,1)]
-                        }
-                    })()
-                } else {
-                    return [null,arg_array]
-                }
-            }
-        } else {
-            return [null,arg_array]
-        }
-    } ()
-};__obj__1["enum"]=async function(value_list) {
-    let e=new Object();
-    ;
-    let i=-1;
-    ;
-    await (await Environment.get_global("assert"))((value_list instanceof Array),"Value_list must be an array");
-    await (async function() {
-        let __for_body__4=async function(v) {
-            return await async function(){
-                e[v]=i+=1;
-                return e;
-                
-            }()
-        };
-        let __array__5=[],__elements__3=value_list;
-        let __BREAK__FLAG__=false;
-        for(let __iter__2 in __elements__3) {
-            __array__5.push(await __for_body__4(__elements__3[__iter__2]));
-            if(__BREAK__FLAG__) {
-                 __array__5.pop();
-                break;
-                
-            }
-        }return __array__5;
-         
-    })();
-    return e
-};__obj__1["gen_id"]=async function(prefix) {
-    return (""+ prefix+ "_"+ await Date.now())
-};__obj__1["macros"]=async function() {
-    let __collector;
-    let __result;
-    let __action;
-    __collector=[];
-    __result=null;
-    __action=async function(v) {
-        if (check_true ((v && v["1"] && v["1"]["macro"]))){
-            return (v && v["0"])
-        }
-    };
-    ;
-    await (async function() {
-        let __for_body__9=async function(__item) {
-            __result=await __action(__item);
-            if (check_true (__result)){
-                return (__collector).push(__result)
-            }
-        };
-        let __array__10=[],__elements__8=await (await Environment.get_global("pairs"))(Environment.definitions);
-        let __BREAK__FLAG__=false;
-        for(let __iter__7 in __elements__8) {
-            __array__10.push(await __for_body__9(__elements__8[__iter__7]));
-            if(__BREAK__FLAG__) {
-                 __array__10.pop();
-                break;
-                
-            }
-        }return __array__10;
-         
-    })();
-    return __collector
-};__obj__1["pluck"]=async function(fields,data) {
-    return ["=:each",data,fields]
-};__obj__1["objects_from_list"]=async function(key_path,objects) {
-    let obj;
-    let __path__11= async function(){
-        return await (async function(){
-            if (check_true ((key_path instanceof Array))){
-                return key_path
-            } else {
-                return await (async function(){
-                    let __array_op_rval__12=key_path;
-                     if (__array_op_rval__12 instanceof Function){
-                        return await __array_op_rval__12() 
-                    } else {
-                        return [__array_op_rval__12]
-                    }
-                })()
-            }
-        })()
-    };
-    {
-        obj=new Object();
-        let path=await __path__11();
-        ;
-        await (async function() {
-            let __for_body__15=async function(o) {
-                return await async function(){
-                    obj[await (await Environment.get_global("resolve_path"))(path,o)]=o;
-                    return obj;
-                    
-                }()
-            };
-            let __array__16=[],__elements__14=objects;
-            let __BREAK__FLAG__=false;
-            for(let __iter__13 in __elements__14) {
-                __array__16.push(await __for_body__15(__elements__14[__iter__13]));
-                if(__BREAK__FLAG__) {
-                     __array__16.pop();
-                    break;
-                    
-                }
-            }return __array__16;
-             
-        })();
-        return obj
-    }
-};__obj__1["pairs_from_list"]=async function(value_list,size) {
-    let container;
-    let mod_size;
-    let pset;
-    let count;
-    container=[];
-    size=(size|| 2);
-    mod_size=(size- 1);
-    pset=[];
-    count=0;
-    await (async function() {
-        let __for_body__20=async function(item) {
-            (pset).push(item);
-            if (check_true ((mod_size===(count% size)))){
-                {
-                    (container).push(pset);
-                    pset=[]
-                }
-            };
-            return count+=1
-        };
-        let __array__21=[],__elements__19=value_list;
-        let __BREAK__FLAG__=false;
-        for(let __iter__18 in __elements__19) {
-            __array__21.push(await __for_body__20(__elements__19[__iter__18]));
-            if(__BREAK__FLAG__) {
-                 __array__21.pop();
-                break;
-                
-            }
-        }return __array__21;
-         
-    })();
-    if (check_true ((await (await Environment.get_global("length"))(pset)>0))){
-        (container).push(pset)
-    };
-    return container
-};__obj__1["reorder_keys"]=async function(key_list,obj) {
-    let objkeys;
-    let rval;
-    let __values__22= async function(){
-        return await (async function(){
-             return await (await Environment.get_global("nth"))(key_list,obj) 
-        })()
-    };
-    {
-        objkeys=await (await Environment.get_global("keys"))(obj);
-        rval=new Object();
-        let values=await __values__22();
-        ;
-        return await (await Environment.get_global("to_object"))(await (await Environment.get_global("pairs_from_list"))(await (async function(){
-             return await (await Environment.get_global("interlace"))(key_list,values) 
-        })()))
-    }
-};__obj__1["only"]=async function(fields,data) {
-    return await async function(){
-        if (check_true ((data instanceof Array))) {
-            return await (await Environment.get_global("map"))(async function(v) {
-                return await (await Environment.get_global("reorder_keys"))(fields,v)
-            },data)
-        } else if (check_true ((data instanceof Object))) {
-            return await (await Environment.get_global("reorder_keys"))(fields,data)
-        } else {
-            return data
-        }
-    } ()
-};__obj__1["from_universal_time"]=function(seconds) {
-        let d;
-        let ue;
-        d=new Date(0);
-        ue=(seconds- 2208988800);
-         d["setUTCSeconds"].call(d,ue);
-        return d
-    };__obj__1["+="]=async function(...args) {
-    let symbol;
-    symbol=(args && args["0"]);
-    args=await (await Environment.get_global("slice"))(args,1);
-    return ["=:=",].concat(symbol,[["=:+",symbol,].concat(args)])
-};__obj__1["minmax_index"]=async function(container) {
-    let value_found=false;
-    ;
-    let idx_small=null;
-    ;
-    let idx_largest=null;
-    ;
-    let idx=0;
-    ;
-    let smallest=(await Environment.get_global("MAX_SAFE_INTEGER"));
-    ;
-    let biggest=(-1* (await Environment.get_global("MAX_SAFE_INTEGER")));
-    ;
-    if (check_true ((container&& (container instanceof Array)&& (await (await Environment.get_global("length"))(container)>0)))){
-        {
-            await (async function() {
-                let __for_body__30=async function(value) {
-                    return (await (await Environment.get_global("is_number?"))(value)&& await (async function(){
-                        value_found=true;
-                        if (check_true ((value<smallest))){
-                            {
-                                smallest=value;
-                                idx_small=idx
-                            }
-                        };
-                        if (check_true ((value>biggest))){
-                            {
-                                biggest=value;
-                                idx_largest=idx
-                            }
-                        };
-                        return idx+=1
-                    })())
-                };
-                let __array__31=[],__elements__29=container;
-                let __BREAK__FLAG__=false;
-                for(let __iter__28 in __elements__29) {
-                    __array__31.push(await __for_body__30(__elements__29[__iter__28]));
-                    if(__BREAK__FLAG__) {
-                         __array__31.pop();
-                        break;
-                        
-                    }
-                }return __array__31;
-                 
-            })();
-            if (check_true (value_found)){
-                return await (async function(){
-                    let __array_op_rval__32=idx_small;
-                     if (__array_op_rval__32 instanceof Function){
-                        return await __array_op_rval__32(idx_largest) 
-                    } else {
-                        return [__array_op_rval__32,idx_largest]
-                    }
-                })()
-            } else {
-                return null
-            }
-        }
-    } else {
-        return null
-    }
-};__obj__1["invert_pairs"]=async function(value) {
-    if (check_true ((value instanceof Array))){
-        return await (await Environment.get_global("map"))(async function(v) {
-            return await (async function(){
-                let __array_op_rval__33=(v && v["1"]);
-                 if (__array_op_rval__33 instanceof Function){
-                    return await __array_op_rval__33((v && v["0"])) 
-                } else {
-                    return [__array_op_rval__33,(v && v["0"])]
-                }
-            })()
-        },value)
-    } else {
-        throw new Error("invert_pairs passed a non-array value");
-        
-    }
-};__obj__1["noop"]=async function(val) {
-    return val
-};__obj__1["apply_list_to_list"]=async function(operator,list1,list2) {
-    return await (await Environment.get_global("map"))(async function(val,idx) {
-        return await (async function(){
-            let __array_op_rval__34=operator;
-             if (__array_op_rval__34 instanceof Function){
-                return await __array_op_rval__34(val,list1[(idx% await (await Environment.get_global("length"))(list1))]) 
-            } else {
-                return [__array_op_rval__34,val,list1[(idx% await (await Environment.get_global("length"))(list1))]]
-            }
-        })()
-    },list2)
-};__obj__1["apply_operator_list"]=async function(modifier_list,target_list) {
-    return await (await Environment.get_global("map"))(async function(val,idx) {
-        let op=await Environment["eval"].call(Environment,("=:"+ modifier_list[(idx% await (await Environment.get_global("length"))(modifier_list))]));
-        ;
-        return await (async function(){
-            let __array_op_rval__35=op;
-             if (__array_op_rval__35 instanceof Function){
-                return await __array_op_rval__35(val) 
-            } else {
-                return [__array_op_rval__35,val]
-            }
-        })()
-    },target_list)
-};__obj__1["range_overlap?"]=async function(range_a,range_b) {
-    return (((range_a && range_a["0"])<=(range_a && range_a["1"]))&& ((range_b && range_b["0"])<=(range_b && range_b["1"]))&& await (async function(){
-        if (check_true (((((range_a && range_a["0"])<=(range_b && range_b["0"]))&& ((range_b && range_b["0"])<=(range_a && range_a["1"])))|| (((range_a && range_a["0"])>=(range_b && range_b["0"]))&& ((range_a && range_a["0"])<=(range_b && range_b["1"])))))){
-            return true
-        } else {
-            return false
-        }
-    })())
-};__obj__1["remaining_in_range"]=async function(value,check_range) {
-    return await async function(){
-        if (check_true (((value<=(check_range && check_range["1"]))&& (value>=(check_range && check_range["0"]))))) {
-            return ((check_range && check_range["1"])- value)
-        } else {
-            return null
-        }
-    } ()
-};__obj__1["form_id"]=async function(name) {
-    return await (await Environment.get_global("replace"))(new RegExp("W","g"),"_",await (await Environment.get_global("replace"))(new RegExp("[+?':]","g"),"sssymss1",await (await Environment.get_global("replace"))("!","sexcs1",await (await Environment.get_global("replace"))("<","slts1",await (await Environment.get_global("replace"))(">","sgts1",(await (await Environment.get_global("split"))((name).toLowerCase()," ")).join("_"))))))
-};__obj__1["from_key"]=function(value,sep_ques_,ignore_ques_) {
-        if (check_true ((value instanceof String || typeof value==='string'))){
-            {
-                if (check_true (ignore_ques_)){
-                    return value;
-                    
-                };
-                sep_ques_=(sep_ques_|| "_");
-                return  ( Environment.get_global("dtext"))(( ( function() {
-                    let __for_body__39=function(v) {
-                        return (""+  ( function() {
-                            {
-                                 let __call_target__= v["charAt"].call(v,0), __call_method__="toUpperCase";
-                                return  __call_target__[__call_method__]()
-                            } 
-                        })()+  v["slice"].call(v,1))
-                    };
-                    let __array__40=[],__elements__38=(value).split(sep_ques_);
-                    let __BREAK__FLAG__=false;
-                    for(let __iter__37 in __elements__38) {
-                        __array__40.push( __for_body__39(__elements__38[__iter__37]));
-                        if(__BREAK__FLAG__) {
-                             __array__40.pop();
-                            break;
-                            
-                        }
-                    }return __array__40;
-                     
-                })()).join(" "))
-            }
-        } else {
-            return value
-        }
-    };__obj__1["from_key1"]=function(v) {
-        return  ( Environment.get_global("from_key"))(v)
-    };__obj__1["to_key"]=function(value,sep_ques_,ignore_ques_) {
-        if (check_true ((value instanceof String || typeof value==='string'))){
-            {
-                if (check_true (ignore_ques_)){
-                    return value;
-                    
-                };
-                sep_ques_="_";
-                let tokens= ( function() {
-                    let __for_body__44=function(v) {
-                        return (""+ (v).toLowerCase())
-                    };
-                    let __array__45=[],__elements__43=(value).split(" ");
-                    let __BREAK__FLAG__=false;
-                    for(let __iter__42 in __elements__43) {
-                        __array__45.push( __for_body__44(__elements__43[__iter__42]));
-                        if(__BREAK__FLAG__) {
-                             __array__45.pop();
-                            break;
-                            
-                        }
-                    }return __array__45;
-                     
-                })();
-                ;
-                let rv=(tokens).join(sep_ques_);
-                ;
-                return rv
-            }
-        } else {
-            {
-                return value
-            }
-        }
-    };__obj__1["is_object_or_function?"]=function anonymous(obj
-) {
-var type = typeof obj; return type === 'function' || type === 'object' && !!obj;
-};__obj__1["extend"]=async function(target_object,source_object) {
-    if (check_true (((target_object instanceof Object)&& (source_object instanceof Object)))){
-        {
-            await (async function() {
-                let __for_body__48=async function(pset) {
-                    return await async function(){
-                        target_object[(pset && pset["0"])]=(pset && pset["1"]);
-                        return target_object;
-                        
-                    }()
-                };
-                let __array__49=[],__elements__47=await (await Environment.get_global("pairs"))(source_object);
-                let __BREAK__FLAG__=false;
-                for(let __iter__46 in __elements__47) {
-                    __array__49.push(await __for_body__48(__elements__47[__iter__46]));
-                    if(__BREAK__FLAG__) {
-                         __array__49.pop();
-                        break;
-                        
-                    }
-                }return __array__49;
-                 
-            })();
-            return target_object
-        }
-    } else {
-        return target_object
-    }
-};__obj__1["no_empties"]=async function(items) {
-    let item_type=await (await Environment.get_global("sub_type"))(items);
-    ;
-    if (check_true (await (await Environment.get_global("not"))((item_type=="array")))){
-        items=[items]
-    };
-    {
-        let __collector;
-        let __result;
-        let __action;
-        __collector=[];
-        __result=null;
-        __action=async function(value) {
-            return await async function(){
-                if (check_true ((null==value))) {
-                    return false
-                } else if (check_true ((""==value))) {
-                    return false
-                } else {
-                    return value
-                }
-            } ()
-        };
-        ;
-        await (async function() {
-            let __for_body__53=async function(__item) {
-                __result=await __action(__item);
-                if (check_true (__result)){
-                    return (__collector).push(__result)
-                }
-            };
-            let __array__54=[],__elements__52=items;
-            let __BREAK__FLAG__=false;
-            for(let __iter__51 in __elements__52) {
-                __array__54.push(await __for_body__53(__elements__52[__iter__51]));
-                if(__BREAK__FLAG__) {
-                     __array__54.pop();
-                    break;
-                    
-                }
-            }return __array__54;
-             
-        })();
-        return __collector
-    }
-};__obj__1["first_with"]=async function(prop_list,data_value) {
-    let rval;
-    let found;
-    rval=null;
-    found=false;
-    await (async function() {
-        let __for_body__57=async function(p) {
-            rval=data_value[p];
-            if (check_true (await (await Environment.get_global("not"))((null==rval)))){
-                {
-                    found=true;
-                    return __BREAK__FLAG__=true;
-                    return
-                }
-            }
-        };
-        let __array__58=[],__elements__56=prop_list;
-        let __BREAK__FLAG__=false;
-        for(let __iter__55 in __elements__56) {
-            __array__58.push(await __for_body__57(__elements__56[__iter__55]));
-            if(__BREAK__FLAG__) {
-                 __array__58.pop();
-                break;
-                
-            }
-        }return __array__58;
-         
-    })();
-    if (check_true (found)){
-        return rval
-    } else {
-        return null
-    }
-};__obj__1["fixed"]=async function(v,p) {
-    if (check_true (p)){
-        return await (async function() {
-            {
-                 let __call_target__=await parseFloat(v), __call_method__="toFixed";
-                return await __call_target__[__call_method__].call(__call_target__,p)
-            } 
-        })()
-    } else {
-        return await (async function() {
-            {
-                 let __call_target__=await parseFloat(v), __call_method__="toFixed";
-                return await __call_target__[__call_method__].call(__call_target__,3)
-            } 
-        })()
-    }
-};__obj__1["hide"]=async function(value) {
-    return undefined
-};__obj__1["array_to_object"]=async function(input_array) {
-    let count;
-    let output;
-    let working_array;
-    count=0;
-    output=await (async function(){
-         return await clone(new Object()) 
-    })();
-    working_array=await (async function(){
-         return await clone(input_array) 
-    })();
-    await (async function(){
-         let __test_condition__63=async function() {
-            return (await (await Environment.get_global("length"))(working_array)>0)
-        };
-        let __body_ref__64=async function() {
-            let v1=(working_array).shift();
-            ;
-            let v1t=await (await Environment.get_global("type"))(v1);
-            ;
-            return await async function(){
-                if (check_true ((v1t==="object"))) {
-                    return output=await (await Environment.get_global("add"))(await (async function(){
-                        let __array_op_rval__65=output;
-                         if (__array_op_rval__65 instanceof Function){
-                            return await __array_op_rval__65(v1) 
-                        } else {
-                            return [__array_op_rval__65,v1]
-                        }
-                    })())
-                } else {
-                    return await async function(){
-                        output[v1]=(working_array).shift();
-                        return output;
-                        
-                    }()
-                }
-            } ()
-        };
-        let __BREAK__FLAG__=false;
-        while(await __test_condition__63()) {
-             await __body_ref__64();
-             if(__BREAK__FLAG__) {
-                 break;
-                
-            }
-        } ;
-        
-    })();
-    return output
-};__obj__1["split_text_in_array"]=async function(split_element,input_array) {
-    let output=[];
-    ;
-    await (async function() {
-        let __for_body__69=async function(item) {
-            return await async function(){
-                if (check_true ((item instanceof String || typeof item==='string'))) {
-                    return (output).push(await (await Environment.get_global("split"))(item,split_element))
-                } else {
-                    return (output).push(await (async function(){
-                         return [null,item] 
-                    })())
-                }
-            } ()
-        };
-        let __array__70=[],__elements__68=input_array;
-        let __BREAK__FLAG__=false;
-        for(let __iter__67 in __elements__68) {
-            __array__70.push(await __for_body__69(__elements__68[__iter__67]));
-            if(__BREAK__FLAG__) {
-                 __array__70.pop();
-                break;
-                
-            }
-        }return __array__70;
-         
-    })();
-    return output
-};__obj__1["words_and_quotes"]=async function(text) {
-    if (check_true (await (await Environment.get_global("not"))((text==null)))){
-        return await (await Environment.get_global("map"))(async function(x,i) {
-            if (check_true ((0===(i% 2)))){
-                return (await (await Environment.get_global("no_empties"))(((x).trim()).split(" "))).join(" ")
-            } else {
-                return x
-            }
-        },(text).split("\""))
-    } else {
-        return []
-    }
-};__obj__1["split_into_words"]=async function(text) {
-    if (check_true ((text instanceof String || typeof text==='string'))){
-        {
-            let words;
-            let word_acc;
-            let escaped;
-            let in_quotes;
-            words=[];
-            word_acc=[];
-            escaped=0;
-            in_quotes=false;
-            await (await Environment.get_global("map"))(async function(x,i) {
-                let ccode;
-                ccode=await x["charCodeAt"]();
-                await async function(){
-                    if (check_true (((escaped===0)&& ((ccode===34)|| (ccode===39))))) {
-                        return in_quotes=await (await Environment.get_global("not"))(in_quotes)
-                    } else if (check_true (((ccode===92)&& (escaped===0)))) {
-                        {
-                            escaped=2
-                        }
-                    } else if (check_true (((ccode===32)&& await (await Environment.get_global("not"))(in_quotes)))) {
-                        {
-                            if (check_true (((word_acc && word_acc.length)>0))){
-                                (words).push((word_acc).join(""))
-                            };
-                            word_acc=[]
-                        }
-                    } else {
-                        (word_acc).push(x)
-                    }
-                } ();
-                return escaped=await Math.max(0,(escaped- 1))
-            },(text).split(""));
-            if (check_true (((word_acc && word_acc.length)>0))){
-                (words).push((word_acc).join(""))
-            };
-            return words
-        }
-    } else {
-        return []
-    }
-};__obj__1["split_words"]=async function(text_string) {
-    return await (await Environment.get_global("no_empties"))(await (async function(){
-         return await (await Environment.get_global("map"))(async function(x,i) {
-            if (check_true ((0===(i% 2)))){
-                return await (await Environment.get_global("no_empties"))(((x).trim()).split(" "))
-            } else {
-                return await (async function(){
-                    let __array_op_rval__71=x;
-                     if (__array_op_rval__71 instanceof Function){
-                        return await __array_op_rval__71() 
-                    } else {
-                        return [__array_op_rval__71]
-                    }
-                })()
-            }
-        },await (await Environment.get_global("words_and_quotes"))(text_string)) 
-    })())
-};__obj__1["from_style_text"]=async function(text) {
-    let semi_reg;
-    let colon_reg;
-    semi_reg=await RegExp(";\n ","g");
-    colon_reg=await RegExp(": ","g");
-    return await (await Environment.get_global("no_empties"))(await (async function(){
-         return await (await Environment.get_global("map"))(async function(x) {
-            return [((x && x["0"])).trim(),(x && x["1"])]
-        },await (async function(){
-             return await (await Environment.get_global("map"))(async function(v) {
-                return (await (await Environment.get_global("replace"))(colon_reg,":",v)).split(":")
-            },await (await Environment.get_global("flatten"))(await (async function(){
-                 return await (await Environment.get_global("map"))(async function(v) {
-                    return (await (await Environment.get_global("replace"))(semi_reg,";",v)).split(";")
-                },await (await Environment.get_global("words_and_quotes"))(text)) 
-            })())) 
-        })()) 
-    })())
-};__obj__1["sha1"]=async function(text) {
-    if (check_true ((text instanceof String || typeof text==='string'))){
-        {
-            let buffer;
-            let hash;
-            let hexcodes;
-            let view;
-            buffer=await (async function() {
-                {
-                     let __call_target__=new TextEncoder("utf-8"), __call_method__="encode";
-                    return await __call_target__[__call_method__].call(__call_target__,text)
-                } 
-            })();
-            hash=await crypto.subtle["digest"].call(crypto.subtle,"SHA-1",buffer);
-            hexcodes=[];
-            view=new DataView(hash);
-            await (async function() {
-                let __for_body__74=async function(i) {
-                    return (hexcodes).push(await (async function() {
-                        {
-                             let __call_target__=await (async function() {
-                                {
-                                     let __call_target__=await view["getUint8"].call(view,i), __call_method__="toString";
-                                    return await __call_target__[__call_method__].call(__call_target__,16)
-                                } 
-                            })(), __call_method__="padStart";
-                            return await __call_target__[__call_method__].call(__call_target__,2,0)
-                        } 
-                    })())
-                };
-                let __array__75=[],__elements__73=await (await Environment.get_global("range"))((view && view["byteLength"]));
-                let __BREAK__FLAG__=false;
-                for(let __iter__72 in __elements__73) {
-                    __array__75.push(await __for_body__74(__elements__73[__iter__72]));
-                    if(__BREAK__FLAG__) {
-                         __array__75.pop();
-                        break;
-                        
-                    }
-                }return __array__75;
-                 
-            })();
-            return (hexcodes).join("")
-        }
-    } else {
-        throw new TypeError(("sha1: requires a single string as an argument - got "+ await subtype(text)));
-        
-    }
-};__obj__1["remove_if"]=async function(f,container) {
-    let __collector;
-    let __result;
-    let __action;
-    __collector=[];
-    __result=null;
-    __action=async function(v) {
-        if (check_true (await (await Environment.get_global("not"))(await (async function(){
-            let __array_op_rval__76=f;
-             if (__array_op_rval__76 instanceof Function){
-                return await __array_op_rval__76(v) 
-            } else {
-                return [__array_op_rval__76,v]
-            }
-        })()))){
-            return v
-        }
-    };
-    ;
-    await (async function() {
-        let __for_body__79=async function(__item) {
-            __result=await __action(__item);
-            if (check_true (__result)){
-                return (__collector).push(__result)
-            }
-        };
-        let __array__80=[],__elements__78=container;
-        let __BREAK__FLAG__=false;
-        for(let __iter__77 in __elements__78) {
-            __array__80.push(await __for_body__79(__elements__78[__iter__77]));
-            if(__BREAK__FLAG__) {
-                 __array__80.pop();
-                break;
-                
-            }
-        }return __array__80;
-         
-    })();
-    return __collector
-};__obj__1["filter"]=async function(f,container) {
-    let __collector;
-    let __result;
-    let __action;
-    __collector=[];
-    __result=null;
-    __action=async function(v) {
-        if (check_true (await (async function(){
-            let __array_op_rval__81=f;
-             if (__array_op_rval__81 instanceof Function){
-                return await __array_op_rval__81(v) 
-            } else {
-                return [__array_op_rval__81,v]
-            }
-        })())){
-            return v
-        }
-    };
-    ;
-    await (async function() {
-        let __for_body__84=async function(__item) {
-            __result=await __action(__item);
-            if (check_true (__result)){
-                return (__collector).push(__result)
-            }
-        };
-        let __array__85=[],__elements__83=container;
-        let __BREAK__FLAG__=false;
-        for(let __iter__82 in __elements__83) {
-            __array__85.push(await __for_body__84(__elements__83[__iter__82]));
-            if(__BREAK__FLAG__) {
-                 __array__85.pop();
-                break;
-                
-            }
-        }return __array__85;
-         
-    })();
-    return __collector
-};__obj__1["add_hours"]=async function(date_obj,num_hours) {
-    await date_obj["setTime"].call(date_obj,await (await Environment.get_global("add"))(await date_obj["getTime"](),(1000* 60* 60* num_hours)));
-    return date_obj
-};__obj__1["add_days"]=async function(date_obj,num_days) {
-    await date_obj["setDate"].call(date_obj,await (await Environment.get_global("add"))(await date_obj["getDate"](),num_days));
-    return date_obj
-};__obj__1["day_of_week"]=async function(dval) {
-    return await dval["getDay"]()
-};__obj__1["set_hours"]=async function(date_obj,hours) {
-    await date_obj["setHours"].call(date_obj,hours);
-    return date_obj
-};__obj__1["clear_time"]=async function(date_obj) {
-    await date_obj["setHours"].call(date_obj,0,0,0,0);
-    return date_obj
-};__obj__1["yesterday"]=async function() {
-    let d1;
-    let d2;
-    d1=new Date();
-    d2=new Date();
-    return [await (await Environment.get_global("clear_time"))(await (await Environment.get_global("add_days"))(d1,-1)),await (await Environment.get_global("set_hours"))(await (await Environment.get_global("clear_time"))(await (await Environment.get_global("add_days"))(d2,-1)),24)]
-};__obj__1["next_sunday"]=async function(dval) {
-    let dv=(dval|| new Date());
-    ;
-    return await (await Environment.get_global("clear_time"))(await (await Environment.get_global("add_days"))(dv,(7- await (await Environment.get_global("day_of_week"))(dv))))
-};__obj__1["last_sunday"]=async function(dval) {
-    let dv=(dval|| new Date());
-    ;
-    return await (await Environment.get_global("clear_time"))(await (await Environment.get_global("add_days"))(dv,(-1* await (await Environment.get_global("day_of_week"))(dv))))
-};__obj__1["day_before_yesterday"]=async function() {
-    let d1;
-    let d2;
-    d1=await (await Environment.get_global("clear_time"))(await (await Environment.get_global("add_days"))(new Date(),-2));
-    d2=await (await Environment.get_global("clear_time"))(await (await Environment.get_global("add_days"))(new Date(),-1));
-    return await (async function(){
-        let __array_op_rval__94=d1;
-         if (__array_op_rval__94 instanceof Function){
-            return await __array_op_rval__94(d2) 
-        } else {
-            return [__array_op_rval__94,d2]
-        }
-    })()
-};__obj__1["last_week"]=async function() {
-    let d1;
-    let d2;
-    d1=new Date();
-    d2=new Date();
-    return [await (await Environment.get_global("clear_time"))(await (await Environment.get_global("add_days"))(await (await Environment.get_global("next_sunday"))(),-14)),await (await Environment.get_global("last_sunday"))()]
-};__obj__1["midnight-to-midnight"]=async function(dval) {
-    let d1;
-    let d2;
-    d1=await (await Environment.get_global("clear_time"))(new Date(dval));
-    d2=await (await Environment.get_global("clear_time"))(new Date(dval));
-    return await (async function(){
-        let __array_op_rval__95=d1;
-         if (__array_op_rval__95 instanceof Function){
-            return await __array_op_rval__95(await (await Environment.get_global("set_hours"))(d2,24)) 
-        } else {
-            return [__array_op_rval__95,await (await Environment.get_global("set_hours"))(d2,24)]
-        }
-    })()
-};__obj__1["to_date"]=function(value) {
-        return   (function(){
-            if (check_true ((value instanceof String || typeof value==='string'))) {
-                {
-                    let dval;
-                    dval=new Date(value);
-                    if (check_true (( dval["toString"]()==="Invalid Date"))){
-                        throw new RangeError("to_date: invalid format");
-                        
-                    };
-                    return dval
-                }
-            } else if (check_true ( ( Environment.get_global("is_number?"))(value))) {
-                return new Date(value)
-            } else if (check_true ( ( Environment.get_global("is_date?"))(value))) {
-                return value
-            } else {
-                throw new TypeError(("to_date:invalid value type: "+  ( Environment.get_global("sub_type"))(value)));
-                
-            }
-        } )()
-    };__obj__1["date_to_string"]=async function(date_val,str_layout) {
-    let split_regex;
-    let comps;
-    let t_flag;
-    let construction;
-    let t_sep;
-    let acc;
-    let date_comps;
-    let formatter;
-    let add_formatter;
-    let format_desc;
-    split_regex=new RegExp("([\.:\ T/, \-]+)","g");
-    comps=(((str_layout instanceof String || typeof str_layout==='string')&& (str_layout).split(split_regex))|| []);
-    t_flag=null;
-    construction=[];
-    t_sep=null;
-    acc=[];
-    date_comps=null;
-    formatter=null;
-    add_formatter=async function(key,value) {
-        await async function(){
-            if (check_true ((key==="fractionalSecondDigits"))) {
-                return (construction).push("fractionalSecond")
-            } else if (check_true ((key==="hour24"))) {
-                {
-                    (construction).push("hour");
-                    await async function(){
-                        format_desc["hourCycle"]="h24";
-                        return format_desc;
-                        
-                    }();
-                    key="hour"
-                }
-            } else {
-                (construction).push(key)
-            }
-        } ();
-        return await async function(){
-            format_desc[key]=value;
-            return format_desc;
-            
-        }()
-    };
-    format_desc=new Object();
-    await (async function() {
-        let __for_body__100=async function(c) {
-            return await async function(){
-                if (check_true ((c==="yyyy"))) {
-                    return await add_formatter("year","numeric")
-                } else if (check_true ((c==="yy"))) {
-                    return await add_formatter("year","2-digit")
-                } else if (check_true ((c==="dd"))) {
-                    return await add_formatter("day","2-digit")
-                } else if (check_true ((c==="d"))) {
-                    return await add_formatter("day","numeric")
-                } else if (check_true ((c==="MM"))) {
-                    return await add_formatter("month","2-digit")
-                } else if (check_true ((c==="M"))) {
-                    return await add_formatter("month","numeric")
-                } else if (check_true ((c==="HH"))) {
-                    return await add_formatter("hour24","2-digit")
-                } else if (check_true ((c==="H"))) {
-                    return await add_formatter("hour24","numeric")
-                } else if (check_true ((c==="h"))) {
-                    return await add_formatter("hour","2-digit")
-                } else if (check_true ((c==="h"))) {
-                    return await add_formatter("hour","numeric")
-                } else if (check_true ((c==="mm"))) {
-                    return await add_formatter("minute","2-digit")
-                } else if (check_true ((c==="m"))) {
-                    return await add_formatter("minute","numeric")
-                } else if (check_true ((c==="s"))) {
-                    return await add_formatter("second","numeric")
-                } else if (check_true ((c==="ss"))) {
-                    return await add_formatter("second","2-digit")
-                } else if (check_true ((c==="sss"))) {
-                    return await add_formatter("fractionalSecondDigits",3)
-                } else if (check_true ((c==="TZ"))) {
-                    return await add_formatter("timeZoneName","short")
-                } else if (check_true ((c==="D"))) {
-                    return await add_formatter("weekday","narrow")
-                } else if (check_true ((c==="DD"))) {
-                    return await add_formatter("weekday","short")
-                } else if (check_true ((c==="DDD"))) {
-                    return await add_formatter("weekday","long")
-                } else {
-                    return (construction).push(c)
-                }
-            } ()
-        };
-        let __array__101=[],__elements__99=comps;
-        let __BREAK__FLAG__=false;
-        for(let __iter__98 in __elements__99) {
-            __array__101.push(await __for_body__100(__elements__99[__iter__98]));
-            if(__BREAK__FLAG__) {
-                 __array__101.pop();
-                break;
-                
-            }
-        }return __array__101;
-         
-    })();
-    formatter=new Intl.DateTimeFormat([],format_desc);
-    date_comps=await (async function(){
-         return await (await Environment.get_global("date_components"))(date_val,formatter) 
-    })();
-    return (await (async function() {
-        let __for_body__104=async function(key) {
-            return (date_comps[key]|| key)
-        };
-        let __array__105=[],__elements__103=construction;
-        let __BREAK__FLAG__=false;
-        for(let __iter__102 in __elements__103) {
-            __array__105.push(await __for_body__104(__elements__103[__iter__102]));
-            if(__BREAK__FLAG__) {
-                 __array__105.pop();
-                break;
-                
-            }
-        }return __array__105;
-         
-    })()).join("")
-};__obj__1["is_even?"]=async function(x) {
-    return (0===(x% 2))
-};__obj__1["is_odd?"]=async function(x) {
-    return (1===(x% 2))
-};__obj__1["set_path_value"]=async function(root,path,value) {
-    if (check_true ((path instanceof Array))){
-        {
-            let idx;
-            let parent;
-            idx=await (await Environment.get_global("last"))(path);
-            parent=await (await Environment.get_global("resolve_path"))(await (await Environment.get_global("chop"))(path),root);
-            if (check_true (parent)){
-                await async function(){
-                    parent[idx]=value;
-                    return parent;
-                    
-                }()
-            };
-            return parent
-        }
-    } else {
-        {
-            return root
-        }
-    }
-};__obj__1["has_items?"]=async function(value) {
-    if (check_true ((await (await Environment.get_global("not"))((null===value))&& (await (await Environment.get_global("length"))(value)>0)))){
-        return true
-    } else {
-        return false
-    }
-};__obj__1["match_all_js"]=function anonymous(regex_str,search_string
-) {
-let rval=[];let regex=new RegExp(regex_str,'g'); while ((m = regex.exec(search_string)) !== null) {rval.push(m);  if (m.index === regex.lastIndex) {  regex.lastIndex++; }  } return rval;
-};__obj__1["match_all"]=async function(regex_str,search_string) {
-    return await (await Environment.get_global("match_all_js"))(regex_str,search_string)
-};__obj__1["chop_front"]=function(container,amount) {
-        amount=(amount|| 1);
-        return   (function(){
-            if (check_true ((container instanceof String || typeof container==='string'))) {
-                return  container["substr"].call(container,amount)
-            } else if (check_true ((container instanceof Array))) {
-                return  container["slice"].call(container,amount)
-            } else {
-                throw new Error("chop: container must be a string or array");
-                
-            }
-        } )()
-    };__obj__1["compile_lisp"]=async function(text) {
-    if (check_true (text)){
-        return await (await Environment.get_global("reader"))(text)
-    } else {
-        return text
-    }
-};__obj__1["demarked_number"]=async function(value,separator,precision,no_show_sign) {
-    let abs_value;
-    let vf;
-    let comps;
-    let l;
-    let sep;
-    let prec;
-    let sign;
-    abs_value=await Math.abs(value);
-    vf=await Math.floor(abs_value);
-    comps=(await (await Environment.get_global("split"))((""+ vf),"")).slice(0).reverse();
-    l=await (await Environment.get_global("length"))(comps);
-    sep=(separator|| ",");
-    prec=(await (async function(){
-        if (check_true ((null==precision))){
-            return 2
-        }
-    })()|| precision);
-    sign=await (async function(){
-        if (check_true (((value<0)&& await (await Environment.get_global("not"))(no_show_sign)))){
-            return "-"
-        } else {
-            return ""
-        }
-    })();
-    if (check_true ((l>3))){
-        await (async function() {
-            let __for_body__109=async function(p) {
-                return await comps["splice"].call(comps,p,0,sep)
-            };
-            let __array__110=[],__elements__108=(await (await Environment.get_global("range"))(3,l,3)).slice(0).reverse();
-            let __BREAK__FLAG__=false;
-            for(let __iter__107 in __elements__108) {
-                __array__110.push(await __for_body__109(__elements__108[__iter__107]));
-                if(__BREAK__FLAG__) {
-                     __array__110.pop();
-                    break;
-                    
-                }
-            }return __array__110;
-             
-        })()
-    };
-    return (sign+ ((comps).slice(0).reverse()).join("")+ await (await Environment.get_global("chop_front"))(await (async function() {
-        {
-             let __call_target__=(abs_value% vf), __call_method__="toFixed";
-            return await __call_target__[__call_method__].call(__call_target__,prec)
-        } 
-    })()))
-};__obj__1["measure_time"]=async function(...args) {
-    let forms;
-    forms=await (await Environment.get_global("slice"))(args,0);
-    return ["=:let",[["=:end","=:nil"],["=:rval","=:nil"],["=:start",["=:time_in_millis"]]],["=:=","=:rval",["=:do",].concat(forms)],{ "time":["=:-",["=:time_in_millis"],"=:start"],"result":"=:rval"
-}]
-};__obj__1["compare_list_ends"]=async function(l1,l2) {
-    let long_short;
-    let long;
-    let short;
-    let match_count;
-    let idx;
-    let matcher;
-    long_short=await (async function(){
-        if (check_true ((await (await Environment.get_global("length"))(l1)>await (await Environment.get_global("length"))(l2)))){
-            return [l1,l2]
-        } else {
-            return [l2,l1]
-        }
-    })();
-    long=((long_short && long_short["0"])).slice(0).reverse();
-    short=((long_short && long_short["1"])).slice(0).reverse();
-    match_count=0;
-    idx=0;
-    matcher=async function(val) {
-        if (check_true ((val===long[idx]))){
-            match_count+=1
-        };
-        return idx=(idx+ 1)
-    };
-    await (await Environment.get_global("map"))(matcher,short);
-    if (check_true ((match_count===await (await Environment.get_global("length"))(short)))){
-        return true
-    } else {
-        return false
-    }
-};__obj__1["hsv_to_rgb"]=function anonymous(h,s,v
-) {
-{
-        var r, g, b, i, f, p, q, t;
-        if (arguments.length === 1) {
-            s = h.s, v = h.v, h = h.h;
-        }
-        i = Math.floor(h * 6);
-        f = h * 6 - i;
-        p = v * (1 - s);
-        q = v * (1 - f * s);
-        t = v * (1 - (1 - f) * s);
-        switch (i % 6) {
-            case 0: r = v, g = t, b = p; break;
-            case 1: r = q, g = v, b = p; break;
-            case 2: r = p, g = v, b = t; break;
-            case 3: r = p, g = q, b = v; break;
-            case 4: r = t, g = p, b = v; break;
-            case 5: r = v, g = p, b = q; break;
-        }
-        return {
-            r: r,
-            g: g,
-            b: b
-        }
-    }
-};__obj__1["rgb_to_text"]=async function(rgb) {
-    return (await (async function() {
-        let __for_body__113=async function(v) {
-            let vs=await (async function() {
-                {
-                     let __call_target__=await Math.round((v* 255)), __call_method__="toString";
-                    return await __call_target__[__call_method__].call(__call_target__,16)
-                } 
-            })();
-            ;
-            if (check_true ((await (await Environment.get_global("length"))(vs)===1))){
-                return ("0"+ vs)
-            } else {
-                return vs
-            }
-        };
-        let __array__114=[],__elements__112=rgb;
-        let __BREAK__FLAG__=false;
-        for(let __iter__111 in __elements__112) {
-            __array__114.push(await __for_body__113(__elements__112[__iter__111]));
-            if(__BREAK__FLAG__) {
-                 __array__114.pop();
-                break;
-                
-            }
-        }return __array__114;
-         
-    })()).join("")
-};__obj__1["text_to_rgb"]=async function(rgb_string) {
-    if (check_true (rgb_string)){
-        return await (async function(){
-            let __array_op_rval__115=(await parseInt((await (async function(){
-                 return await (await Environment.get_global("nth"))([0,1],rgb_string) 
-            })()).join(''),16)/ 255);
-             if (__array_op_rval__115 instanceof Function){
-                return await __array_op_rval__115((await parseInt((await (async function(){
-                     return await (await Environment.get_global("nth"))([2,3],rgb_string) 
-                })()).join(''),16)/ 255),(await parseInt((await (async function(){
-                     return await (await Environment.get_global("nth"))([4,5],rgb_string) 
-                })()).join(''),16)/ 255)) 
-            } else {
-                return [__array_op_rval__115,(await parseInt((await (async function(){
-                     return await (await Environment.get_global("nth"))([2,3],rgb_string) 
-                })()).join(''),16)/ 255),(await parseInt((await (async function(){
-                     return await (await Environment.get_global("nth"))([4,5],rgb_string) 
-                })()).join(''),16)/ 255)]
-            }
-        })()
-    } else {
-        return null
-    }
-};__obj__1["rgb_to_hsv"]=async function(rgb) {
-    if (check_true (rgb)){
-        {
-            let computedH;
-            let computedS;
-            let computedV;
-            let r;
-            let g;
-            let b;
-            let minRGB;
-            let maxRGB;
-            let d;
-            let h;
-            computedH=0;
-            computedS=0;
-            computedV=0;
-            r=(rgb && rgb["0"]);
-            g=(rgb && rgb["1"]);
-            b=(rgb && rgb["2"]);
-            minRGB=await Math.min(r,await Math.min(g,b));
-            maxRGB=await Math.max(r,await Math.max(g,b));
-            d=null;
-            h=null;
-            if (check_true ((minRGB===maxRGB))){
-                return [0,0,minRGB];
-                
-            };
-            d=await (async function(){
-                 return await async function(){
-                    if (check_true ((r===minRGB))) {
-                        return (g- b)
-                    } else if (check_true ((b===minRGB))) {
-                        return (r- g)
-                    } else {
-                        return (b- r)
-                    }
-                } () 
-            })();
-            h=await (async function(){
-                 return await async function(){
-                    if (check_true ((r===minRGB))) {
-                        return 3
-                    } else if (check_true ((b===minRGB))) {
-                        return 1
-                    } else {
-                        return 5
-                    }
-                } () 
-            })();
-            await console.log("");
-            computedH=((60* (h- (d/ (maxRGB- minRGB))))/ 360);
-            computedS=((maxRGB- minRGB)/ maxRGB);
-            computedV=maxRGB;
-            return await (async function(){
-                let __array_op_rval__117=computedH;
-                 if (__array_op_rval__117 instanceof Function){
-                    return await __array_op_rval__117(computedS,computedV) 
-                } else {
-                    return [__array_op_rval__117,computedS,computedV]
-                }
-            })()
-        }
-    }
-};__obj__1["tint_rgb"]=async function(rgb,tint_factor) {
-    if (check_true ((rgb&& tint_factor))){
-        return await (async function() {
-            let __for_body__120=async function(c) {
-                c=(255* c);
-                return (await (await Environment.get_global("add"))(c,((255- c)* tint_factor))/ 255)
-            };
-            let __array__121=[],__elements__119=rgb;
-            let __BREAK__FLAG__=false;
-            for(let __iter__118 in __elements__119) {
-                __array__121.push(await __for_body__120(__elements__119[__iter__118]));
-                if(__BREAK__FLAG__) {
-                     __array__121.pop();
-                    break;
-                    
-                }
-            }return __array__121;
-             
-        })()
-    } else {
-        return rgb
-    }
-};__obj__1["shade_rgb"]=async function(rgb,shade_factor) {
-    if (check_true ((rgb&& shade_factor))){
-        return await (async function() {
-            let __for_body__124=async function(c) {
-                c=(255* c);
-                return ((c* (1- shade_factor))/ 255)
-            };
-            let __array__125=[],__elements__123=rgb;
-            let __BREAK__FLAG__=false;
-            for(let __iter__122 in __elements__123) {
-                __array__125.push(await __for_body__124(__elements__123[__iter__122]));
-                if(__BREAK__FLAG__) {
-                     __array__125.pop();
-                    break;
-                    
-                }
-            }return __array__125;
-             
-        })()
-    } else {
-        return rgb
-    }
-};__obj__1["modify_color_ts"]=async function(rgb,factor) {
-    if (check_true ((0<=factor))){
-        return await (await Environment.get_global("tint_rgb"))(rgb,await Math.abs(factor))
-    } else {
-        return await (await Environment.get_global("shade_rgb"))(rgb,await Math.abs(factor))
-    }
-};__obj__1["is_lower?"]=async function(v) {
-    let c=await v["charCodeAt"].call(v,0);
-    ;
-    return ((c>96)&& (c<123))
-};__obj__1["is_upper?"]=async function(v) {
-    let c=await v["charCodeAt"].call(v,0);
-    ;
-    return ((c>64)&& (c<91))
-};__obj__1["camel_case_to_lower"]=async function(val) {
-    let last_upper=0;
-    ;
-    return (await (async function(){
-         return await (await Environment.get_global("map"))(async function(v,i) {
-            return await async function(){
-                if (check_true (((i>0)&& await (await Environment.get_global("is_upper?"))(v)&& (0===last_upper)))) {
-                    {
-                        last_upper=1;
-                        return ("_"+ (v).toLowerCase())
-                    }
-                } else if (check_true (((i>0)&& await (await Environment.get_global("is_upper?"))(v)&& (last_upper>0)))) {
-                    {
-                        last_upper=2;
-                        return (v).toLowerCase()
-                    }
-                } else if (check_true (((i===0)&& await (await Environment.get_global("is_upper?"))(v)))) {
-                    return (v).toLowerCase()
-                } else if (check_true (await (await Environment.get_global("is_lower?"))(v))) {
-                    {
-                        return await async function(){
-                            if (check_true ((last_upper===2))) {
-                                {
-                                    last_upper=0;
-                                    return ("_"+ (v).toLowerCase())
-                                }
-                            } else {
-                                {
-                                    last_upper=0;
-                                    return (v).toLowerCase()
-                                }
-                            }
-                        } ()
-                    }
-                } else {
-                    {
-                        last_upper=0;
-                        return v
-                    }
-                }
-            } ()
-        },await (await Environment.get_global("split"))(val,"")) 
-    })()).join("")
-};__obj__1["scan_list"]=async function(regex,container) {
-    let expr=regex;
-    ;
-    if (check_true (await (await Environment.get_global("not"))((await (await Environment.get_global("sub_type"))(regex)==="RegExp")))){
-        {
-            expr=new RegExp(regex)
-        }
-    };
-    let cnt=0;
-    ;
-    let results=[];
-    ;
-    let r=null;
-    ;
-    await (async function() {
-        let __for_body__128=async function(item) {
-            r=await (async function(){
-                if (check_true ((item instanceof String || typeof item==='string'))){
-                    return await item["match"].call(item,expr)
-                } else {
-                    return await (async function() {
-                        {
-                             let __call_target__=(""+ item), __call_method__="match";
-                            return await __call_target__[__call_method__].call(__call_target__,expr)
-                        } 
-                    })()
-                }
-            })();
-            if (check_true (r)){
-                (results).push(cnt)
-            };
-            return cnt+=1
-        };
-        let __array__129=[],__elements__127=(container|| []);
-        let __BREAK__FLAG__=false;
-        for(let __iter__126 in __elements__127) {
-            __array__129.push(await __for_body__128(__elements__127[__iter__126]));
-            if(__BREAK__FLAG__) {
-                 __array__129.pop();
-                break;
-                
-            }
-        }return __array__129;
-         
-    })();
-    return results
-};__obj__1["gather_up_prop"]=async function(key,values) {
-    return await async function(){
-        if (check_true ((values instanceof Array))) {
-            return await (await Environment.get_global("no_empties"))(await (async function(){
-                 return await (await Environment.get_global("map"))(async function(v) {
-                    return await async function(){
-                        if (check_true ((v instanceof Array))) {
-                            return await (await Environment.get_global("gather_up_prop"))(key,v)
-                        } else if (check_true ((v instanceof Object))) {
-                            return v[key]
-                        }
-                    } ()
-                },values) 
-            })())
-        } else if (check_true ((values instanceof Object))) {
-            return values[key]
-        }
-    } ()
-};__obj__1["sum_up_prop"]=async function(key,values) {
-    return await (await Environment.get_global("sum"))(await (await Environment.get_global("flatten"))(await (await Environment.get_global("gather_up_prop"))(key,values)))
-};__obj__1["scan_for"]=async function(non_nil_prop,list_of_objects) {
-    let rval=null;
-    ;
-    await (async function() {
-        let __for_body__132=async function(val) {
-            if (check_true ((val&& val[non_nil_prop]))){
-                {
-                    rval=val[non_nil_prop];
-                    return __BREAK__FLAG__=true;
-                    return
-                }
-            }
-        };
-        let __array__133=[],__elements__131=(list_of_objects|| []);
-        let __BREAK__FLAG__=false;
-        for(let __iter__130 in __elements__131) {
-            __array__133.push(await __for_body__132(__elements__131[__iter__130]));
-            if(__BREAK__FLAG__) {
-                 __array__133.pop();
-                break;
-                
-            }
-        }return __array__133;
-         
-    })();
-    return rval
-};__obj__1["make_sort_buckets"]=async function() {
-    let buckets;
-    let push_to;
-    buckets=new Object();
-    push_to=async function(category,thing) {
-        let place;
-        place=null;
-        if (check_true ((null==category))){
-            return buckets
-        } else {
-            {
-                place=buckets[category];
-                if (check_true (place)){
-                    (place).push(thing)
-                } else {
-                    await async function(){
-                        buckets[category]=await (async function(){
-                            let __array_op_rval__135=thing;
-                             if (__array_op_rval__135 instanceof Function){
-                                return await __array_op_rval__135() 
-                            } else {
-                                return [__array_op_rval__135]
-                            }
-                        })();
-                        return buckets;
-                        
-                    }()
-                };
-                return thing
-            }
-        }
-    };
-    return push_to
-};__obj__1["bytes_from_int_16"]=function anonymous(x
-) {
-{ let bytes = []; let i = 2; do { bytes[(1 - --i)] = x & (255); x = x>>8; } while ( i ) return bytes;}
-};__obj__1["int_16_from_bytes"]=function anonymous(x,y
-) {
- { let val = 0;  val +=y; val = val << 8; val +=x; return val; }
-};__obj__1["tokenize_delimited_text"]=async function(text,options) {
-    let delimiter;
-    let escaped;
-    let in_quotes;
-    let ccode;
-    let next_ccode;
-    let last_ccode;
-    let acc;
-    let c;
-    let num_lines;
-    let idx;
-    let split_buf;
-    let rval;
-    delimiter=((options && options["delimiter"])|| ",");
-    escaped=0;
-    in_quotes=0;
-    ccode=null;
-    next_ccode=null;
-    last_ccode=null;
-    acc=[];
-    c=null;
-    num_lines=0;
-    idx=-1;
-    split_buf=(text).split("");
-    rval=[];
-    if (check_true (((options && options["state"]) instanceof Object))){
-        {
-            rval=(options && options["state"] && options["state"]["remaining"]);
-            in_quotes=(options && options["state"] && options["state"]["in_quotes"]);
-            last_ccode=(options && options["state"] && options["state"]["last_ccode"]);
-            escaped=(options && options["state"] && options["state"]["escaped"])
-        }
-    };
-    (acc).push((await (async function(){
-        let __targ__136=(rval).pop();
-        if (__targ__136){
-             return(__targ__136)["text"]
-        } 
-    })()|| ""));
-    if (check_true ((split_buf instanceof Array))){
-        {
-            await (async function(){
-                 let __test_condition__137=async function() {
-                    return ((idx<(split_buf && split_buf.length))&& split_buf[(idx+ 1)])
-                };
-                let __body_ref__138=async function() {
-                    idx+=1;
-                    c=split_buf[idx];
-                    ccode=await c["charCodeAt"].call(c,0);
-                    next_ccode=await (async function(){
-                        let it;
-                        it=split_buf[(idx+ 1)];
-                        if (check_true (it)){
-                            return await it["charCodeAt"].call(it,0)
-                        } else {
-                            return 0
-                        }
-                    })();
-                    if (check_true ((options && options["debug"]))){
-                        {
-                            console.log("tokenize: ",idx," c: ",c,ccode,next_ccode,in_quotes,escaped,acc)
-                        }
-                    };
-                    await async function(){
-                        if (check_true ((ccode===92))) {
-                            return escaped=2
-                        } else if (check_true (((ccode===34)&& (escaped===0)&& (in_quotes===0)))) {
-                            {
-                                if (check_true (((acc && acc.length)>0))){
-                                    {
-                                        (rval).push({
-                                            type:in_quotes,text:(acc).join("")
-                                        })
-                                    }
-                                };
-                                acc=[];
-                                in_quotes=1
-                            }
-                        } else if (check_true (((ccode===34)&& (next_ccode===34)&& (in_quotes===1)&& (escaped===0)))) {
-                            {
-                                escaped=1;
-                                (acc).push(c)
-                            }
-                        } else if (check_true (((ccode===34)&& (escaped===0)&& (in_quotes===1)))) {
-                            {
-                                (rval).push({
-                                    type:in_quotes,text:(acc).join("")
-                                });
-                                acc=[];
-                                in_quotes=0
-                            }
-                        } else if (check_true (((options && options["single_quotes_are_quotes"])&& (ccode===39)&& (escaped===0)&& (in_quotes===0)))) {
-                            {
-                                if (check_true (((acc && acc.length)>0))){
-                                    {
-                                        (rval).push({
-                                            type:in_quotes,text:(acc).join("")
-                                        })
-                                    }
-                                };
-                                acc=[];
-                                in_quotes=2
-                            }
-                        } else if (check_true (((ccode===39)&& (escaped===0)&& (in_quotes===2)))) {
-                            {
-                                (rval).push({
-                                    type:in_quotes,text:(acc).join("")
-                                });
-                                acc=[];
-                                in_quotes=0
-                            }
-                        } else if (check_true (((in_quotes===0)&& (ccode===13)))) {
-                            null
-                        } else if (check_true (((in_quotes===0)&& (ccode===10)))) {
-                            {
-                                if (check_true (((acc && acc.length)>0))){
-                                    {
-                                        (rval).push({
-                                            type:in_quotes,text:(acc).join("")
-                                        })
-                                    }
-                                };
-                                if (check_true ((options && options["on_line_end"]))){
-                                    {
-                                        num_lines+=1;
-                                        await options["on_line_end"].call(options,rval);
-                                        rval=[]
-                                    }
-                                } else {
-                                    {
-                                        (rval).push({
-                                            type:10,text:c
-                                        })
-                                    }
-                                };
-                                acc=[]
-                            }
-                        } else if (check_true (((c===delimiter)&& (in_quotes===0)&& (escaped===0)))) {
-                            {
-                                if (check_true (await (await Environment.get_global("not"))((((acc && acc.length)===0)&& ((last_ccode===34)|| (last_ccode===39)))))){
-                                    {
-                                        (rval).push({
-                                            type:in_quotes,text:(acc).join("")
-                                        })
-                                    }
-                                };
-                                acc=[]
-                            }
-                        } else if (check_true ((escaped>0))) {
-                            escaped-=1
-                        } else {
-                            (acc).push(c)
-                        }
-                    } ();
-                    return last_ccode=ccode
-                };
-                let __BREAK__FLAG__=false;
-                while(await __test_condition__137()) {
-                     await __body_ref__138();
-                     if(__BREAK__FLAG__) {
-                         break;
-                        
-                    }
-                } ;
-                
-            })();
-            if (check_true (((acc && acc.length)>0))){
-                {
-                    (rval).push({
-                        type:in_quotes,text:(acc).join("")
-                    })
-                }
-            }
-        }
-    };
-    if (check_true ((options && options["on_line_end"]))){
-        return {
-            remaining:rval,in_quotes:in_quotes,escaped:escaped,last_ccode:last_ccode
-        }
-    } else {
-        return rval
-    }
-};__obj__1["parse_csv"]=async function(csv_data,options) {
-    let lbuffer;
-    let sepval;
-    let sepval_r;
-    let fixer_r;
-    let interruptions;
-    let line;
-    let count;
-    let tmp;
-    let rval;
-    let match_list;
-    let lines;
-    let total_lines;
-    lbuffer=null;
-    sepval=((options && options["separator"])|| ",");
-    sepval_r=new RegExp(sepval,"g");
-    fixer_r=new RegExp("!SEPVAL!","g");
-    interruptions=((options && options["interruptions"])|| false);
-    line=null;
-    count=0;
-    tmp=null;
-    rval=null;
-    match_list=null;
-    lines=await (async function(){
-         return await async function(){
-            if (check_true ((csv_data instanceof Array))) {
-                return csv_data
-            } else if (check_true ((csv_data instanceof String || typeof csv_data==='string'))) {
-                return (await (await Environment.get_global("replace"))(new RegExp("[\r]+","g"),"",csv_data)).split("\n")
-            }
-        } () 
-    })();
-    total_lines=(lines && lines.length);
-    if (check_true (interruptions)){
-        await (await Environment.get_global("sleep"))(0.1)
-    };
-    return await (async function() {
-        let __for_body__141=async function(v) {
-            if (check_true (interruptions)){
-                {
-                    count+=1;
-                    if (check_true (((count% 1000)===0))){
-                        {
-                            await (await Environment.get_global("sleep"))(0.1);
-                            if (check_true ((options && options["notifier"]))){
-                                await (async function(){
-                                    let __array_op_rval__143=(options && options["notifier"]);
-                                     if (__array_op_rval__143 instanceof Function){
-                                        return await __array_op_rval__143((count/ total_lines),count,total_lines) 
-                                    } else {
-                                        return [__array_op_rval__143,(count/ total_lines),count,total_lines]
-                                    }
-                                })()
-                            }
-                        }
-                    }
-                }
-            };
-            match_list=(await (await Environment.get_global("scan_str"))(new RegExp("\"([A-Za-z0-9, .  :;]+)\"","g"),v)).slice(0).reverse();
-            line=await (async function(){
-                if (check_true (((match_list && match_list.length)>0))){
-                    {
-                        rval=[];
-                        await (async function() {
-                            let __for_body__146=async function(m) {
-                                return (rval).push(await (async function(){
-                                    let __array_op_rval__148=(m && m["index"]);
-                                     if (__array_op_rval__148 instanceof Function){
-                                        return await __array_op_rval__148(await (await Environment.get_global("replace"))(sepval_r,"!SEPVAL!",m["1"]),m["1"]) 
-                                    } else {
-                                        return [__array_op_rval__148,await (await Environment.get_global("replace"))(sepval_r,"!SEPVAL!",m["1"]),m["1"]]
-                                    }
-                                })())
-                            };
-                            let __array__147=[],__elements__145=match_list;
-                            let __BREAK__FLAG__=false;
-                            for(let __iter__144 in __elements__145) {
-                                __array__147.push(await __for_body__146(__elements__145[__iter__144]));
-                                if(__BREAK__FLAG__) {
-                                     __array__147.pop();
-                                    break;
-                                    
-                                }
-                            }return __array__147;
-                             
-                        })();
-                        tmp=v;
-                        await (async function() {
-                            let __for_body__151=async function(r) {
-                                return tmp=(""+ await tmp["substr"].call(tmp,0,(r && r["0"]))+ (r && r["1"])+ await tmp["substr"].call(tmp,(2+ (r && r["0"])+ await (await Environment.get_global("length"))((r && r["2"])))))
-                            };
-                            let __array__152=[],__elements__150=rval;
-                            let __BREAK__FLAG__=false;
-                            for(let __iter__149 in __elements__150) {
-                                __array__152.push(await __for_body__151(__elements__150[__iter__149]));
-                                if(__BREAK__FLAG__) {
-                                     __array__152.pop();
-                                    break;
-                                    
-                                }
-                            }return __array__152;
-                             
-                        })();
-                        return tmp
-                    }
-                } else {
-                    return v
-                }
-            })();
-            return await (async function() {
-                let __for_body__155=async function(segment) {
-                    return await (await Environment.get_global("replace"))(fixer_r,sepval,segment)
-                };
-                let __array__156=[],__elements__154=(line).split(sepval);
-                let __BREAK__FLAG__=false;
-                for(let __iter__153 in __elements__154) {
-                    __array__156.push(await __for_body__155(__elements__154[__iter__153]));
-                    if(__BREAK__FLAG__) {
-                         __array__156.pop();
-                        break;
-                        
-                    }
-                }return __array__156;
-                 
-            })()
-        };
-        let __array__142=[],__elements__140=lines;
-        let __BREAK__FLAG__=false;
-        for(let __iter__139 in __elements__140) {
-            __array__142.push(await __for_body__141(__elements__140[__iter__139]));
-            if(__BREAK__FLAG__) {
-                 __array__142.pop();
-                break;
-                
-            }
-        }return __array__142;
-         
-    })()
-};__obj__1["to_csv"]=async function(rows,delimiter) {
-    let quote_quoter=new RegExp("\"","g");
-    ;
-    return (await (async function() {
-        let __for_body__159=async function(row) {
-            return (await (async function(){
-                 return await (await Environment.get_global("map"))(async function(v) {
-                    if (check_true (((v instanceof String || typeof v==='string')&& (await (await Environment.get_global("contains?"))(" ",(""+ v+ ""))|| await (await Environment.get_global("contains?"))(delimiter,v)|| await (await Environment.get_global("contains?"))("\"",v))))){
-                        return ("\""+ await (await Environment.get_global("replace"))(quote_quoter,"\"\"",v)+ "\"")
-                    } else {
-                        return (""+ v+ "")
-                    }
-                },row) 
-            })()).join(await (async function(){
-                if (check_true (delimiter)){
-                    return delimiter
-                } else {
-                    return ","
-                }
-            })())
-        };
-        let __array__160=[],__elements__158=rows;
-        let __BREAK__FLAG__=false;
-        for(let __iter__157 in __elements__158) {
-            __array__160.push(await __for_body__159(__elements__158[__iter__157]));
-            if(__BREAK__FLAG__) {
-                 __array__160.pop();
-                break;
-                
-            }
-        }return __array__160;
-         
-    })()).join("\n")
-};__obj__1["squeeze"]=async function(s) {
-    return await (await Environment.get_global("replace"))(new RegExp(" ","g"),"",s)
-};__obj__1["ensure_keys"]=async function(keylist,obj,default_value) {
-    default_value=await (async function(){
-        if (check_true ((undefined===default_value))){
-            return null
-        } else {
-            return default_value
-        }
-    })();
-    if (check_true ((null==obj))){
-        {
-            obj=new Object()
-        }
-    };
-    await (async function() {
-        let __for_body__163=async function(key) {
-            if (check_true ((undefined===obj[key]))){
-                {
-                    return await async function(){
-                        obj[key]=default_value;
-                        return obj;
-                        
-                    }()
-                }
-            }
-        };
-        let __array__164=[],__elements__162=keylist;
-        let __BREAK__FLAG__=false;
-        for(let __iter__161 in __elements__162) {
-            __array__164.push(await __for_body__163(__elements__162[__iter__161]));
-            if(__BREAK__FLAG__) {
-                 __array__164.pop();
-                break;
-                
-            }
-        }return __array__164;
-         
-    })();
-    return obj
-};__obj__1["show_time_in_words"]=function anonymous(seconds,options
-) {
-options=options||{}
-        if (options['longForm']==null) {
-            if (seconds<2) return "now";
-            if (seconds<61) return parseInt(seconds)+" secs";
-            if ((seconds>61)&&(seconds<120)) return "1 min";
-            if (seconds<3601) {
-                // less than an hour
-                return parseInt(seconds/60)+" mins";
-            }
-        } else if (options['longForm']==true) {
-            if (seconds<61) return parseInt(seconds)+" seconds";
-            if ((seconds>61)&&(seconds<120)) return "1 minute";
-            if (seconds<3601) {
-                // less than an hour
-                return parseInt(seconds / 60) + " minutes";
-            }
-        }
-
-        if (seconds<86400) {
-            return parseInt(seconds/3600)+" hours";
-        }
-        if (seconds<172801) {
-            return parseInt(seconds/86400)+" day";
-        }
-        if (seconds < 31536000) {
-            return parseInt(seconds/86400)+" days";
-        }
-        if (seconds < (2 * 31536000)) {
-            return "1 year";
-        }
-        return parseInt(seconds/31536000)+" years";
- 
-};__obj__1["ago"]=async function(dval) {
-    return await (await Environment.get_global("show_time_in_words"))(((await (async function() {
-        {
-             let __call_target__=new Date(), __call_method__="getTime";
-            return await __call_target__[__call_method__]()
-        } 
-    })()- await dval["getTime"]())/ 1000))
-};__obj__1["lifespan"]=async function(dval) {
-    return await (await Environment.get_global("show_time_in_words"))(((await dval["getTime"]()- await (async function() {
-        {
-             let __call_target__=new Date(), __call_method__="getTime";
-            return await __call_target__[__call_method__]()
-        } 
-    })())/ 1000))
-};__obj__1["rotate_right"]=function(array_obj) {
-        (array_obj).unshift((array_obj).pop());
-        return array_obj
-    };__obj__1["rotate_left"]=function(array_obj) {
-        (array_obj).push((array_obj).shift());
-        return array_obj
-    };__obj__1["interpolate"]=function(from,to,steps) {
-        let cur;
-        let step_size;
-        let tmp;
-        let acc;
-        cur=from;
-        step_size=1;
-        tmp=0;
-        acc=[];
-         ( Environment.get_global("assert"))(( ( Environment.get_global("is_number?"))(from)&&  ( Environment.get_global("is_number?"))(to)&&  ( Environment.get_global("is_number?"))(steps)),"interpolate: all arguments must be numbers");
-         ( Environment.get_global("assert"))(( Math.abs((from- to))>0),"interpolate: from and to numbers cannot be the same");
-         ( Environment.get_global("assert"))((steps>1),"interpolate: steps must be greater than 1");
-        step_size=((to- from)/ (steps- 1));
-        if (check_true ((to>from))){
-            {
-                 ( function(){
-                     let __test_condition__166=function() {
-                        return (cur<=to)
-                    };
-                    let __body_ref__167=function() {
-                        (acc).push(cur);
-                        return cur=(cur+ step_size)
-                    };
-                    let __BREAK__FLAG__=false;
-                    while( __test_condition__166()) {
-                          __body_ref__167();
-                         if(__BREAK__FLAG__) {
-                             break;
-                            
-                        }
-                    } ;
-                    
-                })();
-                if (check_true (((acc && acc.length)<steps))){
-                    (acc).push(to)
-                }
-            }
-        } else {
-            {
-                 ( function(){
-                     let __test_condition__168=function() {
-                        return (cur>=to)
-                    };
-                    let __body_ref__169=function() {
-                        (acc).push(cur);
-                        return cur=(cur+ step_size)
-                    };
-                    let __BREAK__FLAG__=false;
-                    while( __test_condition__168()) {
-                          __body_ref__169();
-                         if(__BREAK__FLAG__) {
-                             break;
-                            
-                        }
-                    } ;
-                    
-                })();
-                if (check_true (((acc && acc.length)<steps))){
-                    (acc).push(to)
-                }
-            }
-        };
-        return acc
-    };__obj__1["encode_to_base64"]=async function(array_buffer_data) {
-    return new Promise(async function(resolve) {
-        let __reader__170= async function(){
-            return new FileReader()
-        };
-        let complete;
-        {
-            let reader=await __reader__170();
-            ;
-            complete=async function() {
-                return await (async function(){
-                    let __array_op_rval__171=resolve;
-                     if (__array_op_rval__171 instanceof Function){
-                        return await __array_op_rval__171(await (await Environment.get_global("second"))(((reader && reader["result"])).split(","))) 
-                    } else {
-                        return [__array_op_rval__171,await (await Environment.get_global("second"))(((reader && reader["result"])).split(","))]
-                    }
-                })()
-            };
-            await async function(){
-                reader["onload"]=complete;
-                return reader;
-                
-            }();
-            return await reader["readAsDataURL"].call(reader,new Blob(await (async function(){
-                let __array_op_rval__173=array_buffer_data;
-                 if (__array_op_rval__173 instanceof Function){
-                    return await __array_op_rval__173() 
-                } else {
-                    return [__array_op_rval__173]
-                }
-            })()))
-        }
-    })
-};__obj__1["prune_push"]=function(place,max_size,thing) {
-         ( Environment.get_global("assert"))(((place instanceof Array)&& ( ( Environment.get_global("is_number?"))(max_size)&& (max_size>0))));
-        (place).push(thing);
-        if (check_true (((place && place.length)>max_size))){
-            return (place).shift()
-        } else {
-            return null
-        }
-    };__obj__1["unload_core_ext"]=async function() {
-    let count;
-    let core_handle;
-    count=0;
-    core_handle=await Environment["get_namespace_handle"].call(Environment,"core");
-    await (async function() {
-        let __for_body__176=async function(def) {
-            if (check_true (((def && def["source_name"])==="src/core-ext.lisp"))){
-                {
-                    console.log(("(undefine `"+ (def && def.name)+ ")"));
-                    if (check_true (await core_handle["evaluate_local"].call(core_handle,("(undefine `"+ (def && def.name)+ ")")))){
-                        return count+=1
-                    }
-                }
-            }
-        };
-        let __array__177=[],__elements__175=(core_handle && core_handle["definitions"]);
-        let __BREAK__FLAG__=false;
-        for(let __iter__174 in __elements__175) {
-            __array__177.push(await __for_body__176(__elements__175[__iter__174]));
-            if(__BREAK__FLAG__) {
-                 __array__177.pop();
-                break;
-                
-            }
-        }return __array__177;
-         
-    })();
-    console.log(("removed "+ count+ " definitions."));
-    return count
-};__obj__1["documentation_coverage"]=async function(ns) {
-    let env;
-    let good;
-    let missing;
-    let total;
-    env=await (async function(){
-        if (check_true (ns)){
-            return await Environment["get_namespace_handle"].call(Environment,ns)
-        } else {
-            return Environment
-        }
-    })();
-    good=[];
-    missing=[];
-    total=0;
-    await (async function() {
-        let __for_body__180=async function(_pset) {
-            {
-                let sym;
-                let meta;
-                sym=(_pset && _pset["0"]);
-                meta=(_pset && _pset["1"]);
-                if (check_true ((meta && meta["description"]))){
-                    return (good).push(sym)
-                } else {
-                    return (missing).push(sym)
-                }
-            }
-        };
-        let __array__181=[],__elements__179=await (await Environment.get_global("pairs"))((env && env["definitions"]));
-        let __BREAK__FLAG__=false;
-        for(let __iter__178 in __elements__179) {
-            __array__181.push(await __for_body__180(__elements__179[__iter__178]));
-            if(__BREAK__FLAG__) {
-                 __array__181.pop();
-                break;
-                
-            }
-        }return __array__181;
-         
-    })();
-    total=((good && good.length)+ (missing && missing.length));
-    return {
-        total:total,ratio:((good && good.length)/ total),num_good:(good && good.length),num_missing:(missing && missing.length),good:good,missing:missing
-    }
-};__obj__1["cksum"]=async function(data,algorithm) {
-    let result;
-    algorithm=(algorithm|| "SHA-256");
-    result=null;
-    data=await (async function(){
-         return await async function(){
-            if (check_true ((data instanceof String || typeof data==='string'))) {
-                return await (async function() {
-                    {
-                         let __call_target__=new TextEncoder(), __call_method__="encode";
-                        return await __call_target__[__call_method__].call(__call_target__,data)
-                    } 
-                })()
-            } else if (check_true (("ArrayBuffer"===await (await Environment.get_global("sub_type"))(data)))) {
-                return data
-            } else {
-                throw new RangeError("cksum: data must be string or an ArrayBuffer");
-                
-            }
-        } () 
-    })();
-    result=await crypto.subtle["digest"].call(crypto.subtle,algorithm,data);
-    if (check_true ((await (await Environment.get_global("sub_type"))(result)==="ArrayBuffer"))){
-        return (await (async function(){
-             return await (await Environment.get_global("map"))(async function(b) {
-                return await (async function() {
-                    {
-                         let __call_target__=await b["toString"].call(b,16), __call_method__="padStart";
-                        return await __call_target__[__call_method__].call(__call_target__,2,"0")
-                    } 
-                })()
-            },await Array["from"].call(Array,new Uint8Array(result))) 
-        })()).join("")
-    } else {
-        throw new Error("cksum: unable to digest provided data");
-        
-    }
 };__obj__1["save_file"]=async function(filename,array_buffer) {
     let buffer;
     let bytes_written;
@@ -27273,14 +27334,14 @@ options=options||{}
         };
         if (check_true ((options && options["on_environment_ready"]))){
             await Environment.set_global("core/*on_environment_ready*",(options && options["on_environment_ready"]),{
-                requires:[],externals:["ReferenceError","console"],source_name:"pkg/save_env.juno"
+                requires:[],externals:["global","ReferenceError","console"],source_name:"pkg/save_env.juno"
             })
         } else {
             await Environment.set_global("core/*on_environment_ready*",async function() {
                 return await (await Environment.get_global("repl"))(null,null,{
                     use_console:true
                 })
-            },{ "name":"*on_environment_ready*","fn_args":"[]","requires":["repl"],"externals":["ReferenceError","console"],"source_name":"pkg/save_env.juno"
+            },{ "name":"*on_environment_ready*","fn_args":"[]","requires":["repl"],"externals":["global","ReferenceError","console"],"source_name":"pkg/save_env.juno"
         })
     };
     if (check_true (((options && options["save_as"]) instanceof String || typeof (options && options["save_as"])==='string'))){
@@ -27385,7 +27446,7 @@ options=options||{}
     }
 },child_load_order:["http","sys","user"],children:{
     http:await (async function(){
-         return [{"meta_for_symbol":{"core_lang":true,"description":"Given a quoted symbol and a boolean indicating whether or not all namespaces should be searched, returns the meta data associated with the symbol for each environment.  If search mode is requested, the value returned is an array, since there can be symbols with the same name in different environments. If no values are found an empty array is returned.  If not in search mode, meta_for_symbol searches the current namespace only, and if a matching symbol is found, returns an object with all found metadata, otherwise nil is returned.","usage":["quoted_symbol:string","search_mode:boolean"],"tags":["describe","meta","help","definition","symbol","metadata"]},"describe":{"core_lang":true,"description":"Given a quoted symbol returns the relevant metadata pertinent to the current namespace context.","usage":["quoted_symbol:string","search_mode:boolean"],"tags":["meta","help","definition","symbol","metadata","info","meta_for_symbol"]},"undefine":{"core_lang":true,"description":"Given a quoted symbol removes the symbol and any definition information from the namespace. If the namespace is fully-qualified, then the symbol will be removed from the specified namespace instead of the currently active namespace. If the symbol is successfully removed, the function will return true, otherwise if it is not found, false will be returned.  Note that if the specified symbol is non-qualified, but exists in a different, accessible namespace, but the symbol isn't present in the current namespace, the symbol will not be deleted.  The environment is not searched and therefore symbols have to be explicitly fully-qualified for any effect of this function outside the current namespace.","usage":["quoted_symbol:string"],"tags":["symbol","delete","remove","unintern","reference","value"]},"*namespace*":{"core_lang":true},"pend_load":{"core_lang":true,"description":"When used as an initializer wrapper via the use_symbols macro, the wrapped initializer will not be loaded until the from_namespace is loaded to ensure that the wrapped initializer won't fail due to not yet loaded dependencies.","usage":["from_namespace:string","target_namespace:string","symbol:string","initializer:array"],"tags":["symbol","definitions","namespace","scope","dependency","dependencies","require"]},"symbols":{"core_lang":true,"description":"Returns an array of the defined global symbols for the local environment.  If opts.unique is true, only symbols that are not part of the built ins are included.","usage":["opts:object"],"tags":["symbol","names","definitions","values","scope"]},"set_global":{"core_lang":true},"get_global":{"core_lang":true},"symbol_definition":{"core_lang":true,"description":"Given a symbol name and an optional namespace, either as a fully qualified path or via the target_namespace argument, returns definition information about the retquested symbol.  Used primarily by the compiler to find metadata for a specific symbol during compilation.","usage":["symname:string","namespace:string"],"tags":["compiler","symbols","namespace","search","context","environment"]},"compile":{"core_lang":true,"description":"Compiles the given JSON or quoted lisp and returns a string containing the lisp form or expression as javascript.<br>If passed the option { meta: true } , an array is returned containing compilation metadata in element 0 and the compiled code in element 1.","usage":["json_expression:*","opts:object"],"tags":["macro","quote","quotes","desym","compiler"]},"env_log":{"core_lang":true,"description":"The environment logging function used by the environment.","usage":["arg0:*","argN:*"]},"evaluate_local":{"core_lang":true},"evaluate":{"core_lang":true},"eval_struct":{"core_lang":true},"*http_routes*":{"requires":[],"externals":[],"source_name":"pkg/server_env.juno"},"$request":{"requires":[],"externals":[],"source_name":"pkg/server_env.juno"},"$response":{"requires":[],"externals":[],"source_name":"pkg/server_env.juno"},"vlog":{"name":"vlog","fn_args":"[\"&\" args]","requires":["__VERBOSITY__"],"externals":["console"],"source_name":"pkg/server_env.juno"},"get_content_type":{"name":"get_content_type","fn_args":"(obj)","description":"For the given response object attempts to return the content-type value","usage":["response:Response"],"tags":["response","content","mime","fetch","http"],"requires":[],"externals":["Response"],"source_name":"pkg/http_client.juno"},"get_user_agent":{"name":"get_user_agent","fn_args":"(request_event)","requires":[],"externals":["console"],"source_name":"pkg/server_env.juno"},"get_method":{"name":"get_method","fn_args":"(request_event)","requires":[],"externals":["console"],"source_name":"pkg/server_env.juno"},"json_response":{"name":"json_response","fn_args":"(obj)","requires":[],"externals":["console","Blob","JSON"],"source_name":"pkg/server_env.juno"},"temp_cert":{"requires":["join"],"externals":["console","Blob","JSON"],"source_name":"pkg/server_env.juno"},"temp_key":{"requires":["join"],"externals":["console","Blob","JSON"],"source_name":"pkg/server_env.juno"},"*user_interface*":{"requires":[],"externals":["console","Blob","JSON"],"source_name":"pkg/server_env.juno"},"add_http_route":{"name":"add_http_route","fn_args":"(method path_specifier route_handler)","usage":["method:string","path_specifier:string","route_handler:function"],"description":["=:+","Adds a new route handler function to *http_routes* for ","the given method and route.  If successful returns an ","object containing the created path_regex, the passed ","handler function and an added key set to true.  If ","the function fails, returns an objec with a matched ","key and containing what route matched the given route and ","an added key set to false."],"tags":["http","io","server","network","routes"],"requires":["is_string?","is_function?","uppercase","push","*http_routes*","length"],"externals":["console","Blob","JSON","RegExp"],"source_name":"pkg/server_env.juno"},"remove_http_route":{"name":"remove_http_route","fn_args":"(method path_specifier)","description":["=:+","Removes the handler function for the given method and path.  ","If successful, the function eturns an object with a removed ","flag set to true, the path regex of the removed route and the ","the handler for the function.  If not successful, the removed ","flag is set to false, a reason flag (currently only 'Not Found' ","and the path regex that was used to find the target route in ","the handler table."],"usage":["method:string","path_specifier:string"],"tags":["routes","http","io","server","network"],"requires":["is_string?","uppercase","map","*http_routes*"],"externals":["console","Blob","JSON","RegExp"],"source_name":"pkg/server_env.juno"},"create_http_server":{"name":"create_http_server","fn_args":"(port_number options)","description":["=:+","Creates an http server on the specified port number.  ","If use_TLS is set to true in options, then transport ","layer security will be used. In this case a private ","key is specified via the `key` option and the ","certificate is provided via the `cert` option. ","See Deno.listen and Deno.listenTls for other options. "],"usage":["port_number:number","options:object"],"tags":["server","http","network","io","handler"],"requires":["add"],"externals":["console","Blob","JSON","RegExp","Deno"],"source_name":"pkg/server_env.juno"},"serve_using_handler":{"name":"serve_using_handler","fn_args":"(server handler options)","description":["=:+","Given a Listener object, a handler function (see default_handler) ","and an optional options object, sets up service controller for ","the provided handler.  A control_function is returned, which can ","be used to command the state of the service handler.  The control ","function takes a single command string:<br>","stop:string - stops the listener and turns off the server. ","status - returns a status object representing the state of the ","operation of the service.  If the status function is ","called without an argument, the current state is returned. <br><br>","The serve_using_handler function returns a control function immediately ","but the service will be running using the handler in a yield loop ","for new requests.  Options: <br>","on_response:function - A function called with the request_event and ","response_object for logging purposes: (on_response request_event response_event). <br>","on_error:function: A function called when an error is encountered that "],"usage":["server:Listener","handler:function","options:object"],"tags":["server","http","network","io"],"requires":["add","is_object?","__VERBOSITY__","log","formatted_date"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date"],"source_name":"pkg/server_env.juno"},"find_matching_route":{"name":"find_matching_route","fn_args":"(method pathname)","description":["=:+","Searches the existing HTTP routes for the given method and ","pathname and returns a matched object with the following fields:<br>","pathname:string - The pathname provided and matched<br>","method:string - The HTTP method verb provided such as GET or POST<br>","handler:function - The handler function to be used for the method ","and path combo.<br>","matched_handler_path:object - The RegExp match object returned via ","the RegExp matched function.<br>","matched_regex:RegExp - The matching regexp function."],"usage":["method:string","pathname:string"],"tags":["server","http","routes","network"],"requires":["is_string?","add","uppercase","scan_str","length","*http_routes*"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date"],"source_name":"pkg/server_env.juno"},"arguments_for_url":{"name":"arguments_for_url","fn_args":"(url)","description":"For a given URL object, returns an object with the arguments as key value pairs.","usage":["url:URL"],"tags":["http","uri","url","parameters","params"],"requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError"],"source_name":"pkg/server_env.juno"},"process_multipart_form":{"name":"process_multipart_form","fn_args":"(form_data)","requires":["not"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError"],"source_name":"pkg/server_env.juno"},"post_body":{"name":"post_body","fn_args":"(request_event)","requires":["split_by","get_content_type","first","starts_with?","trim","second","process_multipart_form"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array"],"source_name":"pkg/server_env.juno"},"get_parameters_for_match":{"name":"get_parameters_for_match","fn_args":"(match_obj request_event url)","description":["=:+","For a given matched object from the function find_matching_route, ","returns an object containing the service_path, which is the first ","matched path in the http_routes table, the remaining path as the ","path key, which can be used by the route_handler_function, the ","arguments if any from the URL, and the method.  This function ","normalizes the request where possible for route handler logic."],"usage":["match_obj:object","request_event:RequestEvent","url:URL"],"tags":["http","url","parameters","params"],"requires":["first","split_by","second","length","arguments_for_url","post_body"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array"],"source_name":"pkg/server_env.juno"},"gen_appropriate_response":{"name":"gen_appropriate_response","fn_args":"(request_event error_data)","requires":["get_content_type","json_response"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array"],"source_name":"pkg/server_env.juno"},"http_request_router":{"name":"http_request_router","fn_args":"(request_event state)","description":["=:+","For a given HTTP request_event, references *http_routes* to find a matching ","service handler for a given request method and path, and then if a match ","is found, the route_handler function specified for the route in *http_routes* ","is called with the parameters object returned by get_parameters_for_match and ","the request_event.  The route_handler_function is expected to return a type ","Response object, which will be sent back to the client. "],"usage":["request_event:RequestEvent"],"tags":["http","url","parameters","params"],"requires":["find_matching_route","$request","get_parameters_for_match","not","gen_appropriate_response"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"default_handler":{"name":"default_handler","fn_args":"(connection state)","description":["=:+","The default handler object is called with a connection and a state ","object and manages the response to the request_event provided by ","the http_connection.  While the state object run_server key is ","set to true, it will continue to serve requests for a given connection. ","Once state.run_server is set to a non true value, the http connection ","will be closed and further requests will not complete. <br><br>","Example: <br>","<code>",";; set up the server..\n","(defglobal server (create_http_server 56342))\n","(defglobal ctl (serve_using_handler server default_handler))\n",";; ctl is a function where the status can be managed.\n","</code>","See also serve_using_handler for more details on the returned ","control function."],"usage":["connection:Listener"],"requires":["is_object?","http_request_router","gen_appropriate_response"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"content_type_for_path":{"name":"content_type_for_path","fn_args":"(path)","requires":["ends_with?"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"response_opts":{"name":"response_opts","fn_args":"(filepath)","requires":["content_type_for_path"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"file_spooler":{"name":"file_spooler","fn_args":"(file_base_dir)","description":["=:+","Creates an HTTP file streamer bound to the provided base_directory. The ","macro returns a function that can be used as a route handler.  To do so, ","add the returned function with a request method and service path to ","*http_routes*.  Use the add_http_route function to do so."],"usage":["base_directory:string"],"tags":["http","route_handler","file","spool"],"requires":["__VERBOSITY__","response_opts","push","json_response"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"*http_file_server*":{"initializer":["=:try",["=:progn",{"log":[],"log_length":50,"base_directory":"=:nil"}],["=:catch","=:Error",["=:e"],"=:e"]],"requires":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"content_spooler_with_type":{"eval_when":{"compile_time":true},"name":"content_spooler_with_type","macro":true,"fn_args":"(content_function content_type)","description":["=:+","Creates an HTTP content streamer for a lambda. The macro returns a ","function that can be used as a route handler.  To do so, add the returned ","function with a request method and service path to *http_routes*.  Use the ","add_http_route function to do so.  <br>The lambda is called with the arguments ","(request_parameters request_event). "],"usage":["content_function:function","content_type:string"],"tags":["http","route_handler","file","spool","content"],"requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"content_spooler":{"eval_when":{"compile_time":true},"name":"content_spooler","macro":true,"fn_args":"(content_function)","description":["=:+","Creates an HTTP content streamer for a lambda. The macro returns a ","function that can be used as a route handler.  To do so, add the returned ","function with a request method and service path to *http_routes*.  Use the ","add_http_route function to do so.  <br>The lambda is called with the arguments ","(request_parameters request_event) and should return an object with two ","keys:<br>data:* - The content being returned.<br>type:string - The type ","of content type being returned.<br> "],"usage":["content_function:function","content_type:string"],"tags":["http","route_handler","file","spool","content"],"requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"http_file_server":{"name":"http_file_server","fn_args":"(port file_base_dir options)","usage":["port:number","file_base_dir:string","options:?object"],"description":["=:+","Simple file server that adds a route under /files to *http_routes* ","for GET requests.  Provide a base directory to act as the root ","directory for the service.  Options is an object that contains<br>","service_path:string - The path that the service will run under, by ","default that is /files, but this can be overwritten.<br><br>","All other options are passed on to the serve_using_handler function ","to be consumed there."],"tags":["http","file","server","web","io"],"requires":["is_number?","is_string?","add_http_route","file_spooler","push","*http_file_server*","length","take","not","create_http_server","serve_using_handler","default_handler"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"*env_bank*":{"initializer":["=:try",["=:progn",{"log":[],"log_length":50,"base_directory":"=:nil"}],["=:catch","=:Error",["=:e"],"=:e"]],"requires":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"echo_params":{"name":"echo_params","fn_args":"(request_event parameters)","requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"base_directory_handler":{"name":"base_directory_handler","fn_args":"(request_event parameters)","requires":["get_default","sys/cwd"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"save_file_handler":{"name":"save_file_handler","fn_args":"(base_directory)","requires":["is_object?","starts_with?","add","push","pairs"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"create_websocket":{"name":"create_websocket","fn_args":"(uri options)","usage":"[uri:string] [options:object]","description":["=:+","Creates a websocket client with the given uri format: ws://hostname:port/path and returns a WebSocket object.","Options are as follows with each function receiving the event object as a single argument:<br>","on_open:function - Called when the socket is opened<br>","on_close:function - Called when the socket is closed<br>","on_message:function - Called when the socket receives a message event<br>","on_error:function - Called when an error event occurs on the socket.<br>"],"tags":["socket","websocket","connection","uri","url","events","messages","message","open","create"],"requires":[],"externals":["Response","fetch","JSON","SyntaxError","FormData","TypeError","Blob","File","Error","console","WebSocket"],"source_name":"pkg/http_client.juno"},"send_to_ws":{"name":"send_to_ws","fn_args":"(ws data)","description":["=:+","Given an active websocket and a data value such as a string or object, sends that data value over ","the websocket. If the websocket is an object, it will call JSON.stringify on the object prior to ","sending."],"usage":["ws:WebSocket","data:*"],"tags":["socket","websocket","connection","uri","url","events","messages","message"],"requires":["is_object?","log"],"externals":["Response","fetch","JSON","SyntaxError","FormData","TypeError","Blob","File","Error","console","WebSocket"],"source_name":"pkg/http_client.juno"},"send_object":{"name":"send_object","fn_args":"(ws val)","requires":["http/send_to_ws","current_namespace"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"close_ws":{"name":"close_ws","fn_args":"(ws)","description":["=:+","Closes the provided websocket and returns the result of the operation."],"usage":["ws:WebSocket"],"tags":["socket","websocket","connection","uri","url","events","messages","message","close"],"requires":[],"externals":["Response","fetch","JSON","SyntaxError","FormData","TypeError","Blob","File","Error","console","WebSocket"],"source_name":"pkg/http_client.juno"},"websocket_handler":{"eval_when":{"compile_time":true},"name":"websocket_handler","macro":true,"fn_args":"(options)","description":["=:+","Returns a handler function to establish a server-side websocket handler. ","The handler must be provided with an options object that handles the ","event lifecycle of the websocket it is serving.  All provided handler functions ","are provided the socket and the event object.  The on_open object is provided any parameters ","that were provided with the establishing request.<br> Options are as follows:<br>","on_open:function - Provided the arguments (socket event_object parameters) when a new socket is requested to be established.<br>","on_message:function - Called as (socket event_object) for the received event message.<br>","on_close:function - When a socket is requested to close, this function is called with (socket event_object)<br>","on_error:function - When an error occurs, this function is called as (socket event_object).<br>","<br>"],"tags":["websocket","handler","server","upgrade","open"],"usage":["options:object"],"requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"*on_compiler_eval_error*":{"requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"*http_routes_state*":{"requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"encode_remote_result":{"name":"encode_remote_result","fn_args":"(request_id result namespace options)","requires":["is_object?","sub_type","is_error?","is_string?","split_by","is_array?","ends_with?","is_regex?","as_lisp","is_function?","add","fn_signature"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"*ws_counter*":{"requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"*active_websockets*":{"initializer":["=:try",["=:progn",{}],["=:catch","=:Error",["=:e"],"=:e"]],"requires":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"get_wrapper_for_ws":{"name":"get_wrapper_for_ws","fn_args":"(ws)","requires":["values","*active_websockets*"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"create_ws_repl_handler":{"name":"create_ws_repl_handler","fn_args":"(options)","requires":["*ws_counter*","is_array?","as_lisp","*active_websockets*","vlog","get_wrapper_for_ws","starts_with?","trim","read_lisp","is_string?","length","is_object?","encode_remote_result","add","http/close_ws","log","remove_prop","gen_appropriate_response"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"ws_repl_handler":{"initializer":["=:create_ws_repl_handler",{"namespace":"user"}],"requires":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"set_file_system_root":{"name":"set_file_system_root","fn_args":"(path_to_base_dir)","description":"Sets the base directory for the /files service and /save_file service.","usage":[],"tags":["files","file_system","service","base_directory","root","base"],"requires":["sys/is_dir?","not","is_array?","first","contains?","resolve_path","*env_config*","set_path","make_path","http/remove_http_route","http/add_http_route","file_spooler","save_file_handler"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError"],"source_name":"pkg/server_env.juno"},"env_bank":{"name":"env_bank","fn_args":"(port base_directory options)","requires":["$request","$response","push","*env_bank*","length","take","add_http_route","file_spooler","base_directory_handler","echo_params","save_file_handler","ws_repl_handler","is_string?","*user_interface*","not","blank?","LZString","create_http_server","serve_using_handler","default_handler"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError"],"source_name":"pkg/server_env.juno"},"browser_environments":{"name":"browser_environments","fn_args":"(details?)","description":["=:+","This function returns an array containing the available browser ","environments that can be opened with the `http/open_browser` function.  If ","the `details?` argument is provided as a `true` value, then the name, size, ","create time and access times are provided. "],"usage":["details?:?boolean"],"tags":["environments","ui","open_browser","browser","images"],"requires":["sys/cwd","sys/is_dir?","sort","sys/list_files","ends_with?","sys/stat","push"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError"],"source_name":"pkg/server_env.juno"},"open_browser":{"name":"open_browser","fn_args":"(options)","description":["=:+","The `open_browser` function opens attempts to open a standalone browser ","window connected to the juno image that called the `open_browser` command.  ","This command is useful if the juno image is running on the local computer, but ","will not work if the juno image and the browser image are on separate computers ","since it spawns a local process.<br>The default browser environment that will ","be started is the `seedling` environment.  Otherwise, use the options object to ","specify a specific browser environment to bring up. <br><br>#### Options ","<br><br>env:string -The name of the browser environment to start from ","the `environments` directory.   The file extension doesn't have to be ","specified.<br>list:boolean -If provided as true, the command will list the ","available browser environments which can then be referenced with ","the `env` option to start.<br>use_ui:boolean - If set to true, will attempt to ","serve the embedded ui in the image (as set by ","the `embed_ui_environment` function).  This will serve the UI interface that is ","stored in the *user_interface* global value. "],"usage":["options:?object"],"tags":["browser","environment","ui","image","images","seedling"],"requires":["operating_system","get_default","ends_with?","add","not","browser_environments","log","conj","is_object?","join","pairs"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent"],"source_name":"pkg/server_env.juno"},"embed_ui_environment":{"name":"embed_ui_environment","fn_args":"(ui_environment_file)","requires":["is_string?","sys/cwd","log","not","ends_with?","add","sys/is_file?","*user_interface*","LZString","read_text_file","length"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent"],"source_name":"pkg/server_env.juno"},"enable_ui":{"name":"enable_ui","fn_args":"(options)","description":["=:+","The function `enable_ui` sets up the system to serve a default user ","interface automatically on start up.  It does this by embedding the designated ","HTML environment (or the Seedling environment by default) into the server lisp ","image in the `*user_interface*` global variable in the `http` namespace.  ","Options allow for the specification of the interface file, and whether to open ","a browser in an application mode on startup.  This function is useful when ","packaging a lisp image for distribution as an application.<br><br>### Options ","<br><br>environment_file:string - The name of the environment file ","in `/environments` subfolder to be used as the interface.  This file will be ","read into the `*user_interface*` global variable and stored in the image.  If ","changes are made to the UI environment file, it will need to be re-embedded ","using the `embed_ui_environment` function. <br>open_browser_on_start:boolean - ","If true, when the server environment is started, it will attempt to open the ","browser in app mode, using the `http/open_browser` command. "],"usage":["options:object"],"tags":["embedding","ui","environment","http"],"requires":["embed_ui_environment","add_http_route","LZString","*user_interface*","not","is_array?","first","contains?","resolve_path","*env_config*","set_path","make_path","log"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent"],"source_name":"pkg/server_env.juno"},"find_open_port":{"name":"find_open_port","fn_args":"(min_port_num max_attempts)","description":["=:+","Given a lower bound for the port number as `min_port_num`, searches ","randomly for an open port between the lower bound value and the upper ","limit, `65535`.   If provided with a `max_attempts` argument, the system will ","attempt up to the value specified by `max_attempts`, or if not specified, 1000 ","times, before failing. If the system fails to find a port, the returned port ","value is `nil`. "],"usage":["min_port_num:?number","max_attempts:?number"],"tags":["port","listen","ip","net"],"requires":["add","random_int","__VERBOSITY__","log"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent"],"source_name":"pkg/server_env.juno"},"start":{"name":"start","fn_args":"(options)","requires":["get_default","not","temp_cert","temp_key","log","find_open_port","is_array?","first","contains?","resolve_path","*env_config*","set_path","make_path","env_bank"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent"],"source_name":"pkg/server_env.juno"},"serve_site":{"name":"serve_site","fn_args":"(service_path port file_root options)","requires":["create_http_server","add_http_route","file_spooler","serve_using_handler","default_handler"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent"],"source_name":"pkg/server_env.juno"},"*on_serialization*":{"name":"*on_serialization*","fn_args":"[]","requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent"],"source_name":"pkg/server_env.juno"},"check_and_import_local_env_file":{"name":"check_and_import_local_env_file","fn_args":"[]","requires":["permissions","sys/is_file?","evaluate","read_text_file","to_object"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent"],"source_name":"pkg/server_env.juno"},"sub_log":{"name":"sub_log","fn_args":"(websocket_id)","requires":["http/*active_websockets*","*log_subscribers*"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent"],"source_name":"pkg/server_env.juno"},"*initializer*":{"name":"*initializer*","fn_args":"[]","requires":["*http_routes*","undefine","core/log","core/logger","check_and_import_local_env_file","resolve_path","*env_config*","http/start","http/open_browser"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent"],"source_name":"pkg/server_env.juno"},"is_Response?":{"name":"is_Response?","fn_args":"(value)","description":"Returns true if the value provided is a Response object, otherwise false.","usage":["value:object"],"tags":["request","response","fetch","http"],"requires":[],"externals":["Response"],"source_name":"pkg/http_client.juno"},"send_http":{"name":"send_http","fn_args":"(method url data headers)","description":["=:+","Given a method, a url and optional headers, the send_http ","function invokes the underlying fetch function and returns ","the response object.  Optional headers can be provided as ","an object which will be included in the request.  The ","data argument will be stringified using JSON.stringify."],"usage":["method:string","url:string","data:*","headers:object"],"tags":["fetch","http","request","response","io","send","post","get"],"requires":["is_string?","add","is_object?"],"externals":["Response","fetch","JSON","SyntaxError"],"source_name":"pkg/http_client.juno"},"response_handler":{"name":"response_handler","fn_args":"(response options)","description":["=:+","This function takes a response object and based on the provided options ","will either return the body of the response if the HTTP response is 200 OK ","or if either options.raw_response is set to true or a non 200 response ","is returned, will directly return the response.  Used by the functions ","post and get."],"usage":["response:Response","options:object"],"tags":["response","mime","http"],"requires":["starts_with?","get_content_type"],"externals":["Response","fetch","JSON","SyntaxError"],"source_name":"pkg/http_client.juno"},"post":{"name":"post","fn_args":"(url data options)","description":["=:+","Given a url string, a data object and an optional options ","object, performs a POST to the provided URL, and returns ","the value of the response body if a [200-299] OK is received. ","The response body is parsed as JSON if the content-type ","returned is application/json, text if the content-type ","returned starts with text.  Otherwise a blob representing ","the body is returned.  If the option for raw_response is ","true, the received Response is returned directly with ","no prior processing.  Other options are passed on to ","send_http for use in that function."],"usage":["url:string","data:*","options:object"],"tags":["fetch","post","http","response","request","io","send"],"requires":["send_http","response_handler"],"externals":["Response","fetch","JSON","SyntaxError"],"source_name":"pkg/http_client.juno"},"put":{"name":"put","fn_args":"(url data options)","description":["=:+","Given a url string, a data object and an optional options ","object, performs a PUT to the provided URL, and returns ","the value of the response body if a [200-299] OK is received. ","The response body is parsed as JSON if the content-type ","returned is application/json, text if the content-type ","returned starts with text.  Otherwise a blob representing ","the body is returned.  If the option for raw_response is ","true, the received Response is returned directly with ","no prior processing.  Other options are passed on to ","send_http for use in that function."],"usage":["url:string","data:*","options:object"],"tags":["fetch","post","http","response","request","io","send"],"requires":["send_http","response_handler"],"externals":["Response","fetch","JSON","SyntaxError"],"source_name":"pkg/http_client.juno"},"get":{"name":"get","fn_args":"(url options)","description":["=:+","Given a url string, and an optional options object ","performs a GET to the provided URL, and returns ","the value of the response body if a 200 OK is received. ","The response body is parsed as JSON if the content-type ","returned is application/json, text if the content-type ","returned starts with text.  Otherwise a blob representing ","the body is returned.  If the option for raw_response is ","true, the received Response is returned directly with ","no prior processing.  Other options are passed on to ","the fetch function as the options argument."],"usage":["url:string","data:*","options:object"],"tags":["fetch","post","http","response","request","io","send"],"requires":["add","is_object?","response_handler"],"externals":["Response","fetch","JSON","SyntaxError"],"source_name":"pkg/http_client.juno"},"send_files":{"name":"send_files","fn_args":"(url file_object options)","usage":["url:string","file_object:object|array","options:?object"],"description":["=:+","Posts a file or files to the location specified by the url and returns ","either the results of the posting operation if all a 200 OK is received ","or will return an unprocessed response object if a non 200 status ","code is returned, or if raw_response is set to true in the options."],"tags":["http","fetch","file","files","io","send","post"],"requires":["is_object?","is_array?","response_handler"],"externals":["Response","fetch","JSON","SyntaxError","FormData"],"source_name":"pkg/http_client.juno"},"data_to_file":{"name":"data_to_file","fn_args":"(name data content_type last_modified)","usage":["name:string","data:*","content_type:?string","last_modified:?number"],"description":"For the given arguments returns a File object representing the provided data.","tags":["file","convert","text","io"],"requires":["is_string?","not","is_object?","starts_with?","add","is_number?"],"externals":["Response","fetch","JSON","SyntaxError","FormData","TypeError","Blob","File"],"source_name":"pkg/http_client.juno"},"list_files":{"name":"list_files","fn_args":"(path)","description":"Given a path to a directory, returns an array of elements if the path is found, otherwise will throw an Error.","usage":["path:string"],"tags":["files","io","path","directory","folder"],"requires":["starts_with?","chop_front","http/get"],"externals":["Response","fetch","JSON","SyntaxError","FormData","TypeError","Blob","File","Error"],"source_name":"pkg/http_client.juno"},"load":{"name":"load","fn_args":"(filename)","description":["=:+","Compile and load the contents of the specified lisp ","filename (including path) into the Lisp environment. ","Non-qualified symbols will be loaded by default into ","the current namespace.  Otherwise, if qualified they ","will be loaded to the specified namespace.<br>","The file contents are expected to be Lisp source code ","in text format."],"tags":["compile","read","io","file","input"],"usage":["filename:string"],"requires":["is_string?","not","blank?","current_namespace","assert","fetch_text"],"externals":["Response","fetch","JSON","SyntaxError","FormData","TypeError","Blob","File","Error","console","WebSocket"],"source_name":"pkg/http_client.juno"}},await (async function(){
+         return [{"meta_for_symbol":{"core_lang":true,"description":"Given a quoted symbol and a boolean indicating whether or not all namespaces should be searched, returns the meta data associated with the symbol for each environment.  If search mode is requested, the value returned is an array, since there can be symbols with the same name in different environments. If no values are found an empty array is returned.  If not in search mode, meta_for_symbol searches the current namespace only, and if a matching symbol is found, returns an object with all found metadata, otherwise nil is returned.","usage":["quoted_symbol:string","search_mode:boolean"],"tags":["describe","meta","help","definition","symbol","metadata"]},"describe":{"core_lang":true,"description":"Given a quoted symbol returns the relevant metadata pertinent to the current namespace context.","usage":["quoted_symbol:string","search_mode:boolean"],"tags":["meta","help","definition","symbol","metadata","info","meta_for_symbol"]},"undefine":{"core_lang":true,"description":"Given a quoted symbol removes the symbol and any definition information from the namespace. If the namespace is fully-qualified, then the symbol will be removed from the specified namespace instead of the currently active namespace. If the symbol is successfully removed, the function will return true, otherwise if it is not found, false will be returned.  Note that if the specified symbol is non-qualified, but exists in a different, accessible namespace, but the symbol isn't present in the current namespace, the symbol will not be deleted.  The environment is not searched and therefore symbols have to be explicitly fully-qualified for any effect of this function outside the current namespace.","usage":["quoted_symbol:string"],"tags":["symbol","delete","remove","unintern","reference","value"]},"*namespace*":{"core_lang":true},"pend_load":{"core_lang":true,"description":"When used as an initializer wrapper via the use_symbols macro, the wrapped initializer will not be loaded until the from_namespace is loaded to ensure that the wrapped initializer won't fail due to not yet loaded dependencies.","usage":["from_namespace:string","target_namespace:string","symbol:string","initializer:array"],"tags":["symbol","definitions","namespace","scope","dependency","dependencies","require"]},"symbols":{"core_lang":true,"description":"Returns an array of the defined global symbols for the local environment.  If opts.unique is true, only symbols that are not part of the built ins are included.","usage":["opts:object"],"tags":["symbol","names","definitions","values","scope"]},"set_global":{"core_lang":true},"get_global":{"core_lang":true},"symbol_definition":{"core_lang":true,"description":"Given a symbol name and an optional namespace, either as a fully qualified path or via the target_namespace argument, returns definition information about the retquested symbol.  Used primarily by the compiler to find metadata for a specific symbol during compilation.","usage":["symname:string","namespace:string"],"tags":["compiler","symbols","namespace","search","context","environment"]},"compile":{"core_lang":true,"description":"Compiles the given JSON or quoted lisp and returns a string containing the lisp form or expression as javascript.<br>If passed the option { meta: true } , an array is returned containing compilation metadata in element 0 and the compiled code in element 1.","usage":["json_expression:*","opts:object"],"tags":["macro","quote","quotes","desym","compiler"]},"env_log":{"core_lang":true,"description":"The environment logging function used by the environment.","usage":["arg0:*","argN:*"]},"evaluate_local":{"core_lang":true},"evaluate":{"core_lang":true},"eval_struct":{"core_lang":true},"*http_routes*":{"requires":[],"externals":[],"source_name":"pkg/server_env.juno"},"$request":{"requires":[],"externals":[],"source_name":"pkg/server_env.juno"},"$response":{"requires":[],"externals":[],"source_name":"pkg/server_env.juno"},"vlog":{"name":"vlog","fn_args":"[\"&\" args]","requires":["__VERBOSITY__"],"externals":["console"],"source_name":"pkg/server_env.juno"},"get_content_type":{"name":"get_content_type","fn_args":"(obj)","description":"For the given response object attempts to return the content-type value","usage":["response:Response"],"tags":["response","content","mime","fetch","http"],"requires":[],"externals":["Response"],"source_name":"pkg/http_client.juno"},"get_user_agent":{"name":"get_user_agent","fn_args":"(request_event)","requires":[],"externals":["console"],"source_name":"pkg/server_env.juno"},"get_method":{"name":"get_method","fn_args":"(request_event)","requires":[],"externals":["console"],"source_name":"pkg/server_env.juno"},"json_response":{"name":"json_response","fn_args":"(obj)","requires":[],"externals":["console","Blob","JSON"],"source_name":"pkg/server_env.juno"},"temp_cert":{"requires":["join"],"externals":["console","Blob","JSON"],"source_name":"pkg/server_env.juno"},"temp_key":{"requires":["join"],"externals":["console","Blob","JSON"],"source_name":"pkg/server_env.juno"},"*user_interface*":{"requires":[],"externals":["console","Blob","JSON"],"source_name":"pkg/server_env.juno"},"add_http_route":{"name":"add_http_route","fn_args":"(method path_specifier route_handler)","usage":["method:string","path_specifier:string","route_handler:function"],"description":["=:+","Adds a new route handler function to *http_routes* for ","the given method and route.  If successful returns an ","object containing the created path_regex, the passed ","handler function and an added key set to true.  If ","the function fails, returns an objec with a matched ","key and containing what route matched the given route and ","an added key set to false."],"tags":["http","io","server","network","routes"],"requires":["is_string?","is_function?","uppercase","push","*http_routes*","length"],"externals":["console","Blob","JSON","RegExp"],"source_name":"pkg/server_env.juno"},"remove_http_route":{"name":"remove_http_route","fn_args":"(method path_specifier)","description":["=:+","Removes the handler function for the given method and path.  ","If successful, the function eturns an object with a removed ","flag set to true, the path regex of the removed route and the ","the handler for the function.  If not successful, the removed ","flag is set to false, a reason flag (currently only 'Not Found' ","and the path regex that was used to find the target route in ","the handler table."],"usage":["method:string","path_specifier:string"],"tags":["routes","http","io","server","network"],"requires":["is_string?","uppercase","map","*http_routes*"],"externals":["console","Blob","JSON","RegExp"],"source_name":"pkg/server_env.juno"},"create_http_server":{"name":"create_http_server","fn_args":"(port_number options)","description":["=:+","Creates an http server on the specified port number.  ","If use_TLS is set to true in options, then transport ","layer security will be used. In this case a private ","key is specified via the `key` option and the ","certificate is provided via the `cert` option. ","See Deno.listen and Deno.listenTls for other options. "],"usage":["port_number:number","options:object"],"tags":["server","http","network","io","handler"],"requires":["add"],"externals":["console","Blob","JSON","RegExp","Deno"],"source_name":"pkg/server_env.juno"},"serve_using_handler":{"name":"serve_using_handler","fn_args":"(server handler options)","description":["=:+","Given a Listener object, a handler function (see default_handler) ","and an optional options object, sets up service controller for ","the provided handler.  A control_function is returned, which can ","be used to command the state of the service handler.  The control ","function takes a single command string:<br>","stop:string - stops the listener and turns off the server. ","status - returns a status object representing the state of the ","operation of the service.  If the status function is ","called without an argument, the current state is returned. <br><br>","The serve_using_handler function returns a control function immediately ","but the service will be running using the handler in a yield loop ","for new requests.  Options: <br>","on_response:function - A function called with the request_event and ","response_object for logging purposes: (on_response request_event response_event). <br>","on_error:function: A function called when an error is encountered that "],"usage":["server:Listener","handler:function","options:object"],"tags":["server","http","network","io"],"requires":["add","is_object?","__VERBOSITY__","log","formatted_date"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date"],"source_name":"pkg/server_env.juno"},"find_matching_route":{"name":"find_matching_route","fn_args":"(method pathname)","description":["=:+","Searches the existing HTTP routes for the given method and ","pathname and returns a matched object with the following fields:<br>","pathname:string - The pathname provided and matched<br>","method:string - The HTTP method verb provided such as GET or POST<br>","handler:function - The handler function to be used for the method ","and path combo.<br>","matched_handler_path:object - The RegExp match object returned via ","the RegExp matched function.<br>","matched_regex:RegExp - The matching regexp function."],"usage":["method:string","pathname:string"],"tags":["server","http","routes","network"],"requires":["is_string?","add","uppercase","scan_str","length","*http_routes*"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date"],"source_name":"pkg/server_env.juno"},"arguments_for_url":{"name":"arguments_for_url","fn_args":"(url)","description":"For a given URL object, returns an object with the arguments as key value pairs.","usage":["url:URL"],"tags":["http","uri","url","parameters","params"],"requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError"],"source_name":"pkg/server_env.juno"},"process_multipart_form":{"name":"process_multipart_form","fn_args":"(form_data)","requires":["not"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError"],"source_name":"pkg/server_env.juno"},"post_body":{"name":"post_body","fn_args":"(request_event)","requires":["split_by","get_content_type","first","starts_with?","trim","second","process_multipart_form"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array"],"source_name":"pkg/server_env.juno"},"get_parameters_for_match":{"name":"get_parameters_for_match","fn_args":"(match_obj request_event url)","description":["=:+","For a given matched object from the function find_matching_route, ","returns an object containing the service_path, which is the first ","matched path in the http_routes table, the remaining path as the ","path key, which can be used by the route_handler_function, the ","arguments if any from the URL, and the method.  This function ","normalizes the request where possible for route handler logic."],"usage":["match_obj:object","request_event:RequestEvent","url:URL"],"tags":["http","url","parameters","params"],"requires":["first","split_by","second","length","arguments_for_url","post_body"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array"],"source_name":"pkg/server_env.juno"},"gen_appropriate_response":{"name":"gen_appropriate_response","fn_args":"(request_event error_data)","requires":["get_content_type","json_response"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array"],"source_name":"pkg/server_env.juno"},"http_request_router":{"name":"http_request_router","fn_args":"(request_event state)","description":["=:+","For a given HTTP request_event, references *http_routes* to find a matching ","service handler for a given request method and path, and then if a match ","is found, the route_handler function specified for the route in *http_routes* ","is called with the parameters object returned by get_parameters_for_match and ","the request_event.  The route_handler_function is expected to return a type ","Response object, which will be sent back to the client. "],"usage":["request_event:RequestEvent"],"tags":["http","url","parameters","params"],"requires":["find_matching_route","$request","get_parameters_for_match","not","gen_appropriate_response"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"default_handler":{"name":"default_handler","fn_args":"(connection state)","description":["=:+","The default handler object is called with a connection and a state ","object and manages the response to the request_event provided by ","the http_connection.  While the state object run_server key is ","set to true, it will continue to serve requests for a given connection. ","Once state.run_server is set to a non true value, the http connection ","will be closed and further requests will not complete. <br><br>","Example: <br>","<code>",";; set up the server..\n","(defglobal server (create_http_server 56342))\n","(defglobal ctl (serve_using_handler server default_handler))\n",";; ctl is a function where the status can be managed.\n","</code>","See also serve_using_handler for more details on the returned ","control function."],"usage":["connection:Listener"],"requires":["is_object?","http_request_router","gen_appropriate_response"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"content_type_for_path":{"name":"content_type_for_path","fn_args":"(path)","requires":["ends_with?"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"response_opts":{"name":"response_opts","fn_args":"(filepath)","requires":["content_type_for_path"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"file_spooler":{"name":"file_spooler","fn_args":"(file_base_dir)","description":["=:+","Creates an HTTP file streamer bound to the provided base_directory. The ","macro returns a function that can be used as a route handler.  To do so, ","add the returned function with a request method and service path to ","*http_routes*.  Use the add_http_route function to do so."],"usage":["base_directory:string"],"tags":["http","route_handler","file","spool"],"requires":["__VERBOSITY__","response_opts","push","json_response"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"*http_file_server*":{"initializer":["=:try",["=:progn",{"log":[],"log_length":50,"base_directory":"=:nil"}],["=:catch","=:Error",["=:e"],"=:e"]],"requires":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"content_spooler_with_type":{"eval_when":{"compile_time":true},"name":"content_spooler_with_type","macro":true,"fn_args":"(content_function content_type)","description":["=:+","Creates an HTTP content streamer for a lambda. The macro returns a ","function that can be used as a route handler.  To do so, add the returned ","function with a request method and service path to *http_routes*.  Use the ","add_http_route function to do so.  <br>The lambda is called with the arguments ","(request_parameters request_event). "],"usage":["content_function:function","content_type:string"],"tags":["http","route_handler","file","spool","content"],"requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"content_spooler":{"eval_when":{"compile_time":true},"name":"content_spooler","macro":true,"fn_args":"(content_function)","description":["=:+","Creates an HTTP content streamer for a lambda. The macro returns a ","function that can be used as a route handler.  To do so, add the returned ","function with a request method and service path to *http_routes*.  Use the ","add_http_route function to do so.  <br>The lambda is called with the arguments ","(request_parameters request_event) and should return an object with two ","keys:<br>data:* - The content being returned.<br>type:string - The type ","of content type being returned.<br> "],"usage":["content_function:function","content_type:string"],"tags":["http","route_handler","file","spool","content"],"requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"http_file_server":{"name":"http_file_server","fn_args":"(port file_base_dir options)","usage":["port:number","file_base_dir:string","options:?object"],"description":["=:+","Simple file server that adds a route under /files to *http_routes* ","for GET requests.  Provide a base directory to act as the root ","directory for the service.  Options is an object that contains<br>","service_path:string - The path that the service will run under, by ","default that is /files, but this can be overwritten.<br><br>","All other options are passed on to the serve_using_handler function ","to be consumed there."],"tags":["http","file","server","web","io"],"requires":["is_number?","is_string?","add_http_route","file_spooler","push","*http_file_server*","length","take","not","create_http_server","serve_using_handler","default_handler"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"*env_bank*":{"initializer":["=:try",["=:progn",{"log":[],"log_length":50,"base_directory":"=:nil"}],["=:catch","=:Error",["=:e"],"=:e"]],"requires":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"echo_params":{"name":"echo_params","fn_args":"(request_event parameters)","requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"base_directory_handler":{"name":"base_directory_handler","fn_args":"(request_event parameters)","requires":["get_default","sys/cwd"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"save_file_handler":{"name":"save_file_handler","fn_args":"(base_directory)","requires":["is_object?","starts_with?","add","push","pairs"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response"],"source_name":"pkg/server_env.juno"},"create_websocket":{"name":"create_websocket","fn_args":"(uri options)","usage":"[uri:string] [options:object]","description":["=:+","Creates a websocket client with the given uri format: ws://hostname:port/path and returns a WebSocket object.","Options are as follows with each function receiving the event object as a single argument:<br>","on_open:function - Called when the socket is opened<br>","on_close:function - Called when the socket is closed<br>","on_message:function - Called when the socket receives a message event<br>","on_error:function - Called when an error event occurs on the socket.<br>"],"tags":["socket","websocket","connection","uri","url","events","messages","message","open","create"],"requires":[],"externals":["Response","fetch","JSON","SyntaxError","FormData","TypeError","Blob","File","Error","console","WebSocket"],"source_name":"pkg/http_client.juno"},"send_to_ws":{"name":"send_to_ws","fn_args":"(ws data)","description":["=:+","Given an active websocket and a data value such as a string or object, sends that data value over ","the websocket. If the websocket is an object, it will call JSON.stringify on the object prior to ","sending."],"usage":["ws:WebSocket","data:*"],"tags":["socket","websocket","connection","uri","url","events","messages","message"],"requires":["is_object?","log"],"externals":["Response","fetch","JSON","SyntaxError","FormData","TypeError","Blob","File","Error","console","WebSocket"],"source_name":"pkg/http_client.juno"},"send_object":{"name":"send_object","fn_args":"(ws val)","requires":["http/send_to_ws","current_namespace"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"close_ws":{"name":"close_ws","fn_args":"(ws)","description":["=:+","Closes the provided websocket and returns the result of the operation."],"usage":["ws:WebSocket"],"tags":["socket","websocket","connection","uri","url","events","messages","message","close"],"requires":[],"externals":["Response","fetch","JSON","SyntaxError","FormData","TypeError","Blob","File","Error","console","WebSocket"],"source_name":"pkg/http_client.juno"},"websocket_handler":{"eval_when":{"compile_time":true},"name":"websocket_handler","macro":true,"fn_args":"(options)","description":["=:+","Returns a handler function to establish a server-side websocket handler. ","The handler must be provided with an options object that handles the ","event lifecycle of the websocket it is serving.  All provided handler functions ","are provided the socket and the event object.  The on_open object is provided any parameters ","that were provided with the establishing request.<br> Options are as follows:<br>","on_open:function - Provided the arguments (socket event_object parameters) when a new socket is requested to be established.<br>","on_message:function - Called as (socket event_object) for the received event message.<br>","on_close:function - When a socket is requested to close, this function is called with (socket event_object)<br>","on_error:function - When an error occurs, this function is called as (socket event_object).<br>","<br>"],"tags":["websocket","handler","server","upgrade","open"],"usage":["options:object"],"requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"*on_compiler_eval_error*":{"requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"*http_routes_state*":{"requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"encode_remote_result":{"name":"encode_remote_result","fn_args":"(request_id result namespace options)","requires":["is_object?","sub_type","is_error?","is_string?","split_by","is_array?","ends_with?","is_regex?","as_lisp","is_function?","add","fn_signature"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"*ws_counter*":{"requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"*active_websockets*":{"initializer":["=:try",["=:progn",{}],["=:catch","=:Error",["=:e"],"=:e"]],"requires":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"get_wrapper_for_ws":{"name":"get_wrapper_for_ws","fn_args":"(ws)","requires":["values","*active_websockets*"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"create_ws_repl_handler":{"name":"create_ws_repl_handler","fn_args":"(options)","requires":["*ws_counter*","is_array?","as_lisp","*active_websockets*","vlog","get_wrapper_for_ws","starts_with?","trim","read_lisp","is_string?","length","is_object?","encode_remote_result","add","http/close_ws","log","remove_prop","gen_appropriate_response"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"ws_repl_handler":{"initializer":["=:create_ws_repl_handler",{"namespace":"user"}],"requires":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket"],"source_name":"pkg/server_env.juno"},"set_file_system_root":{"name":"set_file_system_root","fn_args":"(path_to_base_dir)","description":"Sets the base directory for the /files service and /save_file service.","usage":[],"tags":["files","file_system","service","base_directory","root","base"],"requires":["sys/is_dir?","not","is_array?","first","contains?","resolve_path","*env_config*","set_path","make_path","http/remove_http_route","http/add_http_route","file_spooler","save_file_handler"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError"],"source_name":"pkg/server_env.juno"},"env_bank":{"name":"env_bank","fn_args":"(port base_directory options)","requires":["$request","$response","push","*env_bank*","length","take","add_http_route","file_spooler","base_directory_handler","echo_params","save_file_handler","ws_repl_handler","is_string?","*user_interface*","not","blank?","LZString","create_http_server","serve_using_handler","default_handler"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError"],"source_name":"pkg/server_env.juno"},"browser_environments":{"name":"browser_environments","fn_args":"(details?)","description":["=:+","This function returns an array containing the available browser ","environments that can be opened with the `http/open_browser` function.  If ","the `details?` argument is provided as a `true` value, then the name, size, ","create time and access times are provided. "],"usage":["details?:?boolean"],"tags":["environments","ui","open_browser","browser","images"],"requires":["sys/cwd","sys/is_dir?","sort","sys/list_files","ends_with?","sys/stat","push"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError"],"source_name":"pkg/server_env.juno"},"open_browser":{"name":"open_browser","fn_args":"(options)","description":["=:+","The `open_browser` function opens attempts to open a standalone browser ","window connected to the juno image that called the `open_browser` command.  ","This command is useful if the juno image is running on the local computer, but ","will not work if the juno image and the browser image are on separate computers ","since it spawns a local process.<br>The default browser environment that will ","be started is the `seedling` environment.  Otherwise, use the options object to ","specify a specific browser environment to bring up. <br><br>#### Options ","<br><br>env:string -The name of the browser environment to start from ","the `environments` directory.   The file extension doesn't have to be ","specified.<br>list:boolean -If provided as true, the command will list the ","available browser environments which can then be referenced with ","the `env` option to start.<br>use_ui:boolean - If set to true, will attempt to ","serve the embedded ui in the image (as set by ","the `embed_ui_environment` function).  This will serve the UI interface that is ","stored in the *user_interface* global value. "],"usage":["options:?object"],"tags":["browser","environment","ui","image","images","seedling"],"requires":["operating_system","get_default","ends_with?","add","not","browser_environments","log","conj","is_object?","join","pairs"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent"],"source_name":"pkg/server_env.juno"},"embed_ui_environment":{"name":"embed_ui_environment","fn_args":"(ui_environment_file)","requires":["is_string?","sys/cwd","log","not","ends_with?","add","sys/is_file?","*user_interface*","LZString","read_text_file","length"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent"],"source_name":"pkg/server_env.juno"},"enable_ui":{"name":"enable_ui","fn_args":"(options)","description":["=:+","The function `enable_ui` sets up the system to serve a default user ","interface automatically on start up.  It does this by embedding the designated ","HTML environment (or the Seedling environment by default) into the server lisp ","image in the `*user_interface*` global variable in the `http` namespace.  ","Options allow for the specification of the interface file, and whether to open ","a browser in an application mode on startup.  This function is useful when ","packaging a lisp image for distribution as an application.<br><br>### Options ","<br><br>environment_file:string - The name of the environment file ","in `/environments` subfolder to be used as the interface.  This file will be ","read into the `*user_interface*` global variable and stored in the image.  If ","changes are made to the UI environment file, it will need to be re-embedded ","using the `embed_ui_environment` function. <br>open_browser_on_start:boolean - ","If true, when the server environment is started, it will attempt to open the ","browser in app mode, using the `http/open_browser` command. "],"usage":["options:object"],"tags":["embedding","ui","environment","http"],"requires":["embed_ui_environment","add_http_route","LZString","*user_interface*","not","is_array?","first","contains?","resolve_path","*env_config*","set_path","make_path","log"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent","global"],"source_name":"pkg/server_env.juno"},"find_open_port":{"name":"find_open_port","fn_args":"(min_port_num max_attempts)","description":["=:+","Given a lower bound for the port number as `min_port_num`, searches ","randomly for an open port between the lower bound value and the upper ","limit, `65535`.   If provided with a `max_attempts` argument, the system will ","attempt up to the value specified by `max_attempts`, or if not specified, 1000 ","times, before failing. If the system fails to find a port, the returned port ","value is `nil`. "],"usage":["min_port_num:?number","max_attempts:?number"],"tags":["port","listen","ip","net"],"requires":["add","random_int","__VERBOSITY__","log"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent","global"],"source_name":"pkg/server_env.juno"},"start":{"name":"start","fn_args":"(options)","requires":["get_default","not","temp_cert","temp_key","log","find_open_port","is_array?","first","contains?","resolve_path","*env_config*","set_path","make_path","env_bank"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent","global"],"source_name":"pkg/server_env.juno"},"serve_site":{"name":"serve_site","fn_args":"(service_path port file_root options)","requires":["create_http_server","add_http_route","file_spooler","serve_using_handler","default_handler"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent","global"],"source_name":"pkg/server_env.juno"},"*on_serialization*":{"name":"*on_serialization*","fn_args":"[]","requires":[],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent","global"],"source_name":"pkg/server_env.juno"},"check_and_import_local_env_file":{"name":"check_and_import_local_env_file","fn_args":"[]","requires":["permissions","sys/is_file?","evaluate","read_text_file","to_object"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent","global"],"source_name":"pkg/server_env.juno"},"sub_log":{"name":"sub_log","fn_args":"(websocket_id)","requires":["http/*active_websockets*","*log_subscribers*"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent","global"],"source_name":"pkg/server_env.juno"},"*initializer*":{"name":"*initializer*","fn_args":"[]","requires":["*http_routes*","undefine","core/log","core/logger","check_and_import_local_env_file","resolve_path","*env_config*","http/start","http/open_browser"],"externals":["console","Blob","JSON","RegExp","Deno","clone","Promise","Error","Date","URL","TypeError","Uint8Array","decodeURIComponent","Response","WebSocket","ReferenceError","EvalError","encodeURIComponent","global"],"source_name":"pkg/server_env.juno"},"is_Response?":{"name":"is_Response?","fn_args":"(value)","description":"Returns true if the value provided is a Response object, otherwise false.","usage":["value:object"],"tags":["request","response","fetch","http"],"requires":[],"externals":["Response"],"source_name":"pkg/http_client.juno"},"send_http":{"name":"send_http","fn_args":"(method url data headers)","description":["=:+","Given a method, a url and optional headers, the send_http ","function invokes the underlying fetch function and returns ","the response object.  Optional headers can be provided as ","an object which will be included in the request.  The ","data argument will be stringified using JSON.stringify."],"usage":["method:string","url:string","data:*","headers:object"],"tags":["fetch","http","request","response","io","send","post","get"],"requires":["is_string?","add","is_object?"],"externals":["Response","fetch","JSON","SyntaxError"],"source_name":"pkg/http_client.juno"},"response_handler":{"name":"response_handler","fn_args":"(response options)","description":["=:+","This function takes a response object and based on the provided options ","will either return the body of the response if the HTTP response is 200 OK ","or if either options.raw_response is set to true or a non 200 response ","is returned, will directly return the response.  Used by the functions ","post and get."],"usage":["response:Response","options:object"],"tags":["response","mime","http"],"requires":["starts_with?","get_content_type"],"externals":["Response","fetch","JSON","SyntaxError"],"source_name":"pkg/http_client.juno"},"post":{"name":"post","fn_args":"(url data options)","description":["=:+","Given a url string, a data object and an optional options ","object, performs a POST to the provided URL, and returns ","the value of the response body if a [200-299] OK is received. ","The response body is parsed as JSON if the content-type ","returned is application/json, text if the content-type ","returned starts with text.  Otherwise a blob representing ","the body is returned.  If the option for raw_response is ","true, the received Response is returned directly with ","no prior processing.  Other options are passed on to ","send_http for use in that function."],"usage":["url:string","data:*","options:object"],"tags":["fetch","post","http","response","request","io","send"],"requires":["send_http","response_handler"],"externals":["Response","fetch","JSON","SyntaxError"],"source_name":"pkg/http_client.juno"},"put":{"name":"put","fn_args":"(url data options)","description":["=:+","Given a url string, a data object and an optional options ","object, performs a PUT to the provided URL, and returns ","the value of the response body if a [200-299] OK is received. ","The response body is parsed as JSON if the content-type ","returned is application/json, text if the content-type ","returned starts with text.  Otherwise a blob representing ","the body is returned.  If the option for raw_response is ","true, the received Response is returned directly with ","no prior processing.  Other options are passed on to ","send_http for use in that function."],"usage":["url:string","data:*","options:object"],"tags":["fetch","post","http","response","request","io","send"],"requires":["send_http","response_handler"],"externals":["Response","fetch","JSON","SyntaxError"],"source_name":"pkg/http_client.juno"},"get":{"name":"get","fn_args":"(url options)","description":["=:+","Given a url string, and an optional options object ","performs a GET to the provided URL, and returns ","the value of the response body if a 200 OK is received. ","The response body is parsed as JSON if the content-type ","returned is application/json, text if the content-type ","returned starts with text.  Otherwise a blob representing ","the body is returned.  If the option for raw_response is ","true, the received Response is returned directly with ","no prior processing.  Other options are passed on to ","the fetch function as the options argument."],"usage":["url:string","data:*","options:object"],"tags":["fetch","post","http","response","request","io","send"],"requires":["add","is_object?","response_handler"],"externals":["Response","fetch","JSON","SyntaxError"],"source_name":"pkg/http_client.juno"},"send_files":{"name":"send_files","fn_args":"(url file_object options)","usage":["url:string","file_object:object|array","options:?object"],"description":["=:+","Posts a file or files to the location specified by the url and returns ","either the results of the posting operation if all a 200 OK is received ","or will return an unprocessed response object if a non 200 status ","code is returned, or if raw_response is set to true in the options."],"tags":["http","fetch","file","files","io","send","post"],"requires":["is_object?","is_array?","response_handler"],"externals":["Response","fetch","JSON","SyntaxError","FormData"],"source_name":"pkg/http_client.juno"},"data_to_file":{"name":"data_to_file","fn_args":"(name data content_type last_modified)","usage":["name:string","data:*","content_type:?string","last_modified:?number"],"description":"For the given arguments returns a File object representing the provided data.","tags":["file","convert","text","io"],"requires":["is_string?","not","is_object?","starts_with?","add","is_number?"],"externals":["Response","fetch","JSON","SyntaxError","FormData","TypeError","Blob","File"],"source_name":"pkg/http_client.juno"},"list_files":{"name":"list_files","fn_args":"(path)","description":"Given a path to a directory, returns an array of elements if the path is found, otherwise will throw an Error.","usage":["path:string"],"tags":["files","io","path","directory","folder"],"requires":["starts_with?","chop_front","http/get"],"externals":["Response","fetch","JSON","SyntaxError","FormData","TypeError","Blob","File","Error"],"source_name":"pkg/http_client.juno"},"load":{"name":"load","fn_args":"(filename)","description":["=:+","Compile and load the contents of the specified lisp ","filename (including path) into the Lisp environment. ","Non-qualified symbols will be loaded by default into ","the current namespace.  Otherwise, if qualified they ","will be loaded to the specified namespace.<br>","The file contents are expected to be Lisp source code ","in text format."],"tags":["compile","read","io","file","input"],"usage":["filename:string"],"requires":["is_string?","not","blank?","current_namespace","assert","fetch_text"],"externals":["Response","fetch","JSON","SyntaxError","FormData","TypeError","Blob","File","Error","console","WebSocket"],"source_name":"pkg/http_client.juno"}},await (async function(){
              return ["=:javascript","[[\"meta_for_symbol\",function(quoted_symbol,search_mode) {\n                        if (check_true ((quoted_symbol instanceof String || typeof quoted_symbol==='string'))){\n                            {\n                                let local_data=(Environment.global_ctx.scope[quoted_symbol]|| Environment.definitions[quoted_symbol]);\n                                ;\n                                let acc=[];\n                                ;\n                                if (check_true (search_mode)){\n                                    {\n                                        if (check_true (local_data)){\n                                            {\n                                                (acc).push( ( get_global(\"add\"))({\n                                                    namespace:namespace,name:quoted_symbol,type: subtype(local_data)\n                                                }, ( function(){\n                                                    let it;\n                                                    it=Environment.definitions[quoted_symbol];\n                                                    if (check_true (it)){\n                                                        return it\n                                                    } else {\n                                                        return new Object()\n                                                    }\n                                                })()))\n                                            }\n                                        };\n                                        if (check_true (parent_environment)){\n                                            {\n                                                {\n                                                    let __collector;\n                                                    let __result;\n                                                    let __action;\n                                                    __collector=[];\n                                                    __result=null;\n                                                    __action=function(info) {\n                                                        return (acc).push(info)\n                                                    };\n                                                    ;\n                                                     ( function() {\n                                                        let __for_body__125=function(__item) {\n                                                            __result= __action(__item);\n                                                            if (check_true (__result)){\n                                                                return (__collector).push(__result)\n                                                            }\n                                                        };\n                                                        let __array__126=[],__elements__124= ( function() {\n                                                            {\n                                                                 let __call_target__= parent_environment[\"meta_for_symbol\"].call(parent_environment,quoted_symbol,true), __call_method__=\"flat\";\n                                                                return  __call_target__[__call_method__].call(__call_target__,1)\n                                                            } \n                                                        })();\n                                                        let __BREAK__FLAG__=false;\n                                                        for(let __iter__123 in __elements__124) {\n                                                            __array__126.push( __for_body__125(__elements__124[__iter__123]));\n                                                            if(__BREAK__FLAG__) {\n                                                                 __array__126.pop();\n                                                                break;\n                                                                \n                                                            }\n                                                        }return __array__126;\n                                                         \n                                                    })();\n                                                    __collector\n                                                }\n                                            }\n                                        };\n                                        if (check_true (( length( keys(children))>0))){\n                                            {\n                                                {\n                                                    let __collector;\n                                                    let __result;\n                                                    let __action;\n                                                    __collector=[];\n                                                    __result=null;\n                                                    __action=function(details) {\n                                                        return (acc).push(details)\n                                                    };\n                                                    ;\n                                                     ( function() {\n                                                        let __for_body__129=function(__item) {\n                                                            __result= __action(__item);\n                                                            if (check_true (__result)){\n                                                                return (__collector).push(__result)\n                                                            }\n                                                        };\n                                                        let __array__130=[],__elements__128= ( function(){\n                                                            let ____collector__131=  function(){\n                                                                return []\n                                                            };\n                                                            let ____result__132=  function(){\n                                                                return null\n                                                            };\n                                                            let ____action__133=  function(){\n                                                                return function(child_data) {\n                                                                    if (check_true ( not((child_data['0']=== ( get_global(\"current_namespace\"))())))){\n                                                                        {\n                                                                            return  child_data['1'][\"meta_for_symbol\"].call(child_data['1'],quoted_symbol)\n                                                                        }\n                                                                    }\n                                                                }\n                                                            };\n                                                            {\n                                                                let __collector= ____collector__131();\n                                                                ;\n                                                                let __result= ____result__132();\n                                                                ;\n                                                                let __action= ____action__133();\n                                                                ;\n                                                                ;\n                                                                 ( function() {\n                                                                    let __for_body__136=function(__item) {\n                                                                        __result= __action(__item);\n                                                                        if (check_true (__result)){\n                                                                            return (__collector).push(__result)\n                                                                        }\n                                                                    };\n                                                                    let __array__137=[],__elements__135= pairs(children);\n                                                                    let __BREAK__FLAG__=false;\n                                                                    for(let __iter__134 in __elements__135) {\n                                                                        __array__137.push( __for_body__136(__elements__135[__iter__134]));\n                                                                        if(__BREAK__FLAG__) {\n                                                                             __array__137.pop();\n                                                                            break;\n                                                                            \n                                                                        }\n                                                                    }return __array__137;\n                                                                     \n                                                                })();\n                                                                return __collector\n                                                            }\n                                                        })();\n                                                        let __BREAK__FLAG__=false;\n                                                        for(let __iter__127 in __elements__128) {\n                                                            __array__130.push( __for_body__129(__elements__128[__iter__127]));\n                                                            if(__BREAK__FLAG__) {\n                                                                 __array__130.pop();\n                                                                break;\n                                                                \n                                                            }\n                                                        }return __array__130;\n                                                         \n                                                    })();\n                                                    __collector\n                                                }\n                                            }\n                                        };\n                                        return acc\n                                    }\n                                } else {\n                                    {\n                                        quoted_symbol= ( function(){\n                                            if (check_true ( starts_with_ques_( ( function(){\n                                                 return \"=:\" \n                                            })(),quoted_symbol))){\n                                                return  quoted_symbol[\"substr\"].call(quoted_symbol,2)\n                                            } else {\n                                                return quoted_symbol\n                                            }\n                                        })();\n                                        {\n                                            let it;\n                                            it=Environment.definitions[quoted_symbol];\n                                            if (check_true (it)){\n                                                return  ( get_global(\"add\"))({\n                                                    namespace:namespace,type: ( function(){\n                                                        let __array_op_rval__138=sub_type;\n                                                         if (__array_op_rval__138 instanceof Function){\n                                                            return  __array_op_rval__138(local_data) \n                                                        } else {\n                                                            return [__array_op_rval__138,local_data]\n                                                        }\n                                                    })(),name:quoted_symbol\n                                                },it)\n                                            } else {\n                                                return null\n                                            }\n                                        }\n                                    }\n                                }\n                            }\n                        }\n                    }],[\"describe\",async function(quoted_symbol,search_mode) {\n                        let internal_results=await meta_for_symbol(quoted_symbol,true);\n                        ;\n                        if (check_true (((internal_results instanceof Array)&& internal_results['0']))){\n                            if (check_true (search_mode)){\n                                return internal_results\n                            } else {\n                                return await first(internal_results)\n                            }\n                        } else {\n                            if (check_true ((await contains_ques_(\"*\",quoted_symbol)|| await contains_ques_(\"?\",quoted_symbol)))){\n                                return null\n                            } else {\n                                {\n                                    let external_results=await get_outside_global(quoted_symbol);\n                                    ;\n                                    if (check_true (external_results)){\n                                        {\n                                            let detail={\n                                                location:\"external\",type:await subtype(external_results),name:quoted_symbol,namespace:\"EXTERNAL\",description:(\"This is not a bound symbol within the Juno Environment.  \"+ \"If it is to be used, it is recommended to create a reference to it with \"+ \"`(defglobal \"+ quoted_symbol+ \" \"+ quoted_symbol+ \" { `description: \\\"...\\\" })`\")\n                                            };\n                                            ;\n                                            if (check_true (search_mode)){\n                                                return await (async function(){\n                                                    let __array_op_rval__141=detail;\n                                                     if (__array_op_rval__141 instanceof Function){\n                                                        return await __array_op_rval__141() \n                                                    } else {\n                                                        return [__array_op_rval__141]\n                                                    }\n                                                })()\n                                            } else {\n                                                return detail\n                                            }\n                                        }\n                                    } else {\n                                        return null\n                                    }\n                                }\n                            }\n                        }\n                    }],[\"undefine\",function(quoted_symbol) {\n                        if (check_true ((quoted_symbol instanceof String || typeof quoted_symbol==='string'))){\n                            {\n                                let namespace_identity;\n                                let parent_call;\n                                let child_call;\n                                let target_symbol;\n                                namespace_identity=(quoted_symbol).split(\"/\");\n                                parent_call=null;\n                                child_call=null;\n                                target_symbol=null;\n                                ;\n                                return   (function(){\n                                    if (check_true ((((namespace_identity.length===1)&& Environment.global_ctx.scope[namespace_identity['0']])|| ((namespace_identity.length>1)&& (namespace_identity['0']===namespace))))) {\n                                        {\n                                            target_symbol= ( function(){\n                                                if (check_true ((namespace_identity.length>1))){\n                                                    return namespace_identity['1']\n                                                } else {\n                                                    return namespace_identity['0']\n                                                }\n                                            })();\n                                             delete_prop(Environment.definitions,target_symbol);\n                                            if (check_true (Environment.global_ctx.scope[target_symbol])){\n                                                return  delete_prop(Environment.global_ctx.scope,target_symbol)\n                                            } else {\n                                                return false\n                                            }\n                                        }\n                                    } else if (check_true (((namespace_identity.length>1)&& parent_environment))) {\n                                        {\n                                            parent_call= parent_environment[\"get_global\"].call(parent_environment,\"undefine\");\n                                            return (parent_call)(quoted_symbol)\n                                        }\n                                    } else if (check_true (((namespace_identity.length>1)&& children[namespace_identity['0']]))) {\n                                        {\n                                            child_call= ( function() {\n                                                {\n                                                     let __call_target__=children[namespace_identity['0']], __call_method__=\"get_global\";\n                                                    return  __call_target__[__call_method__].call(__call_target__,\"undefine\")\n                                                } \n                                            })();\n                                            return  child_call(quoted_symbol)\n                                        }\n                                    } else {\n                                        return false\n                                    }\n                                } )()\n                            }\n                        } else {\n                            throw new SyntaxError(\"undefine requires a quoted symbol\");\n                            \n                        }\n                    }],[\"*namespace*\",\"http\"],[\"pend_load\",async function(from_namespace,target_namespace,symbol,initializer) {\n                        if (check_true ((null==pending_ns_loads[from_namespace]))){\n                            {\n                                await async function(){\n                                    pending_ns_loads[from_namespace]=[];\n                                    return pending_ns_loads;\n                                    \n                                }()\n                            }\n                        };\n                        (pending_ns_loads[from_namespace]).push({\n                            symbol:symbol,source_ns:from_namespace,target_ns:target_namespace,initializer:await (async function(){\n                                 return [\"=:quote\",initializer] \n                            })()\n                        });\n                        return initializer\n                    }],[\"symbols\",async function(opts) {\n                        return await async function(){\n                            if (check_true ((null==opts))) {\n                                return await keys(Environment.global_ctx.scope)\n                            } else if (check_true (opts.unique)) {\n                                {\n                                    let no_includes=await make_set(await conj([\"meta_for_symbol\",\"describe\",\"undefine\",\"*namespace*\",\"pend_load\",\"symbols\",\"set_global\",\"get_global\",\"symbol_definition\",\"compile\",\"env_log\",\"evaluate_local\",\"evaluate\",\"eval_struct\",\"set_compiler\",\"clone\",\"eval\",\"add_escape_encoding\",\"get_outside_global\",\"as_lisp\",\"lisp_writer\",\"clone_to_new\",\"save_env\",\"null\",\"compiler\"],built_ins));\n                                    ;\n                                    {\n                                        let __collector;\n                                        let __result;\n                                        let __action;\n                                        __collector=[];\n                                        __result=null;\n                                        __action=async function(sym) {\n                                            if (check_true (await no_includes[\"has\"].call(no_includes,sym))){\n                                                return null\n                                            } else {\n                                                return sym\n                                            }\n                                        };\n                                        ;\n                                        await (async function() {\n                                            let __for_body__223=async function(__item) {\n                                                __result=await __action(__item);\n                                                if (check_true (__result)){\n                                                    return (__collector).push(__result)\n                                                }\n                                            };\n                                            let __array__224=[],__elements__222=await keys(Environment.global_ctx.scope);\n                                            let __BREAK__FLAG__=false;\n                                            for(let __iter__221 in __elements__222) {\n                                                __array__224.push(await __for_body__223(__elements__222[__iter__221]));\n                                                if(__BREAK__FLAG__) {\n                                                     __array__224.pop();\n                                                    break;\n                                                    \n                                                }\n                                            }return __array__224;\n                                             \n                                        })();\n                                        return __collector\n                                    }\n                                }\n                            }\n                        } ()\n                    }],[\"set_global\",function(refname,value,meta,is_constant,target_namespace,contained_req) {\n                          (function(){\n                            if (check_true ( not((typeof refname===\"string\")))) {\n                                throw new TypeError(\"reference name must be a string type\");\n                                \n                            } else if (check_true (((Environment===value)|| (Environment.global_ctx===value)|| (Environment.global_ctx.scope===value)))) {\n                                {\n                                    throw new EvalError(\"cannot set the environment scope as a global value\");\n                                    \n                                }\n                            }\n                        } )();\n                        if (check_true ( resolve_path( ( function(){\n                            let __array_op_rval__227=refname;\n                             if (__array_op_rval__227 instanceof Function){\n                                return  __array_op_rval__227(\"constant\") \n                            } else {\n                                return [__array_op_rval__227,\"constant\"]\n                            }\n                        })(),Environment.definitions))){\n                            {\n                                throw new TypeError((\"Assignment to constant variable \"+ refname));\n                                \n                            }\n                        };\n                        let namespace_identity= ( function(){\n                            if (check_true (target_namespace)){\n                                return  ( function(){\n                                    let __array_op_rval__228=target_namespace;\n                                     if (__array_op_rval__228 instanceof Function){\n                                        return  __array_op_rval__228(refname) \n                                    } else {\n                                        return [__array_op_rval__228,refname]\n                                    }\n                                })()\n                            } else {\n                                return (refname).split(\"/\")\n                            }\n                        })();\n                        ;\n                        return   (function(){\n                            if (check_true ((parent_environment&& (namespace_identity.length>1)&&  not((namespace===namespace_identity['0']))))) {\n                                return  parent_environment[\"set_global\"].call(parent_environment,namespace_identity['1'],value,meta,is_constant,namespace_identity['0'],(contained|| contained_req))\n                            } else if (check_true (((namespace_identity.length>1)&&  not((namespace_identity['0']===namespace))))) {\n                                {\n                                    if (check_true ((children[namespace_identity['0']]&&  not(contained_req)))){\n                                        return  ( function() {\n                                            {\n                                                 let __call_target__=children[namespace_identity['0']], __call_method__=\"set_global\";\n                                                return  __call_target__[__call_method__].call(__call_target__,namespace_identity['1'],value,meta,is_constant,namespace_identity['0'])\n                                            } \n                                        })()\n                                    } else {\n                                        throw new EvalError((\"namespace \"+ namespace_identity['0']+ \" doesn't exist\"));\n                                        \n                                    }\n                                }\n                            } else {\n                                try {\n                                    let comps= get_object_path( ( function(){\n                                        if (check_true ((1===namespace_identity.length))){\n                                            return namespace_identity['0']\n                                        } else {\n                                            return namespace_identity['1']\n                                        }\n                                    })());\n                                    ;\n                                      (function(){\n                                        Environment.global_ctx.scope[comps['0']]=value;\n                                        return Environment.global_ctx.scope;\n                                        \n                                    })();\n                                    if (check_true (((meta instanceof Object)&&  not((meta instanceof Array))))){\n                                        {\n                                            if (check_true (is_constant)){\n                                                {\n                                                      (function(){\n                                                        meta[\"constant\"]=true;\n                                                        return meta;\n                                                        \n                                                    })()\n                                                }\n                                            };\n                                              (function(){\n                                                Environment.definitions[comps['0']]=meta;\n                                                return Environment.definitions;\n                                                \n                                            })()\n                                        }\n                                    } else {\n                                        if (check_true (is_constant)){\n                                            {\n                                                  (function(){\n                                                    Environment.definitions[comps['0']]={\n                                                        constant:true\n                                                    };\n                                                    return Environment.definitions;\n                                                    \n                                                })()\n                                            }\n                                        }\n                                    };\n                                    return Environment.global_ctx.scope[comps['0']]\n                                } catch (__exception__229) {\n                                    if (__exception__229 instanceof Error) {\n                                        let e=__exception__229;\n                                        {\n                                            {\n                                                let message=(\"Error: set_global: \"+ _star_namespace_star_+ \"symbol name: \"+ refname+ \": \"+ e.message);\n                                                ;\n                                                 console.error(message,[]);\n                                                  (function(){\n                                                    e[\"message\"]=message;\n                                                    return e;\n                                                    \n                                                })();\n                                                throw e;\n                                                \n                                            }\n                                        }\n                                    }\n                                }\n                            }\n                        } )()\n                    }],[\"get_global\",function(refname,value_if_not_found,suppress_check_external_env,target_namespace,path_comps,contained_req) {\n                        return   (function(){\n                            if (check_true ( not((typeof refname===\"string\")))) {\n                                throw new TypeError(\"reference name must be a string type\");\n                                \n                            } else if (check_true ((refname===\"Environment\"))) {\n                                return Environment\n                            } else if (check_true ( compiler_operators[\"has\"].call(compiler_operators,refname))) {\n                                return special_identity\n                            } else {\n                                {\n                                    let namespace_identity;\n                                    let comps;\n                                    let refval;\n                                    let symbol_name;\n                                    let check_external_env;\n                                    namespace_identity= ( function(){\n                                        if (check_true (target_namespace)){\n                                            return  ( function(){\n                                                let __array_op_rval__237=target_namespace;\n                                                 if (__array_op_rval__237 instanceof Function){\n                                                    return  __array_op_rval__237(refname) \n                                                } else {\n                                                    return [__array_op_rval__237,refname]\n                                                }\n                                            })()\n                                        } else {\n                                            return (refname).split(\"/\")\n                                        }\n                                    })();\n                                    comps=(path_comps||  get_object_path( ( function(){\n                                        if (check_true ((1===namespace_identity.length))){\n                                            return namespace_identity['0']\n                                        } else {\n                                            return namespace_identity['1']\n                                        }\n                                    })()));\n                                    refval=null;\n                                    symbol_name=null;\n                                    check_external_env= ( function(){\n                                        if (check_true (suppress_check_external_env)){\n                                            return false\n                                        } else {\n                                            return check_external_env_default\n                                        }\n                                    })();\n                                    return   (function(){\n                                        if (check_true ((parent_environment&& (namespace_identity.length>1)&&  not((namespace_identity['0']===namespace))))) {\n                                            return  parent_environment[\"get_global\"].call(parent_environment,namespace_identity['1'],value_if_not_found,suppress_check_external_env,namespace_identity['0'],comps,(contained|| contained_req))\n                                        } else if (check_true (((namespace_identity.length>1)&&  not((namespace_identity['0']===namespace))))) {\n                                            {\n                                                if (check_true ((children[namespace_identity['0']]&&  not(contained_req)))){\n                                                    return  ( function() {\n                                                        {\n                                                             let __call_target__=children[namespace_identity['0']], __call_method__=\"get_global\";\n                                                            return  __call_target__[__call_method__].call(__call_target__,namespace_identity['1'],value_if_not_found,suppress_check_external_env,namespace_identity['0'],comps)\n                                                        } \n                                                    })()\n                                                } else {\n                                                    {\n                                                        if (check_true (contained_req)){\n                                                            throw new EvalError(\"calling non-core namespace from a contained namespace\");\n                                                            \n                                                        } else {\n                                                            throw new EvalError((\"namespace \"+ namespace_identity['0']+ \" doesn't exist\"));\n                                                            \n                                                        }\n                                                    }\n                                                }\n                                            }\n                                        } else {\n                                            {\n                                                refval=Environment.global_ctx.scope[comps['0']];\n                                                if (check_true (((undefined===refval)&& (namespace_identity.length===1)&& parent_environment))){\n                                                    {\n                                                        let rval= parent_environment[\"get_global\"].call(parent_environment,refname,value_if_not_found,suppress_check_external_env,null,comps,(contained|| contained_req));\n                                                        ;\n                                                        return rval\n                                                    }\n                                                } else {\n                                                    {\n                                                        if (check_true (((undefined===refval)&& check_external_env))){\n                                                            refval= ( function(){\n                                                                if (check_true (check_external_env)){\n                                                                    return ( get_outside_global(comps['0'])|| NOT_FOUND)\n                                                                } else {\n                                                                    return NOT_FOUND\n                                                                }\n                                                            })()\n                                                        };\n                                                        return   (function(){\n                                                            if (check_true (((NOT_FOUND===refval)&&  not((undefined===value_if_not_found))))) {\n                                                                return value_if_not_found\n                                                            } else if (check_true ((NOT_FOUND===refval))) {\n                                                                {\n                                                                    throw new ReferenceError((\"symbol not found: \"+  ( function(){\n                                                                        if (check_true ((namespace_identity.length>1))){\n                                                                            return  add(namespace,\"/\",namespace_identity['1'])\n                                                                        } else {\n                                                                            return  add(namespace,\"/\",namespace_identity['0'])\n                                                                        }\n                                                                    })()));\n                                                                    \n                                                                }\n                                                            } else if (check_true ((comps.length===1))) {\n                                                                return refval\n                                                            } else if (check_true ((comps.length>1))) {\n                                                                {\n                                                                    return  resolve_path( rest(comps),refval)\n                                                                }\n                                                            } else {\n                                                                {\n                                                                     console.warn(\"get_global: condition fall through: \",comps);\n                                                                    return NOT_FOUND\n                                                                }\n                                                            }\n                                                        } )()\n                                                    }\n                                                }\n                                            }\n                                        }\n                                    } )()\n                                }\n                            }\n                        } )()\n                    }],[\"symbol_definition\",async function(symname,target_namespace) {\n                        let namespace_identity;\n                        namespace_identity=await (async function(){\n                            if (check_true (target_namespace)){\n                                return await (async function(){\n                                    let __array_op_rval__240=target_namespace;\n                                     if (__array_op_rval__240 instanceof Function){\n                                        return await __array_op_rval__240(symname) \n                                    } else {\n                                        return [__array_op_rval__240,symname]\n                                    }\n                                })()\n                            } else {\n                                if (check_true ((await length(symname)>2))){\n                                    return (symname).split(\"/\")\n                                } else {\n                                    return await (async function(){\n                                        let __array_op_rval__241=symname;\n                                         if (__array_op_rval__241 instanceof Function){\n                                            return await __array_op_rval__241() \n                                        } else {\n                                            return [__array_op_rval__241]\n                                        }\n                                    })()\n                                }\n                            }\n                        })();\n                        return await async function(){\n                            if (check_true ((namespace_identity.length===1))) {\n                                {\n                                    let it;\n                                    it=Environment.definitions[symname];\n                                    if (check_true (it)){\n                                        return it\n                                    } else {\n                                        if (check_true (parent_environment)){\n                                            return await parent_environment[\"symbol_definition\"].call(parent_environment,symname)\n                                        }\n                                    }\n                                }\n                            } else if (check_true ((namespace_identity['0']===namespace))) {\n                                return Environment.definitions[symname]\n                            } else if (check_true (parent_environment)) {\n                                return await parent_environment[\"symbol_definition\"].call(parent_environment,namespace_identity['1'],namespace_identity['0'])\n                            } else if (check_true ((namespace_identity.length===2))) {\n                                return await (async function() {\n                                    {\n                                         let __call_target__=children[namespace_identity['0']], __call_method__=\"symbol_definition\";\n                                        return await __call_target__[__call_method__].call(__call_target__,namespace_identity['1'])\n                                    } \n                                })()\n                            } else {\n                                return undefined\n                            }\n                        } ()\n                    }],[\"compile\",async function(json_expression,opts) {\n                        let out;\n                        opts=await add({\n                            env:Environment\n                        },opts,{\n                            meta:await (async function(){\n                                if (check_true ((opts&& opts.meta))){\n                                    return true\n                                } else {\n                                    return false\n                                }\n                            })()\n                        });\n                        out=null;\n                        out=await (async function(){\n                             return await (async function(){\n                                let __array_op_rval__244=compiler;\n                                 if (__array_op_rval__244 instanceof Function){\n                                    return await __array_op_rval__244(json_expression,opts) \n                                } else {\n                                    return [__array_op_rval__244,json_expression,opts]\n                                }\n                            })() \n                        })();\n                        return await async function(){\n                            if (check_true (((out instanceof Array)&& out['0'].ctype&& (out['0'].ctype===\"FAIL\")))) {\n                                return out\n                            } else if (check_true (opts.meta)) {\n                                return out\n                            } else {\n                                return out['1']\n                            }\n                        } ()\n                    }],[\"env_log\",async function(...args) {\n                            return await (async function(){\n                                let __target_arg__199=[].concat(await conj(await (async function(){\n                                    let __array_op_rval__200=style;\n                                     if (__array_op_rval__200 instanceof Function){\n                                        return await __array_op_rval__200() \n                                    } else {\n                                        return [__array_op_rval__200]\n                                    }\n                                })(),args));\n                                if(!__target_arg__199 instanceof Array){\n                                    throw new TypeError(\"Invalid final argument to apply - an array is required\")\n                                }let __pre_arg__201=(\"%c\"+ await (async function(){\n                                    if (check_true (opts.prefix)){\n                                        return opts.prefix\n                                    } else {\n                                        return (args).shift()\n                                    }\n                                })());\n                                __target_arg__199.unshift(__pre_arg__201);\n                                return (console.log).apply(this,__target_arg__199)\n                            })()\n                        }],[\"evaluate_local\",async function(expression,ctx,opts) {\n                        let compiled;\n                        let error_data;\n                        let requires;\n                        let precompiled_assembly;\n                        let result;\n                        opts=(opts|| new Object());\n                        compiled=null;\n                        error_data=null;\n                        requires=null;\n                        precompiled_assembly=null;\n                        result=null;\n                        if (check_true (opts.compiled_source)){\n                            compiled=expression\n                        } else {\n                            try {\n                                compiled=await (async function(){\n                                     return await (async function(){\n                                        let __array_op_rval__250=compiler;\n                                         if (__array_op_rval__250 instanceof Function){\n                                            return await __array_op_rval__250(await (async function(){\n                                                if (check_true (opts.json_in)){\n                                                    return expression\n                                                } else {\n                                                    return await Environment[\"read_lisp\"].call(Environment,expression,{\n                                                        source_name:opts.source_name\n                                                    })\n                                                }\n                                            })(),{\n                                                env:Environment,ctx:ctx,throttle:opts.throttle,formatted_output:true,source_name:opts.source_name,throw_on_error:opts.throw_on_error,on_final_token_assembly:async function(val) {\n                                                    return precompiled_assembly=val\n                                                },error_report:(opts.error_report|| null),quiet_mode:(opts.quiet_mode|| false)\n                                            }) \n                                        } else {\n                                            return [__array_op_rval__250,await (async function(){\n                                                if (check_true (opts.json_in)){\n                                                    return expression\n                                                } else {\n                                                    return await Environment[\"read_lisp\"].call(Environment,expression,{\n                                                        source_name:opts.source_name\n                                                    })\n                                                }\n                                            })(),{\n                                                env:Environment,ctx:ctx,throttle:opts.throttle,formatted_output:true,source_name:opts.source_name,throw_on_error:opts.throw_on_error,on_final_token_assembly:async function(val) {\n                                                    return precompiled_assembly=val\n                                                },error_report:(opts.error_report|| null),quiet_mode:(opts.quiet_mode|| false)\n                                            }]\n                                        }\n                                    })() \n                                })()\n                            } catch (__exception__249) {\n                                if (__exception__249 instanceof Error) {\n                                    let e=__exception__249;\n                                    {\n                                        {\n                                            if (check_true (opts.throw_on_error)){\n                                                {\n                                                    throw e;\n                                                    \n                                                }\n                                            };\n                                            if (check_true ((e instanceof LispSyntaxError))){\n                                                {\n                                                    await async function(){\n                                                        e[\"message\"]=await JSON.parse(e.message);\n                                                        return e;\n                                                        \n                                                    }()\n                                                }\n                                            };\n                                            await async function(){\n                                                if (check_true ((e instanceof LispSyntaxError))) {\n                                                    return error_data=await add({\n                                                        error:\"LispSyntaxError\"\n                                                    },e.message)\n                                                } else {\n                                                    error_data={\n                                                        error:await (async function(){\n                                                            let __array_op_rval__252=sub_type;\n                                                             if (__array_op_rval__252 instanceof Function){\n                                                                return await __array_op_rval__252(e) \n                                                            } else {\n                                                                return [__array_op_rval__252,e]\n                                                            }\n                                                        })(),message:e.message,stack:e.stack,form:await (async function(){\n                                                             return await async function(){\n                                                                if (check_true (((expression instanceof String || typeof expression==='string')&& (expression.length>100)))) {\n                                                                    return await add(await expression[\"substr\"].call(expression,0,100),\"...\")\n                                                                } else {\n                                                                    return await (await get_global(\"as_lisp\"))(expression)\n                                                                }\n                                                            } () \n                                                        })(),parent_forms:[],source_name:opts.source_name,invalid:true\n                                                    }\n                                                }\n                                            } ();\n                                            if (check_true (opts.error_report)){\n                                                await (async function(){\n                                                    let __array_op_rval__253=opts.error_report;\n                                                     if (__array_op_rval__253 instanceof Function){\n                                                        return await __array_op_rval__253(error_data) \n                                                    } else {\n                                                        return [__array_op_rval__253,error_data]\n                                                    }\n                                                })()\n                                            } else {\n                                                await console.error(\"Compilation Error: \",error_data)\n                                            };\n                                            compiled=await (async function(){\n                                                 return [{\n                                                    error:true\n                                                },null] \n                                            })()\n                                        }\n                                    }\n                                }\n                            }\n                        };\n                        return await async function(){\n                            if (check_true ((null==compiled))) {\n                                return null\n                            } else if (check_true ((compiled['0'].ctype===\"FAIL\"))) {\n                                {\n                                    if (check_true (opts.error_report)){\n                                        {\n                                            await (async function(){\n                                                let __array_op_rval__254=opts.error_report;\n                                                 if (__array_op_rval__254 instanceof Function){\n                                                    return await __array_op_rval__254(compiled['1']) \n                                                } else {\n                                                    return [__array_op_rval__254,compiled['1']]\n                                                }\n                                            })()\n                                        }\n                                    };\n                                    return await async function(){\n                                        if (check_true ((compiled['1'] instanceof Error))) {\n                                            throw compiled['1'];\n                                            \n                                        } else if (check_true ((compiled['1']['0'] instanceof Error))) {\n                                            throw compiled['1']['0'];\n                                            \n                                        } else if (check_true (((compiled['1']['0'] instanceof Object)&& (compiled['1']['0'].error===\"SyntaxError\")))) {\n                                            {\n                                                let new_error=new SyntaxError(compiled['1']['0'].message);\n                                                ;\n                                                await async function(){\n                                                    new_error[\"from\"]=compiled['1']['0'];\n                                                    return new_error;\n                                                    \n                                                }();\n                                                throw new_error;\n                                                \n                                            }\n                                        } else {\n                                            return compiled['1']\n                                        }\n                                    } ()\n                                }\n                            } else if (check_true ((compiled['0'].namespace&& await not((compiled['0'].namespace===namespace))&& parent_environment))) {\n                                return await parent_environment[\"evaluate_local\"].call(parent_environment,compiled,ctx,await add(new Object(),opts,{\n                                    compiled_source:true\n                                }))\n                            } else if (check_true ((compiled['0'].namespace&& await not((compiled['0'].namespace===namespace))))) {\n                                if (check_true (children[compiled['0'].namespace])){\n                                    return await (async function() {\n                                        {\n                                             let __call_target__=children[compiled['0'].namespace], __call_method__=\"evaluate_local\";\n                                            return await __call_target__[__call_method__].call(__call_target__,compiled,ctx,await add(new Object(),opts,{\n                                                compiled_source:true\n                                            }))\n                                        } \n                                    })()\n                                } else {\n                                    throw new EvalError((\"unknown namespace \"+ compiled['0'].namespace+ \" assignment\"));\n                                    \n                                }\n                            } else {\n                                {\n                                    if (check_true (opts.on_compilation_complete)){\n                                        await (async function(){\n                                            let __array_op_rval__256=opts.on_compilation_complete;\n                                             if (__array_op_rval__256 instanceof Function){\n                                                return await __array_op_rval__256(compiled) \n                                            } else {\n                                                return [__array_op_rval__256,compiled]\n                                            }\n                                        })()\n                                    };\n                                    try {\n                                        if (check_true (((compiled instanceof Array)&& (compiled['0'] instanceof Object)&& compiled['0'].ctype&& await not((compiled['0'].ctype instanceof String || typeof compiled['0'].ctype==='string'))))){\n                                            {\n                                                await async function(){\n                                                    compiled['0'][\"ctype\"]=await subtype(compiled['0'].ctype);\n                                                    return compiled['0'];\n                                                    \n                                                }()\n                                            }\n                                        };\n                                        result=await (async function(){\n                                             return await async function(){\n                                                if (check_true (compiled.error)) {\n                                                    throw new Error((await get_global(\"indirect_new\"))(compiled.error,compiled.message));\n                                                    \n                                                } else if (check_true ((compiled['0'].ctype&& (await contains_ques_(\"block\",compiled['0'].ctype)|| (compiled['0'].ctype===\"assignment\")|| (compiled['0'].ctype===\"__!NOT_FOUND!__\"))))) {\n                                                    if (check_true (await (async function(){\n                                                        let __array_op_rval__259=compiled['0'].has_lisp_globals;\n                                                         if (__array_op_rval__259 instanceof Function){\n                                                            return await __array_op_rval__259() \n                                                        } else {\n                                                            return [__array_op_rval__259]\n                                                        }\n                                                    })())){\n                                                        {\n                                                            await async function(){\n                                                                compiled[1]=new AsyncFunction(\"Environment\",(\"{ \"+ compiled['1']+ \"}\"));\n                                                                return compiled;\n                                                                \n                                                            }();\n                                                            return await (async function(){\n                                                                let __array_op_rval__261=compiled['1'];\n                                                                 if (__array_op_rval__261 instanceof Function){\n                                                                    return await __array_op_rval__261(Environment) \n                                                                } else {\n                                                                    return [__array_op_rval__261,Environment]\n                                                                }\n                                                            })()\n                                                        }\n                                                    } else {\n                                                        {\n                                                            await async function(){\n                                                                compiled[1]=new AsyncFunction((\"{\"+ compiled['1']+ \"}\"));\n                                                                return compiled;\n                                                                \n                                                            }();\n                                                            return await (async function(){\n                                                                let __array_op_rval__263=compiled['1'];\n                                                                 if (__array_op_rval__263 instanceof Function){\n                                                                    return await __array_op_rval__263() \n                                                                } else {\n                                                                    return [__array_op_rval__263]\n                                                                }\n                                                            })()\n                                                        }\n                                                    }\n                                                } else if (check_true ((compiled['0'].ctype&& ((\"AsyncFunction\"===compiled['0'].ctype)|| (\"statement\"===compiled['0'].ctype)|| (\"objliteral\"===compiled['0'].ctype))))) {\n                                                    {\n                                                        if (check_true (await (async function(){\n                                                            let __array_op_rval__264=compiled['0'].has_lisp_globals;\n                                                             if (__array_op_rval__264 instanceof Function){\n                                                                return await __array_op_rval__264() \n                                                            } else {\n                                                                return [__array_op_rval__264]\n                                                            }\n                                                        })())){\n                                                            {\n                                                                await async function(){\n                                                                    compiled[1]=new AsyncFunction(\"Environment\",(\"{ return \"+ compiled['1']+ \"} \"));\n                                                                    return compiled;\n                                                                    \n                                                                }();\n                                                                return await (async function(){\n                                                                    let __array_op_rval__266=compiled['1'];\n                                                                     if (__array_op_rval__266 instanceof Function){\n                                                                        return await __array_op_rval__266(Environment) \n                                                                    } else {\n                                                                        return [__array_op_rval__266,Environment]\n                                                                    }\n                                                                })()\n                                                            }\n                                                        } else {\n                                                            {\n                                                                await async function(){\n                                                                    compiled[1]=new AsyncFunction((\"{ return \"+ compiled['1']+ \"}\"));\n                                                                    return compiled;\n                                                                    \n                                                                }();\n                                                                return await (async function(){\n                                                                    let __array_op_rval__268=compiled['1'];\n                                                                     if (__array_op_rval__268 instanceof Function){\n                                                                        return await __array_op_rval__268() \n                                                                    } else {\n                                                                        return [__array_op_rval__268]\n                                                                    }\n                                                                })()\n                                                            }\n                                                        }\n                                                    }\n                                                } else if (check_true ((compiled['0'].ctype&& (\"Function\"===compiled['0'].ctype)))) {\n                                                    {\n                                                        if (check_true (await (async function(){\n                                                            let __array_op_rval__269=compiled['0'].has_lisp_globals;\n                                                             if (__array_op_rval__269 instanceof Function){\n                                                                return await __array_op_rval__269() \n                                                            } else {\n                                                                return [__array_op_rval__269]\n                                                            }\n                                                        })())){\n                                                            {\n                                                                await async function(){\n                                                                    compiled[1]=new Function(\"Environment\",(\"{ return \"+ compiled['1']+ \"} \"));\n                                                                    return compiled;\n                                                                    \n                                                                }();\n                                                                return await (async function(){\n                                                                    let __array_op_rval__271=compiled['1'];\n                                                                     if (__array_op_rval__271 instanceof Function){\n                                                                        return await __array_op_rval__271(Environment) \n                                                                    } else {\n                                                                        return [__array_op_rval__271,Environment]\n                                                                    }\n                                                                })()\n                                                            }\n                                                        } else {\n                                                            {\n                                                                await async function(){\n                                                                    compiled[1]=new Function((\"{ return \"+ compiled['1']+ \"}\"));\n                                                                    return compiled;\n                                                                    \n                                                                }();\n                                                                return await (async function(){\n                                                                    let __array_op_rval__273=compiled['1'];\n                                                                     if (__array_op_rval__273 instanceof Function){\n                                                                        return await __array_op_rval__273() \n                                                                    } else {\n                                                                        return [__array_op_rval__273]\n                                                                    }\n                                                                })()\n                                                            }\n                                                        }\n                                                    }\n                                                } else {\n                                                    return compiled['1']\n                                                }\n                                            } () \n                                        })()\n                                    } catch (__exception__257) {\n                                        if (__exception__257 instanceof Error) {\n                                            let e=__exception__257;\n                                            {\n                                                {\n                                                    if (check_true (true)){\n                                                        {\n                                                            let details={\n                                                                error:e.name,message:e.message,expanded_source:await (await get_global(\"pretty_print\"))(await (async function(){\n                                                                     return await (await get_global(\"detokenize\"))(precompiled_assembly) \n                                                                })()),compiled:compiled['1']\n                                                            };\n                                                            ;\n                                                            await async function(){\n                                                                e[\"details\"]=details;\n                                                                return e;\n                                                                \n                                                            }()\n                                                        }\n                                                    };\n                                                    if (check_true ((opts.log_errors|| (Environment.context.scope.__VERBOSITY__>4)))){\n                                                        {\n                                                            if (check_true (e.details)){\n                                                                await (async function(){\n                                                                    let __array_op_rval__275=env_log;\n                                                                     if (__array_op_rval__275 instanceof Function){\n                                                                        return await __array_op_rval__275(\"caught error: \",e.details) \n                                                                    } else {\n                                                                        return [__array_op_rval__275,\"caught error: \",e.details]\n                                                                    }\n                                                                })()\n                                                            } else {\n                                                                await (async function(){\n                                                                    let __array_op_rval__276=env_log;\n                                                                     if (__array_op_rval__276 instanceof Function){\n                                                                        return await __array_op_rval__276(\"caught error: \",e.name,e.message,e) \n                                                                    } else {\n                                                                        return [__array_op_rval__276,\"caught error: \",e.name,e.message,e]\n                                                                    }\n                                                                })()\n                                                            }\n                                                        }\n                                                    };\n                                                    if (check_true ((false&& (await (async function(){\n                                                        let __array_op_rval__277=sub_type;\n                                                         if (__array_op_rval__277 instanceof Function){\n                                                            return await __array_op_rval__277(e) \n                                                        } else {\n                                                            return [__array_op_rval__277,e]\n                                                        }\n                                                    })()===\"SyntaxError\")&& (opts.log_errors|| (Environment.context.scope.__VERBOSITY__>4))))){\n                                                        await console.log(compiled['1'])\n                                                    };\n                                                    if (check_true (opts.error_report)){\n                                                        {\n                                                            await (async function(){\n                                                                let __array_op_rval__278=opts.error_report;\n                                                                 if (__array_op_rval__278 instanceof Function){\n                                                                    return await __array_op_rval__278(await (async function(){\n                                                                        if (check_true (e.details)){\n                                                                            return e.details\n                                                                        } else {\n                                                                            return {\n                                                                                error:e.name,message:e.message,form:null,parent_forms:null,invalid:true,text:e.stack\n                                                                            }\n                                                                        }\n                                                                    })()) \n                                                                } else {\n                                                                    return [__array_op_rval__278,await (async function(){\n                                                                        if (check_true (e.details)){\n                                                                            return e.details\n                                                                        } else {\n                                                                            return {\n                                                                                error:e.name,message:e.message,form:null,parent_forms:null,invalid:true,text:e.stack\n                                                                            }\n                                                                        }\n                                                                    })()]\n                                                                }\n                                                            })()\n                                                        }\n                                                    };\n                                                    result=e;\n                                                    if (check_true ((await not(opts.catch_errors)|| (ctx&& ctx.in_try)))){\n                                                        {\n                                                            throw result;\n                                                            \n                                                        }\n                                                    }\n                                                }\n                                            }\n                                        }\n                                    };\n                                    return result\n                                }\n                            }\n                        } ()\n                    }],[\"evaluate\",async function(expression,ctx,opts) {\n                        return await async function(){\n                            if (check_true ((namespace===active_namespace))) {\n                                return await evaluate_local(expression,ctx,opts)\n                            } else if (check_true ((namespace===\"core\"))) {\n                                return await (async function() {\n                                    {\n                                         let __call_target__=children[active_namespace], __call_method__=\"evaluate\";\n                                        return await __call_target__[__call_method__].call(__call_target__,expression,ctx,opts)\n                                    } \n                                })()\n                            }\n                        } ()\n                    }],[\"eval_struct\",async function(lisp_struct,ctx,opts) {\n                        let rval;\n                        rval=null;\n                        if (check_true (lisp_struct instanceof Function)){\n                            rval=await (async function(){\n                                let __array_op_rval__283=lisp_struct;\n                                 if (__array_op_rval__283 instanceof Function){\n                                    return await __array_op_rval__283() \n                                } else {\n                                    return [__array_op_rval__283]\n                                }\n                            })()\n                        } else {\n                            rval=await (async function(){\n                                 return await evaluate(lisp_struct,ctx,await add({\n                                    json_in:true\n                                },(opts|| new Object()))) \n                            })()\n                        };\n                        return rval\n                    }],[\"set_compiler\",async function(compiler_function) {\n                        let new_ops;\n                        new_ops=await (async function(){\n                            let __array_op_rval__287=compiler_function;\n                             if (__array_op_rval__287 instanceof Function){\n                                return await __array_op_rval__287([],{\n                                    special_operators:true,env:Environment\n                                }) \n                            } else {\n                                return [__array_op_rval__287,[],{\n                                    special_operators:true,env:Environment\n                                }]\n                            }\n                        })();\n                        if (check_true (await is_set_ques_(new_ops))){\n                            {\n                                compiler_operators=new_ops;\n                                compiler=compiler_function;\n                                await async function(){\n                                    Environment.global_ctx.scope[\"compiler\"]=compiler;\n                                    return Environment.global_ctx.scope;\n                                    \n                                }();\n                                await (await get_global(\"register_feature\"))(\"compiler\")\n                            }\n                        } else {\n                            {\n                                await console.error(\"Invalid compiler function: invalid operators returned. Not installing.\");\n                                throw new EvalError(\"Invalid compiler function\");\n                                \n                            }\n                        };\n                        return compiler\n                    }],[\"clone\",async function(val) {\n                            if (check_true ((val===Environment))){\n                                return Environment\n                            } else {\n                                return await (async function(){\n                                    let __array_op_rval__291=clone;\n                                     if (__array_op_rval__291 instanceof Function){\n                                        return await __array_op_rval__291(val,0,Environment) \n                                    } else {\n                                        return [__array_op_rval__291,val,0,Environment]\n                                    }\n                                })()\n                            }\n                        }],[\"eval\",async function(expression) {\n                        return await (async function(){\n                            let __array_op_rval__146=expression;\n                             if (__array_op_rval__146 instanceof Function){\n                                return await __array_op_rval__146() \n                            } else {\n                                return [__array_op_rval__146]\n                            }\n                        })()\n                    }],[\"add_escape_encoding\",async function(text) {        if (check_true ((text instanceof String || typeof text==='string'))){            let chars;            let acc;            chars=(text).split(\"\");            acc=[];            await (async function() {                let __for_body__3=async function(c) {                     return  await async function(){                        if (check_true( ((await c[\"charCodeAt\"].call(c,0)===34)))) {                            (acc).push(await String.fromCharCode(92));                             return  (acc).push(c)                        } else  {                             return (acc).push(c)                        }                    } ()                };                let __array__4=[],__elements__2=chars;                let __BREAK__FLAG__=false;                for(let __iter__1 in __elements__2) {                    __array__4.push(await __for_body__3(__elements__2[__iter__1]));                    if(__BREAK__FLAG__) {                         __array__4.pop();                        break;                                            }                }return __array__4;                             })();             return  (acc).join(\"\")        } else {              return text        }    }],[\"get_outside_global\",function get_outside_global(refname) {  try {    let tfn = new Function(\"{ if (typeof \" + refname + \" === 'undefined') { return undefined } else { return \"+refname+\" } }\");    return tfn();  } catch (ex) {    return undefined;  }}],[\"as_lisp\",lisp_writer],[\"lisp_writer\",lisp_writer],[\"clone_to_new\",async function(options) {\n                        let new_env;\n                        let my_children;\n                        let my_children_declarations;\n                        new_env=null;\n                        my_children=null;\n                        my_children_declarations=null;\n                        await (async function(){\n                            let __array_op_rval__332=env_log;\n                             if (__array_op_rval__332 instanceof Function){\n                                return await __array_op_rval__332(namespace,\"cloning: # children: \",await length(children)) \n                            } else {\n                                return [__array_op_rval__332,namespace,\"cloning: # children: \",await length(children)]\n                            }\n                        })();\n                        new_env=await (async function(){\n                             return await dlisp_env({\n                                env:await (async function(){\n                                     return await (async function(){\n                                        let __array_op_rval__333=clone;\n                                         if (__array_op_rval__333 instanceof Function){\n                                            return await __array_op_rval__333(Environment) \n                                        } else {\n                                            return [__array_op_rval__333,Environment]\n                                        }\n                                    })() \n                                })(),children:await (async function(){\n                                     return await (async function(){\n                                        let __array_op_rval__334=clone;\n                                         if (__array_op_rval__334 instanceof Function){\n                                            return await __array_op_rval__334(children) \n                                        } else {\n                                            return [__array_op_rval__334,children]\n                                        }\n                                    })() \n                                })(),children_declarations:await (async function(){\n                                     return await (async function(){\n                                        let __array_op_rval__335=clone;\n                                         if (__array_op_rval__335 instanceof Function){\n                                            return await __array_op_rval__335(children_declarations) \n                                        } else {\n                                            return [__array_op_rval__335,children_declarations]\n                                        }\n                                    })() \n                                })()\n                            }) \n                        })();\n                        await (async function(){\n                            let __array_op_rval__336=env_log;\n                             if (__array_op_rval__336 instanceof Function){\n                                return await __array_op_rval__336(namespace,\"constructed: \",await new_env[\"id\"]()) \n                            } else {\n                                return [__array_op_rval__336,namespace,\"constructed: \",await new_env[\"id\"]()]\n                            }\n                        })();\n                        return new_env\n                    }],[\"save_env\",async function(options) {\n                        let new_env;\n                        let my_children;\n                        let env_constructor;\n                        let dcomps;\n                        let version_tag;\n                        let build_time;\n                        let build_headers;\n                        let child_env;\n                        let want_buffer;\n                        let comp_buffer;\n                        let sorted_dependencies;\n                        let child_export_order;\n                        let preserve_imports;\n                        let include_source;\n                        let exports;\n                        let src;\n                        let target_insertion_path;\n                        let output_path;\n                        new_env=null;\n                        my_children=null;\n                        env_constructor=null;\n                        dcomps=await (async function(){\n                             return await (await get_global(\"date_components\"))(new Date()) \n                        })();\n                        options=(options|| new Object());\n                        version_tag=await (async function(){\n                            if (check_true (await not(await blank_ques_(opts.version_tag)))){\n                                return opts.version_tag\n                            } else {\n                                return (await (async function(){\n                                    let __array_op_rval__352=dcomps.year;\n                                     if (__array_op_rval__352 instanceof Function){\n                                        return await __array_op_rval__352(dcomps.month,dcomps.day,dcomps.hour,dcomps.minute) \n                                    } else {\n                                        return [__array_op_rval__352,dcomps.month,dcomps.day,dcomps.hour,dcomps.minute]\n                                    }\n                                })()).join(\".\")\n                            }\n                        })();\n                        build_time=await (async function(){\n                             return await (await get_global(\"formatted_date\"))(new Date()) \n                        })();\n                        build_headers=[];\n                        child_env=null;\n                        want_buffer=(options.want_buffer|| false);\n                        comp_buffer=null;\n                        sorted_dependencies=await (async function(){\n                             return await (await get_global(\"sort_dependencies\"))() \n                        })();\n                        child_export_order=null;\n                        preserve_imports=await (async function(){\n                            if (check_true ((options&& (options.preserve_imports===false)))){\n                                return false\n                            } else {\n                                return true\n                            }\n                        })();\n                        include_source=false;\n                        exports=[];\n                        src=await (async function(){\n                            if (check_true (await Environment[\"get_global\"].call(Environment,\"*env_skeleton*\",null))){\n                                return await (async function(){\n                                    let __array_op_rval__353=clone;\n                                     if (__array_op_rval__353 instanceof Function){\n                                        return await __array_op_rval__353(await Environment[\"get_global\"].call(Environment,\"*env_skeleton*\")) \n                                    } else {\n                                        return [__array_op_rval__353,await Environment[\"get_global\"].call(Environment,\"*env_skeleton*\")]\n                                    }\n                                })()\n                            } else {\n                                return await (await get_global(\"reader\"))(await (async function(){\n                                     return await (await get_global(\"read_text_file\"))(\"./src/environment.lisp\") \n                                })())\n                            }\n                        })();\n                        target_insertion_path=null;\n                        output_path=null;\n                        if (check_true (Environment.global_ctx.scope[\"*env_skeleton*\"])){\n                            {\n                                await (await get_global(\"register_feature\"))(\"*env_skeleton*\")\n                            }\n                        };\n                        target_insertion_path=await first(await (async function(){\n                             return await (await get_global(\"findpaths\"))(await (async function(){\n                                 return \"=:included_globals\" \n                            })(),src) \n                        })());\n                        if (check_true (await not((target_insertion_path instanceof Array)))){\n                            throw new EvalError(\"Unable to find the first included_globals symbol\");\n                            \n                        };\n                        target_insertion_path=await conj(await chop(target_insertion_path),[2]);\n                        if (check_true (options.include_source)){\n                            {\n                                include_source=true\n                            }\n                        };\n                        await (async function(){\n                            let __array_op_rval__354=env_log;\n                             if (__array_op_rval__354 instanceof Function){\n                                return await __array_op_rval__354(\"cloning: # children: \",await length(children)) \n                            } else {\n                                return [__array_op_rval__354,\"cloning: # children: \",await length(children)]\n                            }\n                        })();\n                        await (async function(){\n                            let __array_op_rval__355=env_log;\n                             if (__array_op_rval__355 instanceof Function){\n                                return await __array_op_rval__355(\"preserve_imports: \",preserve_imports) \n                            } else {\n                                return [__array_op_rval__355,\"preserve_imports: \",preserve_imports]\n                            }\n                        })();\n                        exports=await export_symbol_set(await (async function(){\n                            if (check_true (options.do_not_include)){\n                                return {\n                                    do_not_include:options.do_not_include\n                                }\n                            }\n                        })());\n                        child_export_order=await (async function(){\n                            let __collector;\n                            let __result;\n                            let __action;\n                            __collector=[];\n                            __result=null;\n                            __action=async function(cname) {\n                                if (check_true (await not((cname===\"core\")))){\n                                    {\n                                        return await (async function(){\n                                            let __array_op_rval__356=cname;\n                                             if (__array_op_rval__356 instanceof Function){\n                                                return await __array_op_rval__356(children[cname]) \n                                            } else {\n                                                return [__array_op_rval__356,children[cname]]\n                                            }\n                                        })()\n                                    }\n                                }\n                            };\n                            ;\n                            await (async function() {\n                                let __for_body__359=async function(__item) {\n                                    __result=await __action(__item);\n                                    if (check_true (__result)){\n                                        return (__collector).push(__result)\n                                    }\n                                };\n                                let __array__360=[],__elements__358=sorted_dependencies.namespaces;\n                                let __BREAK__FLAG__=false;\n                                for(let __iter__357 in __elements__358) {\n                                    __array__360.push(await __for_body__359(__elements__358[__iter__357]));\n                                    if(__BREAK__FLAG__) {\n                                         __array__360.pop();\n                                        break;\n                                        \n                                    }\n                                }return __array__360;\n                                 \n                            })();\n                            return __collector\n                        })();\n                        await (async function(){\n                            let __array_op_rval__361=env_log;\n                             if (__array_op_rval__361 instanceof Function){\n                                return await __array_op_rval__361(\"save_env: child_export_order: \",await (async function(){\n                                     return await (await get_global(\"each\"))(child_export_order,0) \n                                })()) \n                            } else {\n                                return [__array_op_rval__361,\"save_env: child_export_order: \",await (async function(){\n                                     return await (await get_global(\"each\"))(child_export_order,0) \n                                })()]\n                            }\n                        })();\n                        my_children=await to_object(await (async function(){\n                            let __collector;\n                            let __result;\n                            let __action;\n                            __collector=[];\n                            __result=null;\n                            __action=async function(child) {\n                                if (check_true (await resolve_path(await (async function(){\n                                    let __array_op_rval__362=child['0'];\n                                     if (__array_op_rval__362 instanceof Function){\n                                        return await __array_op_rval__362(\"serialize_with_image\") \n                                    } else {\n                                        return [__array_op_rval__362,\"serialize_with_image\"]\n                                    }\n                                })(),children_declarations))){\n                                    {\n                                        await (async function(){\n                                            let __array_op_rval__363=env_log;\n                                             if (__array_op_rval__363 instanceof Function){\n                                                return await __array_op_rval__363(\"checking \",namespace,\"checking for: \",await add(child['0'],\"/*on_serialization*\")) \n                                            } else {\n                                                return [__array_op_rval__363,\"checking \",namespace,\"checking for: \",await add(child['0'],\"/*on_serialization*\")]\n                                            }\n                                        })();\n                                        if (check_true (await not(((typeof await add(child['0'],\"/*on_serialization*\")===\"undefined\")|| (await Environment[\"get_global\"].call(Environment,await add(child['0'],\"/*on_serialization*\"),ReferenceError)===ReferenceError))))){\n                                            {\n                                                await child['1'][\"evaluate\"].call(child['1'],(\"(\"+ child['0']+ \"/*on_serialization*)\"))\n                                            }\n                                        };\n                                        child_env=await child['1'][\"compile\"].call(child['1'],await child['1'][\"export_symbol_set\"].call(child['1'],await add(new Object(),await (async function(){\n                                            if (check_true (options.do_not_include)){\n                                                return {\n                                                    do_not_include:await (async function(){\n                                                        let comps;\n                                                        comps=null;\n                                                        {\n                                                            let ____collector__364= async function(){\n                                                                return []\n                                                            };\n                                                            let ____result__365= async function(){\n                                                                return null\n                                                            };\n                                                            let ____action__366= async function(){\n                                                                return async function(symbol) {\n                                                                    {\n                                                                        return await async function(){\n                                                                            if (check_true (await contains_ques_(\"/\",symbol))) {\n                                                                                {\n                                                                                    comps=(symbol).split(\"/\");\n                                                                                    if (check_true ((comps['0']===child['0']))){\n                                                                                        return comps['1']\n                                                                                    }\n                                                                                }\n                                                                            } else {\n                                                                                return symbol\n                                                                            }\n                                                                        } ()\n                                                                    }\n                                                                }\n                                                            };\n                                                            {\n                                                                let __collector=await ____collector__364();\n                                                                ;\n                                                                let __result=await ____result__365();\n                                                                ;\n                                                                let __action=await ____action__366();\n                                                                ;\n                                                                ;\n                                                                await (async function() {\n                                                                    let __for_body__369=async function(__item) {\n                                                                        __result=await __action(__item);\n                                                                        if (check_true (__result)){\n                                                                            return (__collector).push(__result)\n                                                                        }\n                                                                    };\n                                                                    let __array__370=[],__elements__368=options.do_not_include;\n                                                                    let __BREAK__FLAG__=false;\n                                                                    for(let __iter__367 in __elements__368) {\n                                                                        __array__370.push(await __for_body__369(__elements__368[__iter__367]));\n                                                                        if(__BREAK__FLAG__) {\n                                                                             __array__370.pop();\n                                                                            break;\n                                                                            \n                                                                        }\n                                                                    }return __array__370;\n                                                                     \n                                                                })();\n                                                                return __collector\n                                                            }\n                                                        }\n                                                    })()\n                                                }\n                                            } else {\n                                                return new Object()\n                                            }\n                                        })(),{\n                                            no_compiler:true\n                                        })),{\n                                            throw_on_error:true\n                                        });\n                                        return await (async function(){\n                                            let __array_op_rval__371=child['0'];\n                                             if (__array_op_rval__371 instanceof Function){\n                                                return await __array_op_rval__371(await (async function(){\n                                                     return [[\"=:quotel\",child['1'].definitions],await (async function(){\n                                                         return [\"=:quotel\",await (async function(){\n                                                             return [\"=:javascript\",child_env] \n                                                        })()] \n                                                    })()] \n                                                })()) \n                                            } else {\n                                                return [__array_op_rval__371,await (async function(){\n                                                     return [[\"=:quotel\",child['1'].definitions],await (async function(){\n                                                         return [\"=:quotel\",await (async function(){\n                                                             return [\"=:javascript\",child_env] \n                                                        })()] \n                                                    })()] \n                                                })()]\n                                            }\n                                        })()\n                                    }\n                                }\n                            };\n                            ;\n                            await (async function() {\n                                let __for_body__374=async function(__item) {\n                                    __result=await __action(__item);\n                                    if (check_true (__result)){\n                                        return (__collector).push(__result)\n                                    }\n                                };\n                                let __array__375=[],__elements__373=child_export_order;\n                                let __BREAK__FLAG__=false;\n                                for(let __iter__372 in __elements__373) {\n                                    __array__375.push(await __for_body__374(__elements__373[__iter__372]));\n                                    if(__BREAK__FLAG__) {\n                                         __array__375.pop();\n                                        break;\n                                        \n                                    }\n                                }return __array__375;\n                                 \n                            })();\n                            return __collector\n                        })());\n                        await (await get_global(\"set_path\"))(target_insertion_path,src,await (async function(){\n                             return [\"=:fn\",[],await to_object(await (async function(){\n                                 return [[\"definitions\",await (async function(){\n                                     return [\"=:quote\",await (async function(){\n                                        if (check_true (options.do_not_include)){\n                                            return await to_object(await (async function(){\n                                                let __collector;\n                                                let __result;\n                                                let __action;\n                                                __collector=[];\n                                                __result=null;\n                                                __action=async function(defset) {\n                                                    if (check_true (await not(await contains_ques_(defset['0'],options.do_not_include)))){\n                                                        return await (async function(){\n                                                            let __array_op_rval__376=defset['0'];\n                                                             if (__array_op_rval__376 instanceof Function){\n                                                                return await __array_op_rval__376(defset['1']) \n                                                            } else {\n                                                                return [__array_op_rval__376,defset['1']]\n                                                            }\n                                                        })()\n                                                    }\n                                                };\n                                                ;\n                                                await (async function() {\n                                                    let __for_body__379=async function(__item) {\n                                                        __result=await __action(__item);\n                                                        if (check_true (__result)){\n                                                            return (__collector).push(__result)\n                                                        }\n                                                    };\n                                                    let __array__380=[],__elements__378=await pairs(Environment.definitions);\n                                                    let __BREAK__FLAG__=false;\n                                                    for(let __iter__377 in __elements__378) {\n                                                        __array__380.push(await __for_body__379(__elements__378[__iter__377]));\n                                                        if(__BREAK__FLAG__) {\n                                                             __array__380.pop();\n                                                            break;\n                                                            \n                                                        }\n                                                    }return __array__380;\n                                                     \n                                                })();\n                                                return __collector\n                                            })())\n                                        } else {\n                                            return await (async function(){\n                                                let __array_op_rval__381=clone;\n                                                 if (__array_op_rval__381 instanceof Function){\n                                                    return await __array_op_rval__381(Environment.definitions) \n                                                } else {\n                                                    return [__array_op_rval__381,Environment.definitions]\n                                                }\n                                            })()\n                                        }\n                                    })()] \n                                })()],[\"declarations\",await (async function(){\n                                     return await (async function(){\n                                        let __array_op_rval__382=clone;\n                                         if (__array_op_rval__382 instanceof Function){\n                                            return await __array_op_rval__382(Environment.declarations) \n                                        } else {\n                                            return [__array_op_rval__382,Environment.declarations]\n                                        }\n                                    })() \n                                })()],[\"config\",await (async function(){\n                                    let exp_conf;\n                                    exp_conf=await (async function(){\n                                         return await (async function(){\n                                            let __array_op_rval__383=clone;\n                                             if (__array_op_rval__383 instanceof Function){\n                                                return await __array_op_rval__383(Environment.global_ctx.scope[\"*env_config*\"]) \n                                            } else {\n                                                return [__array_op_rval__383,Environment.global_ctx.scope[\"*env_config*\"]]\n                                            }\n                                        })() \n                                    })();\n                                    if (check_true (await not(preserve_imports))){\n                                        {\n                                            await async function(){\n                                                exp_conf[\"imports\"]=new Object();\n                                                return exp_conf;\n                                                \n                                            }()\n                                        }\n                                    };\n                                    if (check_true (options.features)){\n                                        {\n                                            await async function(){\n                                                exp_conf[\"features\"]=options.features;\n                                                return exp_conf;\n                                                \n                                            }()\n                                        }\n                                    };\n                                    return exp_conf\n                                })()],[\"imports\",await (async function(){\n                                    if (check_true (preserve_imports)){\n                                        return await to_object(await (async function() {\n                                            let __for_body__388=async function(imp_source) {\n                                                return await (async function(){\n                                                    let __array_op_rval__390=imp_source.symbol;\n                                                     if (__array_op_rval__390 instanceof Function){\n                                                        return await __array_op_rval__390({\n                                                            initializer:await (async function(){\n                                                                 return [\"=:javascript\",\"new function () { return \",imp_source.symbol,\" }\"] \n                                                            })(),symbol:imp_source.symbol,namespace:imp_source.namespace\n                                                        }) \n                                                    } else {\n                                                        return [__array_op_rval__390,{\n                                                            initializer:await (async function(){\n                                                                 return [\"=:javascript\",\"new function () { return \",imp_source.symbol,\" }\"] \n                                                            })(),symbol:imp_source.symbol,namespace:imp_source.namespace\n                                                        }]\n                                                    }\n                                                })()\n                                            };\n                                            let __array__389=[],__elements__387=await values((await resolve_path([\"*env_config*\",\"imports\"],Environment.global_ctx.scope)|| new Object()));\n                                            let __BREAK__FLAG__=false;\n                                            for(let __iter__386 in __elements__387) {\n                                                __array__389.push(await __for_body__388(__elements__387[__iter__386]));\n                                                if(__BREAK__FLAG__) {\n                                                     __array__389.pop();\n                                                    break;\n                                                    \n                                                }\n                                            }return __array__389;\n                                             \n                                        })())\n                                    } else {\n                                        return new Object()\n                                    }\n                                })()],[\"symbols\",await (async function(){\n                                     return [\"=:javascript\",await compile(await to_object(exports),{\n                                        throw_on_error:true\n                                    })] \n                                })()],[\"children_declarations\",await (async function(){\n                                     return [\"=:fn\",[],await (async function(){\n                                        let __array_op_rval__391=clone;\n                                         if (__array_op_rval__391 instanceof Function){\n                                            return await __array_op_rval__391(children_declarations) \n                                        } else {\n                                            return [__array_op_rval__391,children_declarations]\n                                        }\n                                    })()] \n                                })()],[\"child_load_order\",await (async function(){\n                                     return await (await get_global(\"each\"))(child_export_order,0) \n                                })()],[\"children\",my_children]] \n                            })())] \n                        })());\n                        output_path=await (async function(){\n                            if (check_true (options.want_buffer)){\n                                return null\n                            } else {\n                                return (options.save_as|| await resolve_path([\"*env_config*\",\"export\",\"save_path\"],Environment.global_ctx.scope))\n                            }\n                        })();\n                        if (check_true (output_path instanceof Function)){\n                            output_path=await (async function(){\n                                let __array_op_rval__392=output_path;\n                                 if (__array_op_rval__392 instanceof Function){\n                                    return await __array_op_rval__392() \n                                } else {\n                                    return [__array_op_rval__392]\n                                }\n                            })()\n                        };\n                        if (check_true ((await not((output_path instanceof String || typeof output_path==='string'))&& output_path))){\n                            throw new EvalError(\"invalid name for target for saving the environment.  Must be a string or function\");\n                            \n                        };\n                        return await async function(){\n                            if (check_true ((want_buffer|| (output_path&& await ends_with_ques_(\".js\",output_path))))) {\n                                {\n                                    (build_headers).push((\"// Build Time: \"+ build_time));\n                                    (build_headers).push((\"// Version: \"+ version_tag));\n                                    (build_headers).push((\"export const DLISP_ENV_VERSION='\"+ version_tag+ \"';\"));\n                                    await (async function(){\n                                        let __array_op_rval__393=env_log;\n                                         if (__array_op_rval__393 instanceof Function){\n                                            return await __array_op_rval__393(\"saving to: \",output_path) \n                                        } else {\n                                            return [__array_op_rval__393,\"saving to: \",output_path]\n                                        }\n                                    })();\n                                    return await (await get_global(\"compile_buffer\"))(src,\"init_dlisp\",{\n                                        namespace:namespace,toplevel:true,include_boilerplate:false,verbose:false,bundle:true,want_buffer:want_buffer,imports:await (async function(){\n                                            if (check_true (preserve_imports)){\n                                                return await resolve_path([\"*env_config*\",\"imports\"],Environment.global_ctx.scope)\n                                            }\n                                        })(),js_headers:await (async function(){\n                                             return [await (await get_global(\"show\"))(check_true),await (async function(){\n                                                 return await (await get_global(\"show\"))(get_next_environment_id) \n                                            })(),await (async function(){\n                                                 return await (await get_global(\"show\"))(get_outside_global) \n                                            })(),await (async function(){\n                                                 return await (await get_global(\"show\"))(subtype) \n                                            })(),await (async function(){\n                                                 return await (await get_global(\"show\"))(lisp_writer) \n                                            })(),await (async function(){\n                                                 return await (await get_global(\"show\"))(clone) \n                                            })(),await (async function(){\n                                                 return await (await get_global(\"show\"))(LispSyntaxError) \n                                            })()] \n                                        })(),bundle_options:{\n                                            default_namespace:await resolve_path([\"*env_config*\",\"export\",\"default_namespace\"],Environment.global_ctx.scope)\n                                        },output_file:output_path,include_source:(options.include_source|| await resolve_path([\"*env_config*\",\"export\",\"include_source\"],Environment.global_ctx.scope)),build_headers:build_headers\n                                    })\n                                }\n                            } else if (check_true ((output_path&& await ends_with_ques_(\".lisp\",output_path)))) {\n                                return await (await get_global(\"write_text_file\"))(output_path,await JSON.stringify(src,null,4))\n                            } else {\n                                return src\n                            }\n                        } ()\n                    }],[\"null\",null],[\"*http_routes*\",[]],[\"vlog\",function(...args) {\n        if (check_true ((( Environment.get_global(\"__VERBOSITY__\"))>0))){\n            {\n                return  ( function(){\n                    return ( console.log).apply(this,args)\n                })()\n            }\n        }\n    }],[\"get_content_type\",function(obj) {\n        return  (obj && obj[\"headers\"])[\"get\"].call((obj && obj[\"headers\"]),\"content-type\")\n    }],[\"get_user_agent\",async function(request_event) {\n    return await (request_event && request_event[\"request\"] && request_event[\"request\"][\"headers\"])[\"get\"].call((request_event && request_event[\"request\"] && request_event[\"request\"][\"headers\"]),\"user-agent\")\n}],[\"get_method\",async function(request_event) {\n    return (request_event && request_event[\"request\"] && request_event[\"request\"][\"method\"])\n}],[\"json_response\",async function(obj) {\n    return new Blob(await (async function(){\n         return [await JSON.stringify(obj)] \n    })(),{\n        type:\"application/json\"\n    })\n}],[\"temp_cert\",\"-----BEGIN CERTIFICATE-----\\nMIIFazCCA1OgAwIBAgIUFu3appcKWNUk8/TpdiSKdCM5lUkwDQYJKoZIhvcNAQEL\\nBQAwRTELMAkGA1UEBhMCQVUxEzARBgNVBAgMClNvbWUtU3RhdGUxITAfBgNVBAoM\\nGEludGVybmV0IFdpZGdpdHMgUHR5IEx0ZDAeFw0yMzA0MjYxMjU2NDBaFw0zMzA0\\nMjMxMjU2NDBaMEUxCzAJBgNVBAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEw\\nHwYDVQQKDBhJbnRlcm5ldCBXaWRnaXRzIFB0eSBMdGQwggIiMA0GCSqGSIb3DQEB\\nAQUAA4ICDwAwggIKAoICAQCtjpfLI9AVeva0E1SqxW0cpcHWrLx1N0xnvx2Vw53P\\nR+7LZNWGnzz+sgh82tfUsr2IyTbGyLnMTQgsw+LMZT8cXRbX0NU1L5MeoS/H+fUk\\nfmHQ1WWVUla2gWFipqpPOoRAfta/O/3xYQhhfhAXmaHkpl39sFVzGgOB20g9MOa9\\n8zAy58zzrgX30Ssa43422oC8o0qjIQMk9e2iU6VaBmvx2LNpY10XX/Od1oPZRtuj\\n2f5tlxQCjCuFZ0eEng2owlDXrSplvREn9aiSHGbxm8Zy+SDbJ9O7Xwq4OBqSt5Il\\nUPZJkTBL1TXCKBYqUY/7e52kdvxWl1ZuJK+CzXOTCAmCOnUSGrSIjCEncBhb81dZ\\njKlZ8mr/WzvXLLfF+d14wUAU1Fqr++5e380z8lSCKxWfLD3/7ngaHahDuBvkPY4v\\n650LLWlu7++uC6XDQzti0yTcbbBnQdLd30qnQEkejHFkLXQ+YFfMH9xiYqUj+n+s\\nOlturgvFjwDxk6+AhEkHVScpQYqUgXQRBgnhlzUSfoSo0/PsN0ldv+GerSoUU60w\\nEYlZI9mS1DWaBo7ue0sHy88ogtiZYfLdh8hNf5nu9tu+sL3hHG7n7xH/8hPtqL64\\nDns/SopcAaKJZ8wWX0exIAVqEra+BfEM01Gyeh0WJtAzVGPDdXBG4VpkEM80YJUY\\npwIDAQABo1MwUTAdBgNVHQ4EFgQUaemhKy86QeuPLY3WSih5Qa6YgYUwHwYDVR0j\\nBBgwFoAUaemhKy86QeuPLY3WSih5Qa6YgYUwDwYDVR0TAQH/BAUwAwEB/zANBgkq\\nhkiG9w0BAQsFAAOCAgEAdR8wecJlSD2HkvR1ZWrO30DL/gr/76uYLg2vCn8TFtNN\\nCNzygQk7phZgVvFHHiNp7cgjhA92NViamIKQUbik/A0t5g5pwFSfXF3krTnpy9+d\\nFpKGvgWIyRCp2D2KP0H5OfI+oWYtkZX6ukdJO20jAvSRohdOUGxNesWyR47WnqQ+\\nipmTLXK5YtHBzQeea+V8ONwfgKT/QorZrrb/3zyqjjmwKi+zCeVFDJtUkiCvzpgp\\nGxi+gB1KJVWEWuJRxy82otBnPporznRA5TIofovd8LOZRlFHBmP8cw4NdYM2n5s3\\nPTKgBt2vilA2XUoLG6NCUccK3sPJCkvYlbeRWNPg1Lexa/Flb9+vCMrCc1U20swH\\n5ah7oCJFuiiuJSKVH72mXa1YuXOAtf1ilkSen9SnRqhlxljMI12DebhMOB0h1Fpn\\n5K8H+jxurhqlYPffTS8eVk0HW4EiTjGqom49KB6gOCnxyUuRgHne54tzVi/n2Ycs\\nu4yGp5yLcaz9/MRT+mHZq6AKTKbNqbVHrT8rQHkq2k/qW0Kfn7H6W6NwV7JcVWRR\\nOTnPhNY8imN7Op86g+jd8CU6qeX/LtcfAlOVP6QRucys49KkHnwpXY1cnn6Mq3nA\\nc/LJRX79dtwhJHjMm0p5412tK2TXMXuYN+UPAp4+QL7A37Gi0c1o2tkiGFRwa5Q=\\n-----END CERTIFICATE-----\"],[\"temp_key\",\"-----BEGIN RSA PRIVATE KEY-----\\nMIIJKAIBAAKCAgEArY6XyyPQFXr2tBNUqsVtHKXB1qy8dTdMZ78dlcOdz0fuy2TV\\nhp88/rIIfNrX1LK9iMk2xsi5zE0ILMPizGU/HF0W19DVNS+THqEvx/n1JH5h0NVl\\nlVJWtoFhYqaqTzqEQH7Wvzv98WEIYX4QF5mh5KZd/bBVcxoDgdtIPTDmvfMwMufM\\n864F99ErGuN+NtqAvKNKoyEDJPXtolOlWgZr8dizaWNdF1/zndaD2Ubbo9n+bZcU\\nAowrhWdHhJ4NqMJQ160qZb0RJ/Wokhxm8ZvGcvkg2yfTu18KuDgakreSJVD2SZEw\\nS9U1wigWKlGP+3udpHb8VpdWbiSvgs1zkwgJgjp1Ehq0iIwhJ3AYW/NXWYypWfJq\\n/1s71yy3xfndeMFAFNRaq/vuXt/NM/JUgisVnyw9/+54Gh2oQ7gb5D2OL+udCy1p\\nbu/vrgulw0M7YtMk3G2wZ0HS3d9Kp0BJHoxxZC10PmBXzB/cYmKlI/p/rDpbbq4L\\nxY8A8ZOvgIRJB1UnKUGKlIF0EQYJ4Zc1En6EqNPz7DdJXb/hnq0qFFOtMBGJWSPZ\\nktQ1mgaO7ntLB8vPKILYmWHy3YfITX+Z7vbbvrC94Rxu5+8R//IT7ai+uA57P0qK\\nXAGiiWfMFl9HsSAFahK2vgXxDNNRsnodFibQM1Rjw3VwRuFaZBDPNGCVGKcCAwEA\\nAQKCAgAoJlmVQ+aqYXTa+bHXg66XNv1dpT4/u5gwU/ULJWLHhfOHF/+RkhrxLMxr\\n3dCaQvM3xpymZd8dlSB0Aqjf8fgknqBfMs9v616UcmN0Vq3QUHBeeE90uMSYmdum\\nj7nMdFQN+4nAWaeIhJMEwr4ER6U9GQObYYSTCQyQqOLQTRTEEpMu45L1OGfnCXt4\\nT/JtzCSF/xyQGl342e+sYr9Y0S19mE0A71ykwKzB8dM0m4DKKe8C+TVG1Zhn1xmj\\nY1DznmhHTKcHPDLQ1LK3glyKPigthtaD/HWt3fHD5i63jEIB4fXn1O+gS2WRUea2\\nyYGOgu1YE7KScZYsCs6TauX2uKBCH6QvLk9gr7mUn/pgrDMBQ5S7ub48WH1f9XFV\\n6T/IX2riiK5ygiBruiFvrPsK3chhrCWTbHB/j42aAh/qDBjD5gOw+KYO+sgeD5PL\\npw8HCBjVbaQlf2maoDeMaH+ljipdMLwThVvF46Dic5C9fJQSjKy7ZpUjVHYh9z6t\\nfyikiSAgPWEBeMaBtdWAmAwUKMlG10YYzzdIggOmJBj6J7VRC1GYYM4DzkF2UPno\\nS684zY+CPS7qf7e7Cnua6MQAcAa0BHSoJJyQp5UjO2iSsU8JWUsN5XAQbumY7st1\\nQD5vKg1iPzRa3czY1VqoRxAshPjvLs1iBEcU/Jdbwmkfx4wb0QKCAQEA2SuWVyN2\\nZJ6ydvqIx5DJg0WZzRmwkN6Tce84doPMbKuZMTxziN7C2h2kC6le3qCjSAs7k63z\\nl1Al+bT8f2p6lb7u2rWIIk0WCLQCFkOc3NmnxHyVjPXONixe6Ej3D+LlX5IZ6ar2\\nWwtbsxh+tVVc582AvTwn0hSrnwPn/IslqiAYtbcRiNt1YSX44aa5usXd9WVLUU8Y\\nRsznfIbwBaoXghbmelKmOwKuoq+XN5p8B3GFz2wlCr6SKN/jCuRc76a9Q+d8A7gJ\\nqjdCSZF1A5oNwuiFIuQbpZgGE1q7h8xCUnA2z9ju8TdEk+YUtCdSFG2k+0ZgXKS5\\nj41562arYmfBfwKCAQEAzJa4bMh0hvEIoHN5Q2MMijm8BIbZl+YDGGQptdfHqh4D\\n/o2PULea5gGG+n8rujmXF+W1i73olpGAEn4i/ldPb4GyaXJoxeq20NBeQ2Wpgg6H\\nCXTgWoZWQvmyvPDWl3Tbc/JzDtMk1iUQROGCyOVdTtFnAP66XZR6jCfPNUEJKsE0\\nFN09eW6sWtxnmAu8BPu0Wg7n3M6pNc6FLfv4x4dQIu400i42+WQDPekC+q9oColN\\n/etnjDQp1SmalwnxiBuo6LbpDThkUeS9euwa1OZYzPFIScI3QjkEocEr57+GXe1W\\nTi+4C+7o85APr+ZoPxKzxUpJ297umh1rHvXHTj/s2QKCAQEAtCf7hPgvPBOGmzsF\\nAwDymoq/pyy7k8KA8JBx96coi7Hi2Lx8X7vkSwsxzlbIE8mRCq/+0WkJ3amohzkE\\nCjNr1BPbk+XqNAJc2AV0gcG/PFr3WQG9En3LfpdaeDoncq9Ydur9wiGIU0jd3nng\\ni09wTf/l35YqtpVdNgIIjjFkongT55Mh4bWk712P1Kn6A54nnm5Uh/QkgH91PZG3\\nRguvisSymCE+M0/rTZx6xq7KW2ZqigL9y6cCGxR4Bc4h5tEcy1saPv+KTQGgZOVc\\n/ArthZZc8+/lm36884tebK4fCsJ6RfyBY+vkYQkKfdTsu3Ol3KmqQNCJ+zNzQ7wd\\nSvolwwKCAQBzhc/RrUcPQ19JqqqYgH9+NaeTLsoDWZ/5z+U1hwh5aMV8oVaBj4tp\\nwQcEv3Zji01j8xOWOr/w9WvKBWuhDpAOOMAThsTerPBZ7K6tg+Q5Sha6IkLlGuHu\\no6xnv96MWzHnwMlzX4p3WSpcmrIM2mbbsKZnC28UlFi2d2wrd/PDLqFH/r1Nqk6s\\nZ7QfSND8R1zJVY1bQ16MwXa2Rodts1xuvO8al3n3TJ///2jtQMqQ2IMvlBM+Od49\\nPWbLTpQR9Pxlm5LxIhyTmYPcuyFTglY2MzBMZdxqCmQxKjCuhZlLxE5ti8hzBI6J\\nqZkSDBplMxxLlO0ruDAm2eG487N83d/RAoIBAAddv/S0tsghDUJyi63H9z5l6dh1\\nChSlbzfJuXEUqvm1EJR+zrbwRVtYtjMAMWp39AHF621tt7zPlRqavvbPqz5MyshS\\nNt+XOtp4AMMLJ4X4k/XbBdmQ95Yes0XAlCXRpvoIKGPMoi+1DfvFnct0/EWuSzsi\\n3MSsUVIZMOshtoAAlaM3p4DYVE9ahz1C9K1aL6L/hdY6LI30avz/C+OYD2hHyeNS\\nPC2FtNPSHtEffEfCAJQOe/MjObzX8zIJVnlF9ayzKiM916PPbjiExilLud4w2Xwj\\nfQ6sN8PAroJ7CyqeramAmu6jlP+FkNFFyuHsJIV9BtyAKQ+A4DZkBe6gDro=\\n-----END RSA PRIVATE KEY-----\"],[\"*user_interface*\",\"\"],[\"add_http_route\",async function(method,path_specifier,route_handler) {\n    if (check_true (((method instanceof String || typeof method==='string')&& (path_specifier instanceof String || typeof path_specifier==='string')&& route_handler instanceof Function))){\n        {\n            let path_regex;\n            let exists_ques_;\n            path_regex=new RegExp((\"^\"+ (method).toUpperCase()+ \" \"+ path_specifier));\n            exists_ques_=await (async function(){\n                let __collector;\n                let __result;\n                let __action;\n                __collector=[];\n                __result=null;\n                __action=async function(existing_path_set) {\n                    {\n                        let existing_path;\n                        let existing_route_handler;\n                        existing_path=(existing_path_set && existing_path_set[\"0\"]);\n                        existing_route_handler=(existing_path_set && existing_path_set[\"1\"]);\n                        if (check_true ((await path_regex[\"toString\"]()===await existing_path[\"toString\"]()))){\n                            {\n                                return existing_path\n                            }\n                        }\n                    }\n                };\n                ;\n                await (async function() {\n                    let __for_body__5=async function(__item) {\n                        __result=await __action(__item);\n                        if (check_true (__result)){\n                            return (__collector).push(__result)\n                        }\n                    };\n                    let __array__6=[],__elements__4=(await Environment.get_global(\"*http_routes*\"));\n                    let __BREAK__FLAG__=false;\n                    for(let __iter__3 in __elements__4) {\n                        __array__6.push(await __for_body__5(__elements__4[__iter__3]));\n                        if(__BREAK__FLAG__) {\n                             __array__6.pop();\n                            break;\n                            \n                        }\n                    }return __array__6;\n                     \n                })();\n                return __collector\n            })();\n            if (check_true ((await (await Environment.get_global(\"length\"))(exists_ques_)>0))){\n                return {\n                    added:false,matched:exists_ques_\n                }\n            } else {\n                {\n                    ((await Environment.get_global(\"*http_routes*\"))).push(await (async function(){\n                        let __array_op_rval__7=path_regex;\n                         if (__array_op_rval__7 instanceof Function){\n                            return await __array_op_rval__7(route_handler) \n                        } else {\n                            return [__array_op_rval__7,route_handler]\n                        }\n                    })());\n                    return {\n                        added:true,path_regex:path_regex,handler:route_handler\n                    }\n                }\n            }\n        }\n    }\n}],[\"remove_http_route\",async function(method,path_specifier) {\n    if (check_true (((method instanceof String || typeof method==='string')&& (path_specifier instanceof String || typeof path_specifier==='string')))){\n        {\n            let path_regex;\n            let matched_idx;\n            let removed_route;\n            path_regex=new RegExp((\"^\"+ (method).toUpperCase()+ \" \"+ path_specifier));\n            matched_idx=null;\n            removed_route=null;\n            await (await Environment.get_global(\"map\"))(async function(existing_path_set,idx) {\n                let existing_path;\n                let route_handler;\n                existing_path=(existing_path_set && existing_path_set[\"0\"]);\n                route_handler=(existing_path_set && existing_path_set[\"1\"]);\n                if (check_true ((await path_regex[\"toString\"]()===await existing_path[\"toString\"]()))){\n                    {\n                        return matched_idx=idx\n                    }\n                }\n            },(await Environment.get_global(\"*http_routes*\")));\n            if (check_true (matched_idx)){\n                {\n                    removed_route=await (async function(){\n                        let __targ__8=(await Environment.get_global(\"*http_routes*\"));\n                        if (__targ__8){\n                             return(__targ__8)[matched_idx]\n                        } \n                    })();\n                    await (await Environment.get_global(\"*http_routes*\"))[\"splice\"].call((await Environment.get_global(\"*http_routes*\")),matched_idx,1);\n                    return {\n                        removed:true,path_regex:(removed_route && removed_route[\"0\"]),handler:(removed_route && removed_route[\"1\"])\n                    }\n                }\n            } else {\n                return {\n                    removed:false,reason:\"Not Found\",path_regex:path_regex\n                }\n            }\n        }\n    }\n}],[\"create_http_server\",async function(port_number,options) {\n    let listener;\n    listener=null;\n    if (check_true ((options && options[\"use_TLS\"]))){\n        listener=await Deno[\"listenTls\"].call(Deno,await (await Environment.get_global(\"add\"))(new Object(),{\n            port:port_number\n        },(options|| new Object())))\n    } else {\n        listener=await Deno[\"listen\"].call(Deno,await (await Environment.get_global(\"add\"))(new Object(),{\n            port:port_number\n        },(options|| new Object())))\n    };\n    await console.log(\"Listening on \",await (await Environment.get_global(\"add\"))(await (async function(){\n        if (check_true ((options && options[\"use_TLS\"]))){\n            return \"https://\"\n        } else {\n            return \"http://\"\n        }\n    })(),(listener && listener[\"addr\"] && listener[\"addr\"][\"hostname\"]),\":\",(listener && listener[\"addr\"] && listener[\"addr\"][\"port\"])));\n    return listener\n}],[\"serve_using_handler\",async function(server,handler,options) {\n    let state;\n    let control_function;\n    let handle_connection;\n    state=await (await Environment.get_global(\"add\"))({\n        run_server:true,request_count:0\n    },await (async function(){\n        if (check_true ((options instanceof Object))){\n            return options\n        } else {\n            return new Object()\n        }\n    })());\n    control_function=async function(command) {\n        return await async function(){\n            if (check_true ((command===\"stop\"))) {\n                {\n                    await async function(){\n                        state[\"run_server\"]=false;\n                        return state;\n                        \n                    }();\n                    await server[\"close\"]();\n                    return state\n                }\n            } else if (check_true ((command===\"status\"))) {\n                return await clone(state)\n            } else {\n                return await clone(state)\n            }\n        } ()\n    };\n    handle_connection=async function(connection) {\n        return new Promise(async function(resolve) {\n            if (check_true (((await Environment.get_global(\"__VERBOSITY__\"))>0))){\n                {\n                    console.log(\"handle_connection: new connection\")\n                }\n            };\n            await (async function(){\n                let __array_op_rval__10=resolve;\n                 if (__array_op_rval__10 instanceof Function){\n                    return await __array_op_rval__10(true) \n                } else {\n                    return [__array_op_rval__10,true]\n                }\n            })();\n            try {\n                return await (async function(){\n                    let __array_op_rval__12=handler;\n                     if (__array_op_rval__12 instanceof Function){\n                        return await __array_op_rval__12(connection,state) \n                    } else {\n                        return [__array_op_rval__12,connection,state]\n                    }\n                })()\n            } catch (__exception__11) {\n                if (__exception__11 instanceof Error) {\n                    let e=__exception__11;\n                    {\n                        {\n                            if (check_true ((options && options[\"on_error\"]))){\n                                return await (async function(){\n                                    let __array_op_rval__13=(options && options[\"on_error\"]);\n                                     if (__array_op_rval__13 instanceof Function){\n                                        return await __array_op_rval__13(server,connection,state) \n                                    } else {\n                                        return [__array_op_rval__13,server,connection,state]\n                                    }\n                                })()\n                            } else {\n                                return null\n                            }\n                        }\n                    }\n                }\n            }\n        })\n    };\n    return new Promise(async function(resolve) {\n        await (async function(){\n            let __array_op_rval__14=resolve;\n             if (__array_op_rval__14 instanceof Function){\n                return await __array_op_rval__14(control_function) \n            } else {\n                return [__array_op_rval__14,control_function]\n            }\n        })();\n        {\n            let connection;\n            connection=null;\n            return await (async function(){\n                 let __body_ref__16=async function() {\n                    try {\n                        connection=await server[\"accept\"]();\n                        return await handle_connection(connection)\n                    } catch (__exception__17) {\n                        if (__exception__17 instanceof Error) {\n                            let e=__exception__17;\n                            {\n                                if (check_true (((state && state[\"run_server\"])===false))){\n                                    return true\n                                } else {\n                                    {\n                                        if (check_true ((options && options[\"on_connection_error\"]))){\n                                            return await options[\"on_connection_error\"].call(options,e)\n                                        } else {\n                                            return await console.error(await (async function(){\n                                                 return await (await Environment.get_global(\"formatted_date\"))(new Date()) \n                                            })(),\" serve_using_handler: error: \",e)\n                                        }\n                                    }\n                                }\n                            }\n                        }\n                    }\n                };\n                let __BREAK__FLAG__=false;\n                while((state && state[\"run_server\"])) { await __body_ref__16();\n                 if(__BREAK__FLAG__) {\n                     break;\n                    \n                }\n            } ;\n            \n        })()\n    }\n})\n}],[\"find_matching_route\",async function(method,pathname) {\n    if (check_true (((method instanceof String || typeof method==='string')&& (pathname instanceof String || typeof pathname==='string')))){\n        {\n            let match_target;\n            let matched_regex;\n            let matched;\n            match_target=await (await Environment.get_global(\"add\"))((method).toUpperCase(),\" \",pathname);\n            matched_regex=null;\n            matched=null;\n            await (async function() {\n                let __for_body__20=async function(path_set) {\n                    {\n                        let candidate_regex;\n                        let route_handler;\n                        candidate_regex=(path_set && path_set[\"0\"]);\n                        route_handler=(path_set && path_set[\"1\"]);\n                        matched_regex=await (await Environment.get_global(\"scan_str\"))(candidate_regex,match_target);\n                        if (check_true ((await (await Environment.get_global(\"length\"))(matched_regex)>0))){\n                            {\n                                matched={\n                                    pathname:pathname,method:method,handler:route_handler,matched_handler_path:matched_regex,matched_regex:candidate_regex\n                                };\n                                return __BREAK__FLAG__=true;\n                                return\n                            }\n                        }\n                    }\n                };\n                let __array__21=[],__elements__19=(await Environment.get_global(\"*http_routes*\"));\n                let __BREAK__FLAG__=false;\n                for(let __iter__18 in __elements__19) {\n                    __array__21.push(await __for_body__20(__elements__19[__iter__18]));\n                    if(__BREAK__FLAG__) {\n                         __array__21.pop();\n                        break;\n                        \n                    }\n                }return __array__21;\n                 \n            })();\n            return matched\n        }\n    } else {\n        return null\n    }\n}],[\"arguments_for_url\",async function(url) {\n    if (check_true ((url instanceof URL))){\n        {\n            let vals;\n            vals=new Object();\n            await (async function() {\n                {\n                     let __call_target__=url[\"searchParams\"], __call_method__=\"forEach\";\n                    return await __call_target__[__call_method__].call(__call_target__,async function(v,i) {\n                        return await async function(){\n                            vals[i]=v;\n                            return vals;\n                            \n                        }()\n                    })\n                } \n            })();\n            return vals\n        }\n    } else {\n        throw new TypeError(\"arguments_for_url requires a URL type object\");\n        \n    }\n}],[\"process_multipart_form\",async function(form_data) {\n    let iter;\n    let entry_key;\n    let data;\n    iter=await form_data[\"keys\"]();\n    entry_key=null;\n    data=new Object();\n    entry_key=await iter[\"next\"]();\n    await (async function(){\n         let __test_condition__23=async function() {\n            return await (await Environment.get_global(\"not\"))((entry_key && entry_key[\"done\"]))\n        };\n        let __body_ref__24=async function() {\n            await async function(){\n                data[(entry_key && entry_key[\"value\"])]=await form_data[\"get\"].call(form_data,(entry_key && entry_key[\"value\"]));\n                return data;\n                \n            }();\n            return entry_key=await iter[\"next\"]()\n        };\n        let __BREAK__FLAG__=false;\n        while(await __test_condition__23()) {\n             await __body_ref__24();\n             if(__BREAK__FLAG__) {\n                 break;\n                \n            }\n        } ;\n        \n    })();\n    return data\n}],[\"post_body\",async function(request_event) {\n    let read_buffer;\n    let result;\n    let comps;\n    let content_type;\n    let multipart;\n    let read_op;\n    let rdr;\n    read_buffer=new Uint8Array(8192);\n    result=null;\n    comps=null;\n    content_type=null;\n    multipart=null;\n    read_op=null;\n    rdr=null;\n    comps=((await (await Environment.get_global(\"get_content_type\"))((request_event && request_event[\"request\"]))|| \"\")).split(\";\");\n    content_type=await (await Environment.get_global(\"first\"))(comps);\n    if (check_true ((((comps && comps.length)>1)&& await (await Environment.get_global(\"starts_with?\"))(\"boundary=\",((comps && comps[\"1\"])).trim())))){\n        {\n            multipart={\n                boundary:await (await Environment.get_global(\"second\"))(((comps && comps[\"1\"])).split(\"=\")),content:[]\n            }\n        }\n    };\n    await async function(){\n        if (check_true ((content_type===\"application/json\"))) {\n            return result=await (request_event && request_event[\"request\"])[\"json\"]()\n        } else if (check_true ((content_type===\"multipart/form-data\"))) {\n            {\n                result=await (await Environment.get_global(\"process_multipart_form\"))(await (request_event && request_event[\"request\"])[\"formData\"](),multipart)\n            }\n        } else if (check_true (await (await Environment.get_global(\"starts_with?\"))(\"text/\",content_type))) {\n            result=await (request_event && request_event[\"request\"])[\"text\"]()\n        } else {\n            {\n                result=new Uint8Array(await (request_event && request_event[\"request\"])[\"arrayBuffer\"]())\n            }\n        }\n    } ();\n    return result\n}],[\"get_parameters_for_match\",async function(match_obj,request_event,url) {\n    let matched_handler_path;\n    let path_comps;\n    let method;\n    let service_path;\n    let remaining_path;\n    let argset;\n    matched_handler_path=await (async function(){\n        let __targ__26=await (await Environment.get_global(\"first\"))((match_obj && match_obj[\"matched_handler_path\"]));\n        if (__targ__26){\n             return(__targ__26)[0]\n        } \n    })();\n    path_comps=(matched_handler_path).split(\" \");\n    method=await (await Environment.get_global(\"first\"))(path_comps);\n    service_path=await (await Environment.get_global(\"second\"))(path_comps);\n    remaining_path=(await (match_obj && match_obj[\"pathname\"])[\"substr\"].call((match_obj && match_obj[\"pathname\"]),await (await Environment.get_global(\"length\"))(service_path))|| \"\");\n    argset=await (await Environment.get_global(\"arguments_for_url\"))(url);\n    return {\n        path:remaining_path,service_path:service_path,arguments:argset,parameters:await (async function(){\n            if (check_true ((method===\"POST\"))){\n                return await (await Environment.get_global(\"post_body\"))(request_event)\n            } else {\n                return new Object()\n            }\n        })(),method:method\n    }\n}],[\"gen_appropriate_response\",async function(request_event,error_data) {\n    return await async function(){\n        if (check_true ((await (await Environment.get_global(\"get_content_type\"))((request_event && request_event[\"request\"]))===\"application/json\"))) {\n            return await (await Environment.get_global(\"json_response\"))({\n                rval:\"FAIL\",message:error_data\n            })\n        } else {\n            return error_data\n        }\n    } ()\n}],[\"http_request_router\",async function(request_event,state) {\n    let url;\n    let method;\n    let filepath;\n    let matched_handler;\n    let parameters;\n    let service_path;\n    let response;\n    url=new URL((request_event && request_event[\"request\"] && request_event[\"request\"][\"url\"]));\n    method=(request_event && request_event[\"request\"] && request_event[\"request\"][\"method\"]);\n    filepath=await decodeURIComponent((url && url[\"pathname\"]));\n    matched_handler=null;\n    parameters=null;\n    service_path=null;\n    response=null;\n    matched_handler=await (await Environment.get_global(\"find_matching_route\"))(method,filepath);\n    await Environment.set_global(\"$request\",request_event);\n    if (check_true (matched_handler)){\n        {\n            try {\n                parameters=await (await Environment.get_global(\"get_parameters_for_match\"))(matched_handler,request_event,url);\n                response=await matched_handler[\"handler\"].call(matched_handler,request_event,parameters);\n                if (check_true (await (await Environment.get_global(\"not\"))((response instanceof Response)))){\n                    throw new TypeError(\"Invalid Response object from handler\");\n                    \n                }\n            } catch (__exception__27) {\n                if (__exception__27 instanceof Error) {\n                    let e=__exception__27;\n                    {\n                        {\n                            await console.error(\"http_request_router: error on handler call: \",e);\n                            response=new Response(await (await Environment.get_global(\"gen_appropriate_response\"))(request_event,(e && e.message)),{\n                                status:500\n                            })\n                        }\n                    }\n                }\n            };\n            await async function(){\n                response[\"service_parameters\"]=parameters;\n                return response;\n                \n            }();\n            return response\n        }\n    } else {\n        return new Response(\"404 Not Found\",{\n            status:404\n        })\n    }\n}],[\"default_handler\",async function(connection,state) {\n    if (check_true ((connection&& (state instanceof Object)))){\n        {\n            let http_connection;\n            let url;\n            let file;\n            let filepath;\n            let method;\n            let dirname;\n            let not_found_response;\n            let handler;\n            let response;\n            http_connection=await Deno[\"serveHttp\"].call(Deno,connection);\n            url=null;\n            file=null;\n            filepath=null;\n            method=null;\n            dirname=null;\n            not_found_response=null;\n            handler=null;\n            response=null;\n            try {\n                return await (async function() {\n                    let __for_body__32=async function(request_event) {\n                        if (check_true ((state && state[\"run_server\"]))){\n                            try {\n                                await async function(){\n                                    state[\"request_count\"]=(1+ (state && state[\"request_count\"]));\n                                    return state;\n                                    \n                                }();\n                                try {\n                                    response=await (await Environment.get_global(\"http_request_router\"))(request_event,state)\n                                } catch (__exception__35) {\n                                    if (__exception__35 instanceof Error) {\n                                        let e=__exception__35;\n                                        {\n                                            {\n                                                await console.error(\"default_handler: error in handler: \",e);\n                                                await request_event[\"respondWith\"].call(request_event,new Response(await (await Environment.get_global(\"gen_appropriate_response\"))(request_event,(e && e.message)),{\n                                                    status:500\n                                                }))\n                                            }\n                                        }\n                                    }\n                                };\n                                if (check_true ((state && state[\"on_response\"]))){\n                                    {\n                                        await state[\"on_response\"].call(state,request_event,response)\n                                    }\n                                };\n                                return await request_event[\"respondWith\"].call(request_event,response)\n                            } catch (__exception__33) {\n                                if (__exception__33 instanceof Error) {\n                                    let e=__exception__33;\n                                    {\n                                        {\n                                            return await console.error(\"default handler: error on response completion: \",e)\n                                        }\n                                    }\n                                }\n                            }\n                        } else {\n                            return await http_connection[\"close\"]()\n                        }\n                    };\n                    let __BREAK__FLAG__=false;\n                    for await (const __iter__30 of http_connection) {\n                        await __for_body__32(__iter__30);\n                        if(__BREAK__FLAG__) break;\n                        \n                    } \n                })()\n            } catch (__exception__29) {\n                if (__exception__29 instanceof Error) {\n                    let e=__exception__29;\n                    {\n                        {\n                            await console.error(\"default_handler: error on waiting for new connection: \",(e && e.message));\n                            return null\n                        }\n                    }\n                }\n            }\n        }\n    }\n}],[\"content_type_for_path\",async function(path) {\n    if (check_true (await (await Environment.get_global(\"ends_with?\"))(\".js\",path))){\n        {\n            return \"application/javascript\"\n        }\n    }\n}],[\"response_opts\",async function(filepath) {\n    let opts;\n    opts={\n        headers:await ( async function(){\n            let __obj__36=new Object();\n            __obj__36[\"content-type\"]=await (await Environment.get_global(\"content_type_for_path\"))(filepath);\n            return __obj__36;\n            \n        })()\n    };\n    return opts\n}],[\"file_spooler\",async function(file_base_dir) {\n    return async function(request_event,request_parameters) {\n        let filepath;\n        let file;\n        let _bd;\n        let absolute_path;\n        let descriptor;\n        let entries;\n        let readable_stream;\n        filepath=(request_parameters && request_parameters[\"path\"]);\n        file=null;\n        _bd=file_base_dir;\n        absolute_path=null;\n        descriptor=null;\n        entries=[];\n        readable_stream=null;\n        if (check_true (((await Environment.get_global(\"__VERBOSITY__\"))>0))){\n            {\n                await console.log(\"file_spooler: file_base_dir: \",_bd,\"file_path: \",filepath)\n            }\n        };\n        absolute_path=(_bd+ \"/\"+ filepath);\n        try {\n            descriptor=await (async function(){\n                 return await Deno.stat(absolute_path) \n            })();\n            return await async function(){\n                if (check_true ((descriptor && descriptor[\"isFile\"]))) {\n                    {\n                        file=await Deno[\"open\"].call(Deno,absolute_path,{\n                            read:true\n                        });\n                        readable_stream=(file && file[\"readable\"]);\n                        return new Response(readable_stream,await (await Environment.get_global(\"response_opts\"))(filepath))\n                    }\n                } else if (check_true ((descriptor && descriptor[\"isDirectory\"]))) {\n                    {\n                        await (async function() {\n                            let __for_body__40=async function(entry) {\n                                return (entries).push(entry)\n                            };\n                            let __BREAK__FLAG__=false;\n                            for await (const __iter__38 of await Deno.readDir(absolute_path)) {\n                                await __for_body__40(__iter__38);\n                                if(__BREAK__FLAG__) break;\n                                \n                            } \n                        })();\n                        return new Response(await (await Environment.get_global(\"json_response\"))({\n                            rval:\"OK\",entries:entries\n                        }))\n                    }\n                }\n            } ()\n        } catch (__exception__37) {\n            if (__exception__37 instanceof Error) {\n                let e=__exception__37;\n                {\n                    {\n                        if (check_true (((await Environment.get_global(\"__VERBOSITY__\"))>0))){\n                            {\n                                await console.log(\"file_spooler: Not found (404) request for: \",(_bd+ filepath))\n                            }\n                        };\n                        return new Response(\"404 Not Found\",{\n                            status:404\n                        })\n                    }\n                }\n            }\n        }\n    }\n}],[\"*http_file_server*\",await (async function(){ return \"placeholder\" })()],[\"content_spooler_with_type\",async function(content_function,content_type) {\n    return [\"=:fn\",[\"=:request_event\",\"=:request_parameters\"],[\"=:let\",[[\"=:content_function\",content_function],[\"=:content_type\",content_type]],[\"=:try\",[\"=:progn\",[\"=:new\",\"=:Response\",[\"=:new\",\"=:Blob\",[[\"=:content_function\",\"=:request_event\",\"=:request_parameters\"]],{ \"type\":\"=:content_type\"\n}]]],[\"=:catch\",\"=:Error\",[\"=:e\"],[\"=:progn\",[\"=:new\",\"=:Response\",\"500 Internal Server Error\",{ \"status\":500\n}]]]]]]\n}],[\"content_spooler\",async function(content_function) {\n    return [\"=:fn\",[\"=:request_event\",\"=:request_parameters\"],[\"=:let\",[[\"=:content_function\",content_function]],[\"=:try\",[\"=:progn\",[\"=:defvar\",\"=:rsp\",[\"=:content_function\",\"=:request_event\",\"=:request_parameters\"]],[\"=:console.log\",\"content_spooler: received: \",[\"=:sub_type\",\"=:rsp\"]],[\"=:cond\",[\"=:and\",[\"=:is_object?\",\"=:rsp\"],[\"=:==\",[\"=:sub_type\",\"=:rsp\"],\"Blob\"]],[\"=:new\",\"=:Response\",\"=:rsp\"],[\"=:and\",[\"=:is_object?\",\"=:rsp\"],\"=:rsp.content_type\"],[\"=:new\",\"=:Response\",[\"=:new\",\"=:Blob\",[\"=:rsp.data\"],{ \"type\":\"=:rsp.type\"\n}]],\"=:else\",[\"=:new\",\"=:Response\",[\"=:new\",\"=:Blob\",[],{ \"type\":\"application/json\"\n}]]]],[\"=:catch\",\"=:Error\",[\"=:e\"],[\"=:progn\",[\"=:console.error\",\"content_spooler: error: \",\"=:e\"],[\"=:new\",\"=:Response\",\"500 Internal Server Error\",{ \"status\":500\n}]]]]]]\n}],[\"http_file_server\",async function(port,file_base_dir,options) {\n    if (check_true ((await (await Environment.get_global(\"is_number?\"))(port)&& (file_base_dir instanceof String || typeof file_base_dir==='string')))){\n        {\n            let service_route;\n            let server;\n            let ctl;\n            let on_response;\n            service_route=await (await Environment.get_global(\"add_http_route\"))(\"GET\",((options && options[\"service_path\"])|| \"/files\"),await (await Environment.get_global(\"file_spooler\"))(file_base_dir));\n            server=null;\n            ctl=null;\n            on_response=async function(request_event,response) {\n                await console.log(\"request_event: \",request_event);\n                await console.log(\"response: \",(response && response[\"headers\"]));\n                ((await Environment.get_global(\"*http_file_server*.log\"))).push({\n                    request_time:await Date.now(),request_url:(request_event && request_event[\"request\"] && request_event[\"request\"][\"url\"]),response_code:(response && response[\"status\"]),file_sent:(response && response[\"service_parameters\"] && response[\"service_parameters\"][\"path\"])\n                });\n                if (check_true ((await (await Environment.get_global(\"length\"))((await Environment.get_global(\"*http_file_server*.log\")))>(await Environment.get_global(\"*http_file_server*.log_length\"))))){\n                    {\n                        ((await Environment.get_global(\"*http_file_server*.log\"))).shift()\n                    }\n                };\n                return true\n            };\n            if (check_true ((options==null))){\n                options=new Object()\n            };\n            if (check_true (await (await Environment.get_global(\"not\"))((options && options[\"on_response\"])))){\n                await async function(){\n                    options[\"on_response\"]=on_response;\n                    return options;\n                    \n                }()\n            };\n            if (check_true ((service_route && service_route[\"added\"]))){\n                {\n                    server=await (await Environment.get_global(\"create_http_server\"))(port,options);\n                    await async function(){\n                        let __target_obj__43=(await Environment.get_global(\"*http_file_server*\"));\n                        __target_obj__43[\"control\"]=await (await Environment.get_global(\"serve_using_handler\"))(server,(await Environment.get_global(\"default_handler\")),options);\n                        __target_obj__43[\"service_path\"]=((options && options[\"service_path\"])|| \"/files\");\n                        __target_obj__43[\"base_directory\"]=file_base_dir;\n                        return __target_obj__43;\n                        \n                    }();\n                    await console.log(\"*http_file_server*.controller established as the control function.\");\n                    return (await Environment.get_global(\"*http_file_server*\"))\n                }\n            } else {\n                {\n                    return await console.error(\"Cannot add the service route: \",service_route,\", server not started.\")\n                }\n            }\n        }\n    } else {\n        throw new TypeError(\"http_file_server requires port and base_directory\");\n        \n    }\n}],[\"*env_bank*\",await (async function(){ return \"placeholder\" })()],[\"echo_params\",async function(request_event,parameters) {\n    await console.log(\"echo_params: parameters: \",parameters);\n    await console.log(\"echo_params: request_event: \",request_event);\n    return new Response(new Blob(await (async function(){\n         return [await JSON.stringify({\n            rval:\"OK\",parameters:parameters\n        })] \n    })(),{\n        type:\"application/json\"\n    }),{\n        status:200\n    })\n}],[\"base_directory_handler\",async function(request_event,parameters) {\n    return new Response(new Blob(await (async function(){\n         return [await JSON.stringify({\n            rval:\"OK\",data:{\n                base:await (async function(){\n                     return await (await Environment.get_global(\"get_default\"))([\"http_services\",\"base_directory\"]) \n                })(),cwd:await (async function(){\n                     return await (await Environment.get_global(\"sys/cwd\"))() \n                })()\n            }\n        })] \n    })(),{\n        type:\"application/json\"\n    }),{\n        status:200\n    })\n}],[\"save_file_handler\",async function(base_directory) {\n    return async function(request_event,parameters) {\n        let buffer;\n        let bytes_written;\n        let __path__45= async function(){\n            return (parameters && parameters[\"path\"])\n        };\n        let outfile;\n        let results;\n        {\n            buffer=null;\n            bytes_written=0;\n            let path=await __path__45();\n            ;\n            outfile=null;\n            results=[];\n            if (check_true (((parameters && parameters[\"parameters\"]) instanceof Object))){\n                {\n                    await (async function() {\n                        let __for_body__48=async function(pset) {\n                            {\n                                let name;\n                                let value;\n                                name=(pset && pset[\"0\"]);\n                                value=(pset && pset[\"1\"]);\n                                if (check_true (await (await Environment.get_global(\"starts_with?\"))(\"file\",name))){\n                                    {\n                                        buffer=new Uint8Array(await value[\"arrayBuffer\"]());\n                                        outfile=await Deno[\"open\"].call(Deno,await (await Environment.get_global(\"add\"))(base_directory,(path|| \"\"),\"/\",(value && value[\"name\"])),{\n                                            truncate:true,create:true,write:true\n                                        });\n                                        await (async function(){\n                                             let __test_condition__50=async function() {\n                                                return (bytes_written<(buffer && buffer.length))\n                                            };\n                                            let __body_ref__51=async function() {\n                                                return bytes_written+=await outfile[\"write\"].call(outfile,await buffer[\"subarray\"].call(buffer,bytes_written))\n                                            };\n                                            let __BREAK__FLAG__=false;\n                                            while(await __test_condition__50()) {\n                                                 await __body_ref__51();\n                                                 if(__BREAK__FLAG__) {\n                                                     break;\n                                                    \n                                                }\n                                            } ;\n                                            \n                                        })();\n                                        return (results).push({\n                                            filename:(path+ \"/\"+ (value && value[\"name\"])),length:bytes_written\n                                        })\n                                    }\n                                }\n                            }\n                        };\n                        let __array__49=[],__elements__47=await (await Environment.get_global(\"pairs\"))((parameters && parameters[\"parameters\"]));\n                        let __BREAK__FLAG__=false;\n                        for(let __iter__46 in __elements__47) {\n                            __array__49.push(await __for_body__48(__elements__47[__iter__46]));\n                            if(__BREAK__FLAG__) {\n                                 __array__49.pop();\n                                break;\n                                \n                            }\n                        }return __array__49;\n                         \n                    })()\n                }\n            };\n            return new Response(new Blob(await (async function(){\n                 return [await JSON.stringify({\n                    rval:\"OK\",results:results\n                })] \n            })(),{\n                type:\"application/json\"\n            }),{\n                status:200\n            })\n        }\n    }\n}],[\"create_websocket\",function(uri,options) {\n        let ws;\n        let on_close;\n        let on_open;\n        let on_message;\n        let on_error;\n        options=(options|| new Object());\n        ws=null;\n        on_close= ( function(){\n            if (check_true ((options && options[\"on_close\"]))){\n                return (options && options[\"on_close\"])\n            } else {\n                return null\n            }\n        })();\n        on_open=((options && options[\"on_open\"])|| null);\n        on_message=((options && options[\"on_message\"])|| async function(e) {\n            return  console.log((e && e[\"data\"]))\n        });\n        on_error=((options && options[\"on_error\"])|| async function(e) {\n            return  console.error(\"ERROR: \",(e && e[\"data\"]))\n        });\n        ws=new WebSocket(uri);\n        if (check_true (on_open)){\n            {\n                  (function(){\n                    ws[\"onopen\"]=on_open;\n                    return ws;\n                    \n                })()\n            }\n        };\n        if (check_true (on_close)){\n            {\n                  (function(){\n                    ws[\"onclose\"]=on_close;\n                    return ws;\n                    \n                })()\n            }\n        };\n        if (check_true (on_message)){\n            {\n                  (function(){\n                    ws[\"onmessage\"]=on_message;\n                    return ws;\n                    \n                })()\n            }\n        };\n        if (check_true (on_error)){\n            {\n                  (function(){\n                    ws[\"onerror\"]=on_error;\n                    return ws;\n                    \n                })()\n            }\n        };\n        return ws\n    }],[\"send_to_ws\",async function(ws,data) {\n    try {\n        return await ws[\"send\"].call(ws,await (async function(){\n            if (check_true ((data instanceof Object))){\n                return await JSON.stringify(data)\n            } else {\n                return data\n            }\n        })())\n    } catch (__exception__14) {\n        if (__exception__14 instanceof Error) {\n            let e=__exception__14;\n            {\n                {\n                    console.log(\"send_to_ws: error on send: \",(e && e.message));\n                    throw e;\n                    \n                }\n            }\n        }\n    }\n}],[\"send_object\",async function(ws,val) {\n    return await (await Environment.get_global(\"http/send_to_ws\"))(ws,{\n        req_id:null,namespace:await (await Environment.get_global(\"current_namespace\"))(),rval:\"OK\",result_type:\"object\",result:await JSON.stringify(val),needs_eval:true\n    })\n}],[\"close_ws\",async function(ws) {\n    return await ws[\"close\"]()\n}],[\"websocket_handler\",async function(options) {\n    return [\"=:let\",[[\"=:options\",options]],[\"=:fn\",[\"=:request_event\",\"=:parameters\"],[\"=:let\",[[\"=:returned_response\",\"=:nil\"],[\"=:upgrade_result\",\"=:nil\"]],[\"=:try\",[\"=:progn\",[\"=:vlog\",\"websocket_handler: initializing websocket\"],[\"=:=\",\"=:upgrade_result\",[\"=:->\",\"=:Deno\",\"upgradeWebSocket\",\"=:request_event.request\",{ \n}]],[\"=:=\",\"=:returned_response\",\"=:upgrade_result.response\"],[\"=:vlog\",\"websocket_handler: upgraded to websocket: \",\"=:upgrade_result\"],[\"=:set_prop\",\"=:upgrade_result.socket\",\"onopen\",[\"=:fn\",[\"=:event\"],[\"=:->\",\"=:options\",\"on_open\",\"=:upgrade_result.socket\",\"=:event\",\"=:parameters\"]],\"onmessage\",[\"=:fn\",[\"=:event\"],[\"=:try\",[\"=:progn\",[\"=:->\",\"=:options\",\"on_message\",\"=:upgrade_result.socket\",\"=:event\"]],[\"=:catch\",\"=:Error\",[\"=:e\"],[\"=:console.error\",\"ERROR: caught error from onmessage\"]]]],\"onclose\",[\"=:fn\",[\"=:event\"],[\"=:->\",\"=:options\",\"on_close\",\"=:upgrade_result.socket\",\"=:event\"]],\"onerror\",[\"=:fn\",[\"=:event\"],[\"=:->\",\"=:options\",\"on_error\",\"=:upgrade_result.socket\",\"=:event\"]]]],[\"=:catch\",\"=:Error\",[\"=:e\"],[\"=:progn\",[\"=:console.error\",\"websocket_handler: error on constructing socket: \",\"=:e.message\"],[\"=:=\",\"=:returned_response\",[\"=:new\",\"=:Response\",[\"=:gen_appropriate_response\",\"=:request_event\",\"=:e.message\"],{ \"status\":500\n}]]]]],\"=:returned_response\"]]]\n}],[\"*on_compiler_eval_error*\",async function(thrown_error,assembled_js) {\n    await console.log(\"-- Compiler EVAL Error -----\");\n    await console.log(\"ERRROR: \",thrown_error);\n    await console.log(\"Assembled JS: \",assembled_js);\n    return await console.log(\"------\")\n}],[\"*http_routes_state*\",null],[\"encode_remote_result\",async function(request_id,result,namespace,options) {\n    let obj;\n    obj={\n        req_id:request_id,namespace:namespace,ws_id:(options && options[\"ws_id\"]),category:(((options instanceof Object)&& (options && options[\"category\"]))|| \"req-res\"),rval:\"OK\",result_type:await (await Environment.get_global(\"sub_type\"))(result)\n    };\n    await async function(){\n        if (check_true (await (await Environment.get_global(\"is_error?\"))(result))) {\n            return await async function(){\n                obj[\"rval\"]=\"FAIL\";\n                obj[\"message\"]=(result && result[\"message\"]);\n                obj[\"result\"]=await (async function(){\n                     return await async function(){\n                        if (check_true ((result && result[\"details\"]))) {\n                            return (result && result[\"details\"])\n                        } else if (check_true (((result && result[\"stack\"]) instanceof String || typeof (result && result[\"stack\"])==='string'))) {\n                            return ((result && result[\"stack\"])).split(\"\\n\")\n                        } else {\n                            return null\n                        }\n                    } () \n                })();\n                obj[\"stack\"]=(result && result[\"stack\"]);\n                obj[\"error_type\"]=await (await Environment.get_global(\"sub_type\"))(result);\n                return obj;\n                \n            }()\n        } else if (check_true (((result instanceof Array)&& ((result && result[\"0\"]) instanceof Object)&& (result && result[\"0\"] && result[\"0\"][\"error\"])&& await (await Environment.get_global(\"ends_with?\"))(\"Error\",(result && result[\"0\"] && result[\"0\"][\"error\"]))))) {\n            {\n                await async function(){\n                    obj[\"rval\"]=\"FAIL\";\n                    obj[\"result\"]=result;\n                    return obj;\n                    \n                }()\n            }\n        } else if (check_true (await (async function(){\n             return await (await Environment.get_global(\"is_regex?\"))(result) \n        })())) {\n            {\n                await async function(){\n                    obj[\"result\"]=await (await Environment.get_global(\"as_lisp\"))(result);\n                    obj[\"needs_read\"]=true;\n                    return obj;\n                    \n                }()\n            }\n        } else if (check_true (result instanceof Function)) {\n            {\n                await async function(){\n                    obj[\"result\"]=await (await Environment.get_global(\"add\"))({\n                        body:await result[\"toString\"]()\n                    },await (await Environment.get_global(\"fn_signature\"))(result));\n                    return obj;\n                    \n                }()\n            }\n        } else if (check_true ((result && result[\"toJSON\"]) instanceof Function)) {\n            {\n                await async function(){\n                    obj[\"result\"]=await (async function() { try {\n                        return await JSON.stringify(result)\n                    } catch (__exception__62) {\n                        if (__exception__62 instanceof Error) {\n                            let e=__exception__62;\n                            {\n                                {\n                                    await console.log(\"encode_remote_result: cannot stringify the result\",(e && e.message));\n                                    return result\n                                }\n                            }\n                        }\n                    }\n                })();\n                obj[\"needs_eval\"]=true;\n                return obj;\n                \n            }()\n        }\n    } else {\n        {\n            await async function(){\n                obj[\"result\"]=await (await Environment.get_global(\"as_lisp\"))(result);\n                obj[\"needs_eval\"]=await (async function(){\n                    if (check_true ((options && options[\"needs_eval\"]))){\n                        return true\n                    } else {\n                        return false\n                    }\n                })();\n                obj[\"needs_read\"]=await (async function(){\n                    if (check_true ((options && options[\"needs_read\"]))){\n                        return true\n                    } else {\n                        return false\n                    }\n                })();\n                return obj;\n                \n            }()\n        }\n    }\n} ();\nreturn obj\n}],[\"*ws_counter*\",0],[\"*active_websockets*\",await (async function(){ return \"placeholder\" })()],[\"get_wrapper_for_ws\",async function(ws) {\n    let the_wrapper;\n    the_wrapper=null;\n    await (async function() {\n        let __for_body__67=async function(wrapper) {\n            if (check_true (((wrapper && wrapper[\"ws\"])===ws))){\n                {\n                    the_wrapper=wrapper;\n                    return __BREAK__FLAG__=true;\n                    return\n                }\n            }\n        };\n        let __array__68=[],__elements__66=await (await Environment.get_global(\"values\"))((await Environment.get_global(\"*active_websockets*\")));\n        let __BREAK__FLAG__=false;\n        for(let __iter__65 in __elements__66) {\n            __array__68.push(await __for_body__67(__elements__66[__iter__65]));\n            if(__BREAK__FLAG__) {\n                 __array__68.pop();\n                break;\n                \n            }\n        }return __array__68;\n         \n    })();\n    return the_wrapper\n}],[\"create_ws_repl_handler\",async function(options) {\n    let namespace;\n    let get_evaluator_for_ns;\n    let evaluator;\n    let __send_to_ws__69= async function(){\n        return await Environment.get_global(\"http/send_to_ws\")\n    };\n    {\n        namespace=null;\n        get_evaluator_for_ns=async function(ns) {\n            let env;\n            env=await Environment[\"get_namespace_handle\"].call(Environment,ns);\n            namespace=ns;\n            return env\n        };\n        evaluator=null;\n        options=options;\n        let send_to_ws=await __send_to_ws__69();\n        ;\n        {\n            let __options__70= async function(){\n                return {\n                    on_open:async function(ws,event,parameters) {\n                        try {\n                            {\n                                let ws_wrapper;\n                                ws_wrapper=new Object();\n                                await async function(){\n                                    ws_wrapper[\"ws\"]=ws;\n                                    ws_wrapper[\"ws_id\"]=(await Environment.set_global(\"*ws_counter*\",await Environment.get_global(\"*ws_counter*\") + 1));\n                                    ws_wrapper[\"namespace\"]=((options && options[\"namespace\"])|| \"user\");\n                                    ws_wrapper[\"log\"]=async function(args) {\n                                        return await send_to_ws(ws,{\n                                            req_id:null,result:await (async function(){\n                                                if (check_true ((args instanceof Array))){\n                                                    return await (await Environment.get_global(\"as_lisp\"))(args)\n                                                } else {\n                                                    return await (await Environment.get_global(\"as_lisp\"))(await (async function(){\n                                                        let __array_op_rval__73=args;\n                                                         if (__array_op_rval__73 instanceof Function){\n                                                            return await __array_op_rval__73() \n                                                        } else {\n                                                            return [__array_op_rval__73]\n                                                        }\n                                                    })())\n                                                }\n                                            })(),needs_read:true,is_log:true\n                                        })\n                                    };\n                                    return ws_wrapper;\n                                    \n                                }();\n                                await async function(){\n                                    let __target_obj__74=(await Environment.get_global(\"*active_websockets*\"));\n                                    __target_obj__74[(ws_wrapper && ws_wrapper[\"ws_id\"])]=ws_wrapper;\n                                    return __target_obj__74;\n                                    \n                                }();\n                                await (await Environment.get_global(\"vlog\"))(\"ws_repl_handler: new open request: default namespace: \",((options && options[\"namespace\"])|| \"user\"));\n                                await (await Environment.get_global(\"vlog\"))(\"ws_repl_handler: sending namespace information packet\");\n                                return await send_to_ws(ws,{\n                                    ws_id:(ws_wrapper && ws_wrapper[\"ws_id\"]),namespace:(ws_wrapper && ws_wrapper[\"namespace\"])\n                                })\n                            }\n                        } catch (__exception__71) {\n                            if (__exception__71 instanceof Error) {\n                                let e=__exception__71;\n                                {\n                                    {\n                                        return await console.error(\"ws_repl_handler: cannot open: \",(e && e.message))\n                                    }\n                                }\n                            }\n                        }\n                    },on_message:async function(ws,event) {\n                        try {\n                            {\n                                let data;\n                                let command;\n                                let args;\n                                let last_result_symbol;\n                                let ws_wrapper;\n                                let cmd_opts;\n                                let request_id;\n                                let compiled_metadata;\n                                let compiled_source;\n                                let compl_complete;\n                                let result_type;\n                                let __evaluator__76= async function(){\n                                    return await (async function(){\n                                        if (check_true (ws_wrapper)){\n                                            return await get_evaluator_for_ns((ws_wrapper && ws_wrapper[\"namespace\"]))\n                                        }\n                                    })()\n                                };\n                                let result;\n                                {\n                                    data=await JSON.parse((event && event[\"data\"]));\n                                    command=data[\"command\"];\n                                    args=data[\"args\"];\n                                    last_result_symbol=data[\"last_result\"];\n                                    ws_wrapper=await (await Environment.get_global(\"get_wrapper_for_ws\"))(ws);\n                                    cmd_opts=((args && args[\"1\"])|| new Object());\n                                    request_id=data[\"req_id\"];\n                                    compiled_metadata=null;\n                                    compiled_source=null;\n                                    compl_complete=async function(compilation_results) {\n                                        compiled_metadata=(compilation_results && compilation_results[\"0\"]);\n                                        return compiled_source=(compilation_results && compilation_results[\"1\"])\n                                    };\n                                    result_type=null;\n                                    let evaluator=await __evaluator__76();\n                                    ;\n                                    result=null;\n                                    compiled_source=null;\n                                    compiled_metadata=null;\n                                    await (await Environment.get_global(\"vlog\"))(\"ws_repl_handler: -> \",data,cmd_opts);\n                                    return await async function(){\n                                        if (check_true ((null==ws_wrapper))) {\n                                            return await console.error(\"ERROR: cannot find wrapper for websocket\")\n                                        } else if (check_true (((command===\"eval\")&& (args instanceof Array)&& await (await Environment.get_global(\"starts_with?\"))(\"(use_ns \",((args && args[\"0\"])).trim())))) {\n                                            try {\n                                                {\n                                                    let cmd;\n                                                    let new_ns;\n                                                    let __and__78= async function(){\n                                                        return ((cmd && cmd[\"1\"]) instanceof String || typeof (cmd && cmd[\"1\"])==='string')\n                                                    };\n                                                    {\n                                                        cmd=await (async function(){\n                                                             return await (await Environment.get_global(\"read_lisp\"))((args && args[\"0\"])) \n                                                        })();\n                                                        new_ns=null;\n                                                        let and=await __and__78();\n                                                        ;\n                                                        if (check_true ((((cmd && cmd[\"1\"]) instanceof String || typeof (cmd && cmd[\"1\"])==='string')&& (await (await Environment.get_global(\"length\"))((cmd && cmd[\"1\"]))>2)&& await (await Environment.get_global(\"starts_with?\"))(await (async function(){\n                                                             return \"=:\" \n                                                        })(),(cmd && cmd[\"1\"]))))){\n                                                            {\n                                                                evaluator=await get_evaluator_for_ns((\"\"+ await (await Environment.get_global(\"as_lisp\"))((cmd && cmd[\"1\"]))));\n                                                                if (check_true ((evaluator instanceof Object))){\n                                                                    await console.log(\"found evaluator: \",(evaluator && evaluator[\"namespace\"]))\n                                                                } else {\n                                                                    await console.log(\"no evaluator yet\")\n                                                                };\n                                                                if (check_true (evaluator)){\n                                                                    {\n                                                                        await async function(){\n                                                                            ws_wrapper[\"namespace\"]=(\"\"+ await (await Environment.get_global(\"as_lisp\"))((cmd && cmd[\"1\"])));\n                                                                            return ws_wrapper;\n                                                                            \n                                                                        }()\n                                                                    }\n                                                                };\n                                                                return await send_to_ws(ws,await (await Environment.get_global(\"encode_remote_result\"))(request_id,(ws_wrapper && ws_wrapper[\"namespace\"]),(evaluator && evaluator[\"namespace\"]),{\n                                                                    ws_id:(ws_wrapper && ws_wrapper[\"ws_id\"])\n                                                                }))\n                                                            }\n                                                        } else {\n                                                            return await send_to_ws(ws,await (await Environment.get_global(\"encode_remote_result\"))(request_id,\"Malformed namespace change request. See use_ns syntax\",(evaluator && evaluator[\"namespace\"]),{\n                                                                ws_id:(ws_wrapper && ws_wrapper[\"ws_id\"])\n                                                            }))\n                                                        }\n                                                    }\n                                                }\n                                            } catch (__exception__77) {\n                                                if (__exception__77 instanceof Error) {\n                                                    let e=__exception__77;\n                                                    {\n                                                        return await send_to_ws(ws,await (await Environment.get_global(\"encode_remote_result\"))(request_id,e,(evaluator && evaluator[\"namespace\"]),{\n                                                            ws_id:(ws_wrapper && ws_wrapper[\"ws_id\"])\n                                                        }))\n                                                    }\n                                                }\n                                            }\n                                        } else if (check_true (((command===\"eval\")&& (args instanceof Array)))) {\n                                            try {\n                                                if (check_true (evaluator)){\n                                                    {\n                                                        result=await evaluator[\"evaluate_local\"].call(evaluator,(args && args[\"0\"]),{\n                                                            scope:{\n                                                                ws_id:(ws_wrapper && ws_wrapper[\"ws_id\"])\n                                                            }\n                                                        },await (await Environment.get_global(\"add\"))(new Object(),cmd_opts,{\n                                                            on_compilation_complete:compl_complete\n                                                        }));\n                                                        await (await Environment.get_global(\"vlog\"))(\"ws_repl_handler: \",namespace,\" <- \",result);\n                                                        if (check_true (last_result_symbol)){\n                                                            {\n                                                                await evaluator[\"set_global\"].call(evaluator,last_result_symbol,result)\n                                                            }\n                                                        };\n                                                        return await send_to_ws(ws,await (await Environment.get_global(\"encode_remote_result\"))(request_id,result,(evaluator && evaluator[\"namespace\"]),{\n                                                            ws_id:(ws_wrapper && ws_wrapper[\"ws_id\"])\n                                                        }))\n                                                    }\n                                                } else {\n                                                    {\n                                                        await console.log(\"ws: on_message: no evaluator:\",args);\n                                                        return await send_to_ws(ws,await (await Environment.get_global(\"encode_remote_result\"))(request_id,{\n                                                            ERROR:\"No Evaluator\"\n                                                        },(evaluator && evaluator[\"namespace\"]),{\n                                                            ws_id:(ws_wrapper && ws_wrapper[\"ws_id\"])\n                                                        }))\n                                                    }\n                                                }\n                                            } catch (__exception__80) {\n                                                if (__exception__80 instanceof Error) {\n                                                    let e=__exception__80;\n                                                    {\n                                                        {\n                                                            await console.log(\"ws_repl_handler: compilation details: \",compiled_metadata);\n                                                            if (check_true ((null==(e && e[\"details\"])))){\n                                                                await async function(){\n                                                                    e[\"details\"]={\n                                                                        compiled:compiled_source,compiled_metadata:compiled_metadata\n                                                                    };\n                                                                    return e;\n                                                                    \n                                                                }()\n                                                            } else {\n                                                                await async function(){\n                                                                    let __target_obj__82=(e && e[\"details\"]);\n                                                                    __target_obj__82[\"compiled\"]=compiled_source;\n                                                                    __target_obj__82[\"compiled_metadata\"]=compiled_metadata;\n                                                                    return __target_obj__82;\n                                                                    \n                                                                }()\n                                                            };\n                                                            try {\n                                                                await console.error(\"ws_repl_handler: error on eval: \",(e && e.message),(e && e[\"details\"]));\n                                                                return await send_to_ws(ws,await (await Environment.get_global(\"encode_remote_result\"))(request_id,e,(evaluator && evaluator[\"namespace\"]),{\n                                                                    ws_id:(ws_wrapper && ws_wrapper[\"ws_id\"])\n                                                                }))\n                                                            } catch (__exception__83) {\n                                                                if (__exception__83 instanceof Error) {\n                                                                    let send_error=__exception__83;\n                                                                    {\n                                                                        return await console.error(\"Unable to send to web socket: \",send_error)\n                                                                    }\n                                                                }\n                                                            }\n                                                        }\n                                                    }\n                                                }\n                                            }\n                                        } else if (check_true ((command===\"close\"))) {\n                                            {\n                                                await (await Environment.get_global(\"vlog\"))(\"ws_repl_handler: received close request: closing repl connection\");\n                                                try {\n                                                    return await (await Environment.get_global(\"http/close_ws\"))(ws)\n                                                } catch (__exception__84) {\n                                                    if (__exception__84 instanceof Error) {\n                                                        let e=__exception__84;\n                                                        {\n                                                            {\n                                                                return console.log(\"Error on closing: \",(e && e.message))\n                                                            }\n                                                        }\n                                                    }\n                                                }\n                                            }\n                                        }\n                                    } ()\n                                }\n                            }\n                        } catch (__exception__75) {\n                            if (__exception__75 instanceof Error) {\n                                let e=__exception__75;\n                                {\n                                    return console.log((e && e.message))\n                                }\n                            }\n                        }\n                    },on_error:async function(ws,error) {\n                        await console.error(\"ws_repl_handler: on_error: \",error,ws);\n                        return console.log(\"error on websocket: \",error)\n                    },on_close:async function(ws,event) {\n                        let ws_wrapper;\n                        ws_wrapper=await (await Environment.get_global(\"get_wrapper_for_ws\"))(ws);\n                        await (await Environment.get_global(\"vlog\"))(\"ws_repl_handler: close event: closing remote connection\");\n                        if (check_true ((ws_wrapper && ws_wrapper[\"ws_id\"]))){\n                            {\n                                return await (await Environment.get_global(\"remove_prop\"))((await Environment.get_global(\"*active_websockets*\")),(ws_wrapper && ws_wrapper[\"ws_id\"]))\n                            }\n                        }\n                    }\n                }\n            };\n            {\n                let options=await __options__70();\n                ;\n                return async function(request_event,parameters) {\n                    let returned_response;\n                    let upgrade_result;\n                    returned_response=null;\n                    upgrade_result=null;\n                    try {\n                        await (await Environment.get_global(\"vlog\"))(\"websocket_handler: initializing websocket\");\n                        upgrade_result=await Deno[\"upgradeWebSocket\"].call(Deno,(request_event && request_event[\"request\"]),new Object());\n                        returned_response=(upgrade_result && upgrade_result[\"response\"]);\n                        await (await Environment.get_global(\"vlog\"))(\"websocket_handler: upgraded to websocket: \",upgrade_result);\n                        await async function(){\n                            let __target_obj__86=(upgrade_result && upgrade_result[\"socket\"]);\n                            __target_obj__86[\"onopen\"]=async function(event) {\n                                return await options[\"on_open\"].call(options,(upgrade_result && upgrade_result[\"socket\"]),event,parameters)\n                            };\n                            __target_obj__86[\"onmessage\"]=async function(event) {\n                                try {\n                                    return await options[\"on_message\"].call(options,(upgrade_result && upgrade_result[\"socket\"]),event)\n                                } catch (__exception__87) {\n                                    if (__exception__87 instanceof Error) {\n                                        let e=__exception__87;\n                                        {\n                                            return await console.error(\"ERROR: caught error from onmessage\")\n                                        }\n                                    }\n                                }\n                            };\n                            __target_obj__86[\"onclose\"]=async function(event) {\n                                return await options[\"on_close\"].call(options,(upgrade_result && upgrade_result[\"socket\"]),event)\n                            };\n                            __target_obj__86[\"onerror\"]=async function(event) {\n                                return await options[\"on_error\"].call(options,(upgrade_result && upgrade_result[\"socket\"]),event)\n                            };\n                            return __target_obj__86;\n                            \n                        }()\n                    } catch (__exception__85) {\n                        if (__exception__85 instanceof Error) {\n                            let e=__exception__85;\n                            {\n                                {\n                                    await console.error(\"websocket_handler: error on constructing socket: \",(e && e.message));\n                                    returned_response=new Response(await (await Environment.get_global(\"gen_appropriate_response\"))(request_event,(e && e.message)),{\n                                        status:500\n                                    })\n                                }\n                            }\n                        }\n                    };\n                    return returned_response\n                }\n            }\n        }\n    }\n}],[\"ws_repl_handler\",await (async function(){ return \"placeholder\" })()],[\"set_file_system_root\",async function(path_to_base_dir) {\n    if (check_true (await (await Environment.get_global(\"sys/is_dir?\"))(path_to_base_dir))){\n        {\n            await (async function(){\n                if (check_true (await (await Environment.get_global(\"not\"))(([\"http_services\",\"base_directory\"] instanceof Array)))){\n                    {\n                        throw new ReferenceError(\"set_default: invalid path specification, needs to be an array, string or symbol.\");\n                        \n                    }\n                };\n                let __first_val=await (await Environment.get_global(\"first\"))([\"http_services\",\"base_directory\"]);\n                ;\n                if (check_true (await (await Environment.get_global(\"contains?\"))(__first_val,[\"features\",\"build\",\"imports\",\"included_libraries\"]))){\n                    throw new ReferenceError((\"set_default: the path value \"+ \"doesn't reference a default value setting\"));\n                    \n                };\n                if (check_true (await (await Environment.get_global(\"resolve_path\"))([\"http_services\",\"base_directory\"],(await Environment.get_global(\"*env_config*\"))))){\n                    await (await Environment.get_global(\"set_path\"))([\"http_services\",\"base_directory\"],(await Environment.get_global(\"*env_config*\")),path_to_base_dir)\n                } else {\n                    await (await Environment.get_global(\"make_path\"))([\"http_services\",\"base_directory\"],(await Environment.get_global(\"*env_config*\")),path_to_base_dir)\n                };\n                return await (await Environment.get_global(\"resolve_path\"))([\"http_services\",\"base_directory\"],(await Environment.get_global(\"*env_config*\")))\n            })();\n            await (await Environment.get_global(\"http/remove_http_route\"))(\"GET\",\"/files\");\n            await (await Environment.get_global(\"http/add_http_route\"))(\"GET\",\"/files\",await (await Environment.get_global(\"file_spooler\"))(path_to_base_dir));\n            await (await Environment.get_global(\"http/remove_http_route\"))(\"POST\",\"/save_file\");\n            await (await Environment.get_global(\"http/add_http_route\"))(\"POST\",\"/save_file\",await (await Environment.get_global(\"save_file_handler\"))(path_to_base_dir));\n            return path_to_base_dir\n        }\n    } else {\n        throw new EvalError(\"set_file_system_root: invalid base directory\");\n        \n    }\n}],[\"env_bank\",async function(port,base_directory,options) {\n    let server;\n    let base_dir;\n    let env_place;\n    let on_response;\n    server=null;\n    base_dir=base_directory;\n    options=options;\n    env_place=(base_dir+ \"/environments\");\n    on_response=async function(request_event,response) {\n        await Environment.set_global(\"$request\",request_event);\n        await Environment.set_global(\"$response\",response);\n        ((await Environment.get_global(\"*env_bank*.log\"))).push({\n            request_time:await Date.now(),request_url:(request_event && request_event[\"request\"] && request_event[\"request\"][\"url\"]),request_method:(response && response[\"service_parameters\"] && response[\"service_parameters\"][\"method\"]),response_code:(response && response[\"status\"]),file_sent:(response && response[\"service_parameters\"] && response[\"service_parameters\"][\"path\"])\n        });\n        if (check_true ((await (await Environment.get_global(\"length\"))((await Environment.get_global(\"*env_bank*.log\")))>(await Environment.get_global(\"*env_bank*.log_length\"))))){\n            {\n                ((await Environment.get_global(\"*env_bank*.log\"))).shift()\n            }\n        };\n        return true\n    };\n    await (await Environment.get_global(\"add_http_route\"))(\"GET\",\"/env\",await (await Environment.get_global(\"file_spooler\"))(env_place));\n    await (await Environment.get_global(\"add_http_route\"))(\"GET\",\"/files\",await (await Environment.get_global(\"file_spooler\"))(base_dir));\n    await (await Environment.get_global(\"add_http_route\"))(\"GET\",\"/base_directory\",(await Environment.get_global(\"base_directory_handler\")));\n    await (await Environment.get_global(\"add_http_route\"))(\"POST\",\"/echo_params\",(await Environment.get_global(\"echo_params\")));\n    await (await Environment.get_global(\"add_http_route\"))(\"POST\",\"/save_file\",await (await Environment.get_global(\"save_file_handler\"))(base_dir));\n    await (await Environment.get_global(\"add_http_route\"))(\"GET\",\"/connect_repl\",(await Environment.get_global(\"ws_repl_handler\")));\n    await (await Environment.get_global(\"add_http_route\"))(\"GET\",\"/pkg\",await (await Environment.get_global(\"file_spooler\"))((base_dir+ \"/pkg\")));\n    if (check_true ((((await Environment.get_global(\"*user_interface*\")) instanceof String || typeof (await Environment.get_global(\"*user_interface*\"))==='string')&& await (await Environment.get_global(\"not\"))(await (await Environment.get_global(\"blank?\"))((await Environment.get_global(\"*user_interface*\"))))))){\n        await (await Environment.get_global(\"add_http_route\"))(\"GET\",\"/ui\",async function(request_event,request_parameters) {\n            let content_function;\n            let content_type;\n            content_function=async function() {\n                return await (await Environment.get_global(\"LZString\"))[\"decompressFromBase64\"].call((await Environment.get_global(\"LZString\")),(await Environment.get_global(\"*user_interface*\")))\n            };\n            content_type=\"text/html\";\n            try {\n                return new Response(new Blob(await (async function(){\n                     return [await content_function(request_event,request_parameters)] \n                })(),{\n                    type:content_type\n                }))\n            } catch (__exception__90) {\n                if (__exception__90 instanceof Error) {\n                    let e=__exception__90;\n                    {\n                        {\n                            return new Response(\"500 Internal Server Error\",{\n                                status:500\n                            })\n                        }\n                    }\n                }\n            }\n        })\n    };\n    if (check_true ((null==options))){\n        options=new Object()\n    };\n    await async function(){\n        options[\"on_response\"]=on_response;\n        return options;\n        \n    }();\n    server=await (await Environment.get_global(\"create_http_server\"))(port,options);\n    return await async function(){\n        let __target_obj__92=(await Environment.get_global(\"*env_bank*\"));\n        __target_obj__92[\"control\"]=await (await Environment.get_global(\"serve_using_handler\"))(server,(await Environment.get_global(\"default_handler\")),options);\n        __target_obj__92[\"service_path\"]=\"/env\";\n        __target_obj__92[\"base_directory\"]=base_dir;\n        return __target_obj__92;\n        \n    }()\n}],[\"browser_environments\",async function(details_ques_) {\n    let current_home;\n    let stat_data;\n    let files;\n    current_home=await (async function(){\n         return await (await Environment.get_global(\"sys/cwd\"))() \n    })();\n    stat_data=null;\n    files=await (async function(){\n        if (check_true (await (await Environment.get_global(\"sys/is_dir?\"))((current_home+ \"/environments\")))){\n            return await (await Environment.get_global(\"sort\"))(await (async function(){\n                 return await (await Environment.get_global(\"sys/list_files\"))((current_home+ \"/environments\")) \n            })(),{\n                key:[\"name\"]\n            })\n        } else {\n            throw new Error((\"Unable to find directory \"+ current_home+ \"/environments\"));\n            \n        }\n    })();\n    {\n        let __collector;\n        let __result;\n        let __action;\n        __collector=[];\n        __result=null;\n        __action=async function(file) {\n            if (check_true ((await (await Environment.get_global(\"ends_with?\"))(\".html\",(file && file.name))&& (file && file[\"isFile\"])))){\n                {\n                    stat_data=await (await Environment.get_global(\"sys/stat\"))((current_home+ \"/environments/\"+ (file && file.name)));\n                    if (check_true (details_ques_)){\n                        return await (async function(){\n                            let __array_op_rval__93=(file && file.name);\n                             if (__array_op_rval__93 instanceof Function){\n                                return await __array_op_rval__93((stat_data && stat_data[\"size\"]),(stat_data && stat_data[\"birthtime\"]),(stat_data && stat_data[\"mtime\"])) \n                            } else {\n                                return [__array_op_rval__93,(stat_data && stat_data[\"size\"]),(stat_data && stat_data[\"birthtime\"]),(stat_data && stat_data[\"mtime\"])]\n                            }\n                        })()\n                    } else {\n                        return (file && file.name)\n                    }\n                }\n            }\n        };\n        ;\n        await (async function() {\n            let __for_body__96=async function(__item) {\n                __result=await __action(__item);\n                if (check_true (__result)){\n                    return (__collector).push(__result)\n                }\n            };\n            let __array__97=[],__elements__95=files;\n            let __BREAK__FLAG__=false;\n            for(let __iter__94 in __elements__95) {\n                __array__97.push(await __for_body__96(__elements__95[__iter__94]));\n                if(__BREAK__FLAG__) {\n                     __array__97.pop();\n                    break;\n                    \n                }\n            }return __array__97;\n             \n        })();\n        return __collector\n    }\n}],[\"open_browser\",async function(options) {\n    let os;\n    let prefix_args;\n    let process_handle;\n    let protocol;\n    let listen_port;\n    let env_to_start;\n    let browser;\n    os=await (await Environment.get_global(\"operating_system\"))();\n    prefix_args=await (async function(){\n        if (check_true ((os===\"windows\"))){\n            return [\"/C\",\"start\",((options && options[\"path_to_browser\"])|| \"chrome\")]\n        } else {\n            return []\n        }\n    })();\n    process_handle=null;\n    protocol=await (async function(){\n        if (check_true (((options && options[\"use_TLS\"])|| await (async function(){\n             return await (await Environment.get_global(\"get_default\"))(\"http_services.use_TLS\") \n        })()))){\n            return \"https\"\n        } else {\n            return \"http\"\n        }\n    })();\n    listen_port=((options && options[\"port\"])|| await (async function(){\n         return await (await Environment.get_global(\"get_default\"))([\"http_services\",\"port\"]) \n    })());\n    env_to_start=await (async function(){\n         return await async function(){\n            if (check_true ((options && options[\"env\"]))) {\n                if (check_true (await (await Environment.get_global(\"ends_with?\"))(\".html\",(options && options[\"env\"])))){\n                    return (options && options[\"env\"])\n                } else {\n                    return await (await Environment.get_global(\"add\"))((options && options[\"env\"]),\".html\")\n                }\n            } else if (check_true ((options && options[\"instance\"]))) {\n                return (options && options[\"instance\"])\n            } else {\n                return \"seedling.html\"\n            }\n        } () \n    })();\n    browser=await (async function(){\n         return await async function(){\n            if (check_true ((options && options[\"list\"]))) {\n                return null\n            } else if (check_true (await (await Environment.get_global(\"not\"))((os===\"windows\")))) {\n                return ((options && options[\"path_to_browser\"])|| await (async function(){\n                     return await async function(){\n                        if (check_true ((os===\"darwin\"))) {\n                            return \"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\"\n                        } else {\n                            return \"/usr/bin/google-chrome\"\n                        }\n                    } () \n                })())\n            } else if (check_true ((os===\"windows\"))) {\n                return \"cmd.exe\"\n            }\n        } () \n    })();\n    return await async function(){\n        if (check_true ((options && options[\"list\"]))) {\n            return await (await Environment.get_global(\"browser_environments\"))()\n        } else {\n            {\n                console.log(\"browser starting targeting port: \",listen_port);\n                process_handle=new Deno.Command(browser,{\n                    args:await (await Environment.get_global(\"conj\"))(prefix_args,[\"--new-window\",(\"--app=\"+ protocol+ \"://localhost:\"+ listen_port+ await (async function(){\n                        if (check_true ((options && options[\"use_ui\"]))){\n                            return \"/ui\"\n                        } else {\n                            return (\"/env/\"+ env_to_start)\n                        }\n                    })()+ \"?app_mode=true\"+ await (async function(){\n                         return await async function(){\n                            if (check_true (((options && options[\"args\"]) instanceof Object))) {\n                                return (await (await Environment.get_global(\"conj\"))([\"\"],await (async function() {\n                                    let __for_body__100=async function(_pset) {\n                                        {\n                                            let key;\n                                            let value;\n                                            key=(_pset && _pset[\"0\"]);\n                                            value=(_pset && _pset[\"1\"]);\n                                            return await (await Environment.get_global(\"add\"))(await encodeURIComponent(key),\"=\",await encodeURIComponent(value))\n                                        }\n                                    };\n                                    let __array__101=[],__elements__99=await (await Environment.get_global(\"pairs\"))((options && options[\"args\"]));\n                                    let __BREAK__FLAG__=false;\n                                    for(let __iter__98 in __elements__99) {\n                                        __array__101.push(await __for_body__100(__elements__99[__iter__98]));\n                                        if(__BREAK__FLAG__) {\n                                             __array__101.pop();\n                                            break;\n                                            \n                                        }\n                                    }return __array__101;\n                                     \n                                })())).join(\"&\")\n                            } else {\n                                return \"\"\n                            }\n                        } () \n                    })())])\n                });\n                return await process_handle[\"spawn\"]()\n            }\n        }\n    } ()\n}],[\"embed_ui_environment\",async function(ui_environment_file) {\n    if (check_true ((ui_environment_file instanceof String || typeof ui_environment_file==='string'))){\n        {\n            let env_file_path;\n            env_file_path=(\"\"+ await (async function(){\n                 return await (await Environment.get_global(\"sys/cwd\"))() \n            })()+ \"/environments/\"+ ui_environment_file);\n            console.log(\"embed_ui_environment: setting ui file: \",env_file_path);\n            if (check_true (await (await Environment.get_global(\"not\"))(await (await Environment.get_global(\"ends_with?\"))(\".html\",env_file_path)))){\n                {\n                    env_file_path=await (await Environment.get_global(\"add\"))(env_file_path,\".html\")\n                }\n            };\n            if (check_true (await (await Environment.get_global(\"sys/is_file?\"))(env_file_path))){\n                {\n                    await Environment.set_global(\"*user_interface*\",await (await Environment.get_global(\"LZString\"))[\"compressToBase64\"].call((await Environment.get_global(\"LZString\")),await (async function(){\n                         return await (await Environment.get_global(\"read_text_file\"))(env_file_path) \n                    })()));\n                    console.log(\"*user_interface* loaded, size: \",await (await Environment.get_global(\"length\"))((await Environment.get_global(\"*user_interface*\"))));\n                    return true\n                }\n            } else {\n                {\n                    console.log(\"embed_ui_environment: file not found: \",env_file_path);\n                    throw new Error((\"embed_ui_environment: file \"+ env_file_path+ \" not found.\"));\n                    \n                }\n            }\n        }\n    } else {\n        throw new Error((\"embed_ui_environment: invalid/missing file argument - must be string\"));\n        \n    }\n}],[\"enable_ui\",async function(options) {\n    ;\n    if (check_true ((options && options[\"environment_file\"]))){\n        await (await Environment.get_global(\"embed_ui_environment\"))((options && options[\"environment_file\"]))\n    } else {\n        await (await Environment.get_global(\"embed_ui_environment\"))(\"seedling/html\")\n    };\n    await (await Environment.get_global(\"add_http_route\"))(\"GET\",\"/ui\",async function(request_event,request_parameters) {\n        let content_function;\n        let content_type;\n        content_function=async function() {\n            return await (await Environment.get_global(\"LZString\"))[\"decompressFromBase64\"].call((await Environment.get_global(\"LZString\")),(await Environment.get_global(\"*user_interface*\")))\n        };\n        content_type=\"text/html\";\n        try {\n            return new Response(new Blob(await (async function(){\n                 return [await content_function(request_event,request_parameters)] \n            })(),{\n                type:content_type\n            }))\n        } catch (__exception__102) {\n            if (__exception__102 instanceof Error) {\n                let e=__exception__102;\n                {\n                    {\n                        return new Response(\"500 Internal Server Error\",{\n                            status:500\n                        })\n                    }\n                }\n            }\n        }\n    });\n    await (async function(){\n        if (check_true (await (await Environment.get_global(\"not\"))(([\"http_services\",\"listen_on_start\"] instanceof Array)))){\n            {\n                throw new ReferenceError(\"set_default: invalid path specification, needs to be an array, string or symbol.\");\n                \n            }\n        };\n        let __first_val=await (await Environment.get_global(\"first\"))([\"http_services\",\"listen_on_start\"]);\n        ;\n        if (check_true (await (await Environment.get_global(\"contains?\"))(__first_val,[\"features\",\"build\",\"imports\",\"included_libraries\"]))){\n            throw new ReferenceError((\"set_default: the path value \"+ \"doesn't reference a default value setting\"));\n            \n        };\n        if (check_true (await (await Environment.get_global(\"resolve_path\"))([\"http_services\",\"listen_on_start\"],(await Environment.get_global(\"*env_config*\"))))){\n            await (await Environment.get_global(\"set_path\"))([\"http_services\",\"listen_on_start\"],(await Environment.get_global(\"*env_config*\")),true)\n        } else {\n            await (await Environment.get_global(\"make_path\"))([\"http_services\",\"listen_on_start\"],(await Environment.get_global(\"*env_config*\")),true)\n        };\n        return await (await Environment.get_global(\"resolve_path\"))([\"http_services\",\"listen_on_start\"],(await Environment.get_global(\"*env_config*\")))\n    })();\n    if (check_true ((options && options[\"open_browser_on_start\"]))){\n        {\n            {\n                if (check_true (await (await Environment.get_global(\"not\"))(([\"http_services\",\"open_browser_on_start\"] instanceof Array)))){\n                    {\n                        throw new ReferenceError(\"set_default: invalid path specification, needs to be an array, string or symbol.\");\n                        \n                    }\n                };\n                let __first_val=await (await Environment.get_global(\"first\"))([\"http_services\",\"open_browser_on_start\"]);\n                ;\n                if (check_true (await (await Environment.get_global(\"contains?\"))(__first_val,[\"features\",\"build\",\"imports\",\"included_libraries\"]))){\n                    throw new ReferenceError((\"set_default: the path value \"+ \"doesn't reference a default value setting\"));\n                    \n                };\n                if (check_true (await (await Environment.get_global(\"resolve_path\"))([\"http_services\",\"open_browser_on_start\"],(await Environment.get_global(\"*env_config*\"))))){\n                    await (await Environment.get_global(\"set_path\"))([\"http_services\",\"open_browser_on_start\"],(await Environment.get_global(\"*env_config*\")),true)\n                } else {\n                    await (await Environment.get_global(\"make_path\"))([\"http_services\",\"open_browser_on_start\"],(await Environment.get_global(\"*env_config*\")),true)\n                };\n                await (await Environment.get_global(\"resolve_path\"))([\"http_services\",\"open_browser_on_start\"],(await Environment.get_global(\"*env_config*\")))\n            }\n        }\n    };\n    console.log(\"enable_ui: options: \",options);\n    return true\n}],[\"find_open_port\",async function(min_port_num,max_attempts) {\n    let port;\n    let listener;\n    let port_range;\n    let attempt;\n    port=0;\n    min_port_num=(min_port_num|| 32768);\n    listener=null;\n    max_attempts=(max_attempts|| 1000);\n    port_range=(65535- min_port_num);\n    attempt=0;\n    await (async function(){\n         let __test_condition__103=async function() {\n            return ((listener===null)&& (attempt<max_attempts))\n        };\n        let __body_ref__104=async function() {\n            attempt+=1;\n            port=await (await Environment.get_global(\"add\"))(min_port_num,await (await Environment.get_global(\"random_int\"))(port_range));\n            if (check_true (((await Environment.get_global(\"__VERBOSITY__\"))>0))){\n                {\n                    console.log(\"find_open_port: checking port: \",port)\n                }\n            };\n            try {\n                listener=await Deno[\"listen\"].call(Deno,{\n                    port:port,hostname:\"localhost\"\n                })\n            } catch (__exception__105) {\n                if (__exception__105 instanceof Error) {\n                    let e=__exception__105;\n                    {\n                        {\n                            listener=null\n                        }\n                    }\n                }\n            };\n            if (check_true ((((await Environment.get_global(\"__VERBOSITY__\"))>0)&& listener))){\n                {\n                    return console.log(\"find_open_port: found open port: \",port)\n                }\n            }\n        };\n        let __BREAK__FLAG__=false;\n        while(await __test_condition__103()) {\n             await __body_ref__104();\n             if(__BREAK__FLAG__) {\n                 break;\n                \n            }\n        } ;\n        \n    })();\n    if (check_true (listener)){\n        {\n            await listener[\"close\"]()\n        }\n    };\n    if (check_true (listener)){\n        return port\n    } else {\n        return null\n    }\n}],[\"start\",async function(options) {\n    let listen_port;\n    let use_TLS;\n    let cert_file;\n    let key_file;\n    let cert;\n    let key;\n    options=await (async function(){\n         return await clone((options|| {\n            hostname:(await (async function(){\n                 return await (await Environment.get_global(\"get_default\"))([\"http_services\",\"address\"]) \n            })()|| \"localhost\")\n        })) \n    })();\n    listen_port=((options && options[\"port\"])|| await (async function(){\n         return await (await Environment.get_global(\"get_default\"))([\"http_services\",\"port\"]) \n    })());\n    use_TLS=((options && options[\"use_TLS\"])|| await (async function(){\n         return await (await Environment.get_global(\"get_default\"))([\"http_services\",\"use_TLS\"],false) \n    })());\n    cert_file=((options && options[\"certFile\"])|| await (async function(){\n         return await (await Environment.get_global(\"get_default\"))([\"http_services\",\"cert_file\"]) \n    })());\n    key_file=((options && options[\"keyFile\"])|| await (async function(){\n         return await (await Environment.get_global(\"get_default\"))([\"http_services\",\"key_file\"]) \n    })());\n    cert=await (async function(){\n        if (check_true (await (await Environment.get_global(\"not\"))(cert_file))){\n            {\n                return await (await Environment.get_global(\"get_default\"))([\"http_services\",\"cert\"],(await Environment.get_global(\"temp_cert\")))\n            }\n        }\n    })();\n    key=await (async function(){\n        if (check_true (await (await Environment.get_global(\"not\"))(key_file))){\n            {\n                return await (await Environment.get_global(\"get_default\"))([\"http_services\",\"key\"],(await Environment.get_global(\"temp_key\")))\n            }\n        }\n    })();\n    await async function(){\n        options[\"use_TLS\"]=use_TLS;\n        options[\"certFile\"]=cert_file;\n        options[\"keyFile\"]=key_file;\n        options[\"cert\"]=cert;\n        options[\"key\"]=key;\n        return options;\n        \n    }();\n    if (check_true ((use_TLS&& ((cert===(await Environment.get_global(\"temp_cert\")))|| (key===(await Environment.get_global(\"temp_key\"))))))){\n        {\n            {\n                console.log(\"\");\n                console.log(\" -- NOTICE ------------ \");\n                console.log(\"Starting the server with a temporary certificate for initial usage. \");\n                console.log(\"This certificate will not be immediately trusted by your browser.\");\n                console.log(\"You should replace the temporary certificates with permanent\");\n                console.log(\"certificates and use the `certFile` and `keyFile` options with \");\n                console.log(\"(http/start) for long term https use.\");\n                console.log(\"\")\n            }\n        }\n    };\n    if (check_true ((listen_port===0))){\n        {\n            {\n                let it;\n                it=await (await Environment.get_global(\"find_open_port\"))(32768);\n                if (check_true (it)){\n                    {\n                        await (async function(){\n                            if (check_true (await (await Environment.get_global(\"not\"))(([\"http_services\",\"port\"] instanceof Array)))){\n                                {\n                                    throw new ReferenceError(\"set_default: invalid path specification, needs to be an array, string or symbol.\");\n                                    \n                                }\n                            };\n                            let __first_val=await (await Environment.get_global(\"first\"))([\"http_services\",\"port\"]);\n                            ;\n                            if (check_true (await (await Environment.get_global(\"contains?\"))(__first_val,[\"features\",\"build\",\"imports\",\"included_libraries\"]))){\n                                throw new ReferenceError((\"set_default: the path value \"+ \"doesn't reference a default value setting\"));\n                                \n                            };\n                            if (check_true (await (await Environment.get_global(\"resolve_path\"))([\"http_services\",\"port\"],(await Environment.get_global(\"*env_config*\"))))){\n                                await (await Environment.get_global(\"set_path\"))([\"http_services\",\"port\"],(await Environment.get_global(\"*env_config*\")),it)\n                            } else {\n                                await (await Environment.get_global(\"make_path\"))([\"http_services\",\"port\"],(await Environment.get_global(\"*env_config*\")),it)\n                            };\n                            return await (await Environment.get_global(\"resolve_path\"))([\"http_services\",\"port\"],(await Environment.get_global(\"*env_config*\")))\n                        })();\n                        listen_port=it\n                    }\n                } else {\n                    {\n                        listen_port=it;\n                        throw new Error(\"Unable to find an open listening port.\");\n                        \n                    }\n                }\n            }\n        }\n    };\n    return await (await Environment.get_global(\"env_bank\"))(listen_port,((options && options[\"base_directory\"])|| await (async function(){\n         return await (await Environment.get_global(\"get_default\"))([\"http_services\",\"base_directory\"]) \n    })()|| \"./\"),options)\n}],[\"serve_site\",async function(service_path,port,file_root,options) {\n    let server;\n    server=await (await Environment.get_global(\"create_http_server\"))(port,new Object());\n    await (await Environment.get_global(\"add_http_route\"))(\"GET\",service_path,await (await Environment.get_global(\"file_spooler\"))(file_root));\n    return await (await Environment.get_global(\"serve_using_handler\"))(server,(await Environment.get_global(\"default_handler\")),options)\n}],[\"*on_serialization*\",async function() {\n    return await console.log(\"http: running preserialization\")\n}],[\"check_and_import_local_env_file\",async function() {\n    if (check_true ((await (async function(){\n        let __targ__107=await (async function(){\n             return await (await Environment.get_global(\"permissions\"))() \n        })();\n        if (__targ__107){\n             return(__targ__107)[\"read\"]\n        } \n    })()&& await (await Environment.get_global(\"sys/is_file?\"))(\"./local.juno\")))){\n        return await (await Environment.get_global(\"evaluate\"))(await (async function(){\n             return await (await Environment.get_global(\"read_text_file\"))(\"./local.juno\") \n        })(),null,await (await Environment.get_global(\"to_object\"))(await (async function(){\n             return [[\"source_name\",\"./local.juno\"],[\"throw_on_error\",true]] \n        })()))\n    }\n}],[\"sub_log\",async function(websocket_id) {\n    if (check_true (await (async function(){\n        let __targ__108=(await Environment.get_global(\"http/*active_websockets*\"));\n        if (__targ__108){\n             return(__targ__108)[websocket_id]\n        } \n    })())){\n        return await async function(){\n            let __target_obj__109=(await Environment.get_global(\"*log_subscribers*\"));\n            __target_obj__109[websocket_id]=(await Environment.eval(await async function(){\n                return [\"=:fn\",[\"&\",\"=:args\"],[\"=:let\",[[\"=:ws\",[\"=:prop\",[\"=:prop\",\"=:http/*active_websockets*\",websocket_id],\"ws\"]]],[\"=:if\",\"=:ws\",[\"=:http/send_to_ws\",\"=:ws\",[\"=:http/encode_remote_result\",0,\"=:args\",[\"=:current_namespace\"],{ \"category\":\"log\"\n            }]],[\"=:progn\",[\"=:console.log\",\"ws is invalid - throwing and should be removed.\"],[\"=:throw\",\"=:Error\",\"Invalid websocket\"]]],true]]\n        }(),null));\n        return __target_obj__109;\n        \n    }()\n}\n}],[\"*initializer*\",async function() {\n    await Environment.set_global(\"*http_routes*\",[]);\n    await (await Environment.get_global(\"undefine\"))(\"*http_routes_storage*\");\n    await Environment.set_global(\"core/log\",(await Environment.get_global(\"core/logger\")));\n    await (await Environment.get_global(\"check_and_import_local_env_file\"))();\n    if (check_true (await (await Environment.get_global(\"resolve_path\"))([\"http_services\",\"listen_on_start\"],(await Environment.get_global(\"*env_config*\"))))){\n        await (await Environment.get_global(\"http/start\"))()\n    };\n    if (check_true (await (await Environment.get_global(\"resolve_path\"))([\"http_services\",\"open_browser_on_start\"],(await Environment.get_global(\"*env_config*\"))))){\n        return await (await Environment.get_global(\"http/open_browser\"))({\n            use_ui:true\n        })\n    }\n}],[\"is_Response?\",function(value) {\n        return (value instanceof Response)\n    }],[\"send_http\",async function(method,url,data,headers) {\n    if (check_true (((method instanceof String || typeof method==='string')&& (url instanceof String || typeof url==='string')))){\n        {\n            let response;\n            headers=await (await Environment.get_global(\"add\"))(await ( async function(){\n                let __obj__1=new Object();\n                __obj__1[\"Content-Type\"]=\"application/json\";\n                return __obj__1;\n                \n            })(),await (async function(){\n                if (check_true ((headers instanceof Object))){\n                    return headers\n                } else {\n                    return new Object()\n                }\n            })());\n            response=await fetch(url,{\n                method:method,mode:\"cors\",cache:\"no-cache\",credentials:\"same-origin\",headers:headers,redirect:\"follow\",referrerPolicy:\"no-referrer\",body:await (async function(){\n                    if (check_true (((headers && headers[\"Content-Type\"])===\"application/json\"))){\n                        return await JSON.stringify(data)\n                    } else {\n                        return data\n                    }\n                })()\n            });\n            return response\n        }\n    } else {\n        throw new SyntaxError(\"send_http requires a method string and a url string\");\n        \n    }\n}],[\"response_handler\",async function(response,options) {\n    if (check_true ((((response && response[\"status\"])>=200)&& ((response && response[\"status\"])<300)))){\n        return await async function(){\n            if (check_true ((options && options[\"raw_response\"]))) {\n                return response\n            } else if (check_true (await (await Environment.get_global(\"starts_with?\"))(\"application/json\",await (await Environment.get_global(\"get_content_type\"))(response)))) {\n                return await response[\"json\"]()\n            } else if (check_true (await (await Environment.get_global(\"starts_with?\"))(await (await Environment.get_global(\"get_content_type\"))(response),\"text/\"))) {\n                return await response[\"text\"]()\n            } else {\n                return await response[\"blob\"]()\n            }\n        } ()\n    } else {\n        return response\n    }\n}],[\"post\",async function(url,data,options) {\n    let response;\n    response=null;\n    response=await (await Environment.get_global(\"send_http\"))(\"POST\",url,data,(options && options[\"headers\"]));\n    return await (await Environment.get_global(\"response_handler\"))(response,options)\n}],[\"put\",async function(url,data,options) {\n    let response;\n    response=null;\n    response=await (await Environment.get_global(\"send_http\"))(\"PUT\",url,data,(options && options[\"headers\"]));\n    return await (await Environment.get_global(\"response_handler\"))(response,options)\n}],[\"get\",async function(url,options) {\n    let response;\n    let headers;\n    response=null;\n    options=(options|| new Object());\n    headers=await (await Environment.get_global(\"add\"))(await ( async function(){\n        let __obj__2=new Object();\n        __obj__2[\"Content-Type\"]=\"application/json\";\n        return __obj__2;\n        \n    })(),await (async function(){\n        if (check_true ((headers instanceof Object))){\n            return headers\n        } else {\n            return new Object()\n        }\n    })());\n    response=await fetch(url,await (await Environment.get_global(\"add\"))({\n        method:\"GET\",mode:\"cors\",cache:\"no-cache\",credentials:\"same-origin\",redirect:\"follow\",referrerPolicy:\"no-referrer\"\n    },await (async function(){\n        if (check_true ((options instanceof Object))){\n            return options\n        } else {\n            return new Object()\n        }\n    })()));\n    return await (await Environment.get_global(\"response_handler\"))(response,options)\n}],[\"send_files\",async function(url,file_object,options) {\n    let files;\n    let idx;\n    let form_data;\n    let response;\n    options=await (async function(){\n        if (check_true ((options instanceof Object))){\n            return options\n        } else {\n            return new Object()\n        }\n    })();\n    files=await (async function(){\n        if (check_true ((file_object instanceof Array))){\n            return file_object\n        } else {\n            return await (async function(){\n                let __array_op_rval__3=file_object;\n                 if (__array_op_rval__3 instanceof Function){\n                    return await __array_op_rval__3() \n                } else {\n                    return [__array_op_rval__3]\n                }\n            })()\n        }\n    })();\n    idx=0;\n    form_data=new FormData();\n    response=null;\n    await (async function() {\n        let __for_body__6=async function(file) {\n            await form_data[\"append\"].call(form_data,(\"file\"+ idx),file,(file && file.name));\n            return idx+=1\n        };\n        let __array__7=[],__elements__5=files;\n        let __BREAK__FLAG__=false;\n        for(let __iter__4 in __elements__5) {\n            __array__7.push(await __for_body__6(__elements__5[__iter__4]));\n            if(__BREAK__FLAG__) {\n                 __array__7.pop();\n                break;\n                \n            }\n        }return __array__7;\n         \n    })();\n    response=await fetch(url,{\n        method:\"POST\",mode:\"cors\",cache:\"no-cache\",credentials:\"same-origin\",redirect:\"follow\",referrerPolicy:\"no-referrer\",body:form_data\n    });\n    return await (await Environment.get_global(\"response_handler\"))(response,options)\n}],[\"data_to_file\",async function(name,data,content_type,last_modified) {\n    if (check_true (data)){\n        {\n            let ctype;\n            let enc_data;\n            ctype=await (async function(){\n                 return await async function(){\n                    if (check_true (((content_type==null)&& (data instanceof String || typeof data==='string')))) {\n                        return \"text/plain\"\n                    } else if (check_true ((await (await Environment.get_global(\"not\"))((data instanceof Object))&& (content_type==null)))) {\n                        return \"text/plain\"\n                    } else if (check_true ((content_type instanceof String || typeof content_type==='string'))) {\n                        return content_type\n                    } else if (check_true ((data instanceof Object))) {\n                        return \"application/json\"\n                    } else {\n                        throw new TypeError(\"data_to_file: Invalid content_type argument - must be string\");\n                        \n                    }\n                } () \n            })();\n            enc_data=await (async function(){\n                 return await async function(){\n                    if (check_true (await (await Environment.get_global(\"starts_with?\"))(\"text\",ctype))) {\n                        return await (async function(){\n                            let __array_op_rval__8=data;\n                             if (__array_op_rval__8 instanceof Function){\n                                return await __array_op_rval__8() \n                            } else {\n                                return [__array_op_rval__8]\n                            }\n                        })()\n                    } else if (check_true ((\"application/json\"===ctype))) {\n                        return [await JSON.stringify(data)]\n                    } else {\n                        return [new Blob(await (async function(){\n                            let __array_op_rval__9=data;\n                             if (__array_op_rval__9 instanceof Function){\n                                return await __array_op_rval__9() \n                            } else {\n                                return [__array_op_rval__9]\n                            }\n                        })())]\n                    }\n                } () \n            })();\n            return new File(enc_data,(name|| \"unnamed\"),await (await Environment.get_global(\"add\"))(new Object(),{\n                type:ctype\n            },await (async function(){\n                if (check_true (await (await Environment.get_global(\"is_number?\"))(last_modified))){\n                    return {\n                        last_modified:last_modified\n                    }\n                } else {\n                    return new Object()\n                }\n            })()))\n        }\n    } else {\n        throw new TypeError(\"data_to_file: nil or undefined value provided\");\n        \n    }\n}],[\"list_files\",async function(path) {\n    let fpath;\n    let rval;\n    fpath=await (async function(){\n        if (check_true (await (await Environment.get_global(\"starts_with?\"))(\"/\",path))){\n            return await (await Environment.get_global(\"chop_front\"))(path)\n        } else {\n            return path\n        }\n    })();\n    rval=await (async function(){\n         return await (await Environment.get_global(\"http/get\"))((\"/files/\"+ fpath)) \n    })();\n    if (check_true ((rval instanceof Response))){\n        throw new Error((rval && rval[\"statusText\"]));\n        \n    } else {\n        return await async function(){\n            if (check_true (((rval && rval[\"rval\"])===\"OK\"))) {\n                return (rval && rval.entries)\n            } else {\n                return rval\n            }\n        } ()\n    }\n}],[\"load\",async function(filename) {\n    if (check_true (((filename instanceof String || typeof filename==='string')&& await (await Environment.get_global(\"not\"))(await (await Environment.get_global(\"blank?\"))(filename))))){\n        {\n            let evaluator;\n            evaluator=await Environment[\"get_namespace_handle\"].call(Environment,await (await Environment.get_global(\"current_namespace\"))());\n            await (await Environment.get_global(\"assert\"))(evaluator,\"load cannot get current namespace evaluator\");\n            return await evaluator[\"evaluate\"].call(evaluator,await (async function(){\n                 return await (await Environment.get_global(\"fetch_text\"))((\"/files/\"+ filename)) \n            })(),null,{\n                source_name:filename\n            })\n        }\n    }\n}]]"] 
         })()] 
     })(),sys:await (async function(){

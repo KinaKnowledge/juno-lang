@@ -594,7 +594,7 @@
                                       
                                       ;; a global is one which is found either in the passed Environment global context,
                                       ;; or one that is external to the lisp altogether, found somewhere in globalThis.
-                                      (global (and (not special)
+                                      (global_val (and (not special)
                                                     (not is_literal?)
                                                     ref
                                                     symname
@@ -611,12 +611,12 @@
                                                name
                                                local
                                                local
-                                               (and (not (== global undefined))
-                                                    (not (== global NOT_FOUND)
+                                               (and (not (== global_val undefined))
+                                                    (not (== global_val NOT_FOUND)
                                                          ))
-                                               global
-                                               ;(== global nil)
-                                               ;global
+                                               global_val
+                                               ;(== global_val nil)
+                                               ;global_val
                                                (== symname name)
                                                name)))
                                      
@@ -634,8 +634,8 @@
                                                    "literal"
                                                    local
                                                    (sub_type local)
-                                                   (not (eq undefined global))
-                                                   (sub_type global)
+                                                   (not (eq undefined global_val))
+                                                   (sub_type global_val)
                                                    (and ref symname)
                                                    "unbound"
                                                    (== name undefined)
@@ -663,8 +663,8 @@
                                                        val)
                                              `ref: (if ref true false)
                                              `local: (or local nil)
-                                             `global: (or (and (not (== undefined global))
-                                                               (not (== NOT_FOUND global)))
+                                             `global: (or (and (not (== undefined global_val))
+                                                               (not (== NOT_FOUND global_val)))
                                                           nil)
                                              })))
              ;; returns the original back trace from the token structure

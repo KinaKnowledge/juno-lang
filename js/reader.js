@@ -1,7 +1,7 @@
 // Source: reader.lisp  
-// Build Time: 2025-03-13 05:29:27
-// Version: 2025.03.13.05.29
-export const DLISP_ENV_VERSION='2025.03.13.05.29';
+// Build Time: 2026-11-29 09:11:59
+// Version: 2026.11.29.09.11
+export const DLISP_ENV_VERSION='2026.11.29.09.11';
 
 
 

@@ -98,7 +98,7 @@ EOF
 elif [ -n "$MAIN_SWITCH" ]; then
     if [ "$PLATFORM" == "deno" ]; then
      if [ -z "$RLWRAP" ]; then
-       deno run $MAIN_SWITCH   "$STARTUP"
+       deno run $MAIN_SWITCH --allow-all "$STARTUP"
      else
 	   rlwrap -c -r -m -q'"' -M .clj deno run $MAIN_SWITCH --allow-all "$STARTUP"
 	 fi

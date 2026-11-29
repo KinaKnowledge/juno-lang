@@ -1,7 +1,7 @@
 // Source: compiler.lisp  
-// Build Time: 2025-03-13 05:29:27
-// Version: 2025.03.13.05.29
-export const DLISP_ENV_VERSION='2025.03.13.05.29';
+// Build Time: 2026-11-29 09:11:59
+// Version: 2026.11.29.09.11
+export const DLISP_ENV_VERSION='2026.11.29.09.11';
 
 
 
@@ -1214,7 +1214,7 @@ return await (async function() {
                 };
                 let special;
                 let local;
-                let global;
+                let global_val;
                 let val;
                 {
                     symname=await (async function(){
@@ -1246,7 +1246,7 @@ return await (async function() {
                     ;
                     special=(ref&& symname&& await contains_ques_(symname,await conj(["unquotem","quotem"],await (await Environment.get_global("keys"))(op_lookup))));
                     local=(await not(special)&& await not(is_literal_ques_)&& symname&& ref&& await get_ctx_val(ctx,symname));
-                    global=(await not(special)&& await not(is_literal_ques_)&& ref&& symname&& await get_lisp_ctx(ctx,symname));
+                    global_val=(await not(special)&& await not(is_literal_ques_)&& ref&& symname&& await get_lisp_ctx(ctx,symname));
                     val=await (async function(){
                          return await async function(){
                             if (check_true (is_literal_ques_)) {
@@ -1259,8 +1259,8 @@ return await (async function() {
                                 return name
                             } else if (check_true (local)) {
                                 return local
-                            } else if (check_true ((await not((global===undefined))&& await not((global===NOT_FOUND))))) {
-                                return global
+                            } else if (check_true ((await not((global_val===undefined))&& await not((global_val===NOT_FOUND))))) {
+                                return global_val
                             } else if (check_true ((symname===name))) {
                                 return name
                             }
@@ -1281,8 +1281,8 @@ return await (async function() {
                                     return "literal"
                                 } else if (check_true (local)) {
                                     return await sub_type(local)
-                                } else if (check_true (await not((undefined==global)))) {
-                                    return await sub_type(global)
+                                } else if (check_true (await not((undefined==global_val)))) {
+                                    return await sub_type(global_val)
                                 } else if (check_true ((ref&& symname))) {
                                     return "unbound"
                                 } else if (check_true ((name===undefined))) {
@@ -1324,7 +1324,7 @@ return await (async function() {
                             } else {
                                 return false
                             }
-                        })(),local:(local|| null),global:((await not((undefined===global))&& await not((NOT_FOUND===global)))|| null)
+                        })(),local:(local|| null),global:((await not((undefined===global_val))&& await not((NOT_FOUND===global_val)))|| null)
                     }
                 }
             };
