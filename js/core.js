@@ -1,7 +1,7 @@
 // Source: core.lisp  
-// Build Time: 2026-11-29 09:11:59
-// Version: 2026.11.29.09.11
-export const DLISP_ENV_VERSION='2026.11.29.09.11';
+// Build Time: 2026-11-29 09:38:36
+// Version: 2026.11.29.09.38
+export const DLISP_ENV_VERSION='2026.11.29.09.38';
 
 
 
@@ -1502,8 +1502,8 @@ await Environment.set_global("new_ctx",async function(ctx) {
         }
     };
     {
-        let new_ctx=await __new_ctx__98();
-        ;
+        let new_ctx;
+        new_ctx=await __new_ctx__98();
         if (check_true (ctx)){
             {
                 await async function(){
@@ -4490,13 +4490,13 @@ await Environment.set_global("sort_dependencies",async function() {
             return await (async function() {
                 let __for_body__304=async function(pset) {
                     {
+                        let symdef;
                         let __symname__306= async function(){
                             return (pset && pset["0"])
                         };
-                        let symdef;
                         {
-                            let symname=await __symname__306();
-                            ;
+                            let symname;
+                            symname=await __symname__306();
                             symdef=(pset && pset["1"]);
                             return await async function(){
                                 if (check_true (await invalids["has"].call(invalids,symname))) {
@@ -4522,16 +4522,16 @@ await Environment.set_global("sort_dependencies",async function() {
                                     return await (async function() {
                                         let __for_body__310=async function(req) {
                                             {
-                                                let _expr_6232;
+                                                let _expr_1236;
                                                 let req_sym;
                                                 let req_ns;
                                                 let explicit;
-                                                _expr_6232=await (async function(){
+                                                _expr_1236=await (async function(){
                                                      return await (await Environment.get_global("decomp_symbol"))(req,name) 
                                                 })();
-                                                req_sym=(_expr_6232 && _expr_6232["0"]);
-                                                req_ns=(_expr_6232 && _expr_6232["1"]);
-                                                explicit=(_expr_6232 && _expr_6232["2"]);
+                                                req_sym=(_expr_1236 && _expr_1236["0"]);
+                                                req_ns=(_expr_1236 && _expr_1236["1"]);
+                                                explicit=(_expr_1236 && _expr_1236["2"]);
                                                 if (check_true ((req_ns&& await (await Environment.get_global("not"))((req===symname))&& await (await Environment.get_global("not"))(await (await Environment.get_global("contains?"))(req,invalids))))){
                                                     {
                                                         if (check_true (await (await Environment.get_global("not"))((req_ns===name)))){
@@ -6102,8 +6102,8 @@ await Environment.set_global("traverse",async function(structure,operator_functi
         return (_path|| [])
     };
     {
-        let path=await __path__436();
-        ;
+        let path;
+        path=await __path__436();
         if (check_true ((null==operator_function))){
             throw new Error("traverse: requires a function as a second argument");
             

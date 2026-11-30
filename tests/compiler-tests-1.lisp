@@ -2575,4 +2575,40 @@
     true
     "Nested blocks with let with proper return point"
     ]
+  ["(let ((x 1) (y 2)) (let ((x 10) (y (+ x 1))) y))"
+    []
+    11
+    "let shadowing: a shadowing binding sees an earlier shadowing binding"]
+  ["(let ((x 1) (y 2)) (let ((q 0)) (let ((x 10) (y (+ x 1))) y)))"
+    []
+    11
+    "let shadowing: shadowing bindings two scopes down"]
+  ["(let ((Math 10) (JSON (+ Math 1))) JSON)"
+    []
+    11
+    "let shadowing: shadowing JS globals"]
+  ["(let ((global 1)) (let ((global 2) (y (+ global 1))) y))"
+    []
+    3
+    "let shadowing: shadowing the Deno/Node global named global"]
+  ["(let ((x 1)) (let ((x (+ x 1))) x))"
+    []
+    2
+    "let shadowing: own name in the value refers to the enclosing binding"]
+  ["(let ((x 1)) (let ((x (+ x 1)) (x (+ x 10))) x))"
+    []
+    12
+    "let shadowing: same name bound twice in one let"]
+  ["(let ((x 5)) (let ((y (+ x 1)) (x (* y 2))) (+ (* 100 x) y)))"
+    []
+    1206
+    "let shadowing: binding before a shadowing binding sees the enclosing value"]
+  ["(let ((g 1)) (let ((f (fn () g)) (g 2)) (f)))"
+    []
+    2
+    "let shadowing: function binding refers forward to a shadowing binding"]
+  ["(let ((x 1)) (let ((x 2) (f (fn () x)) (y (f))) y))"
+    []
+    2
+    "let shadowing: function called during allocation sees the shadowing binding"]
 ])

@@ -1,7 +1,7 @@
 // Source: base-io.lisp  
-// Build Time: 2026-11-29 09:11:59
-// Version: 2026.11.29.09.11
-export const DLISP_ENV_VERSION='2026.11.29.09.11';
+// Build Time: 2026-11-29 09:38:36
+// Version: 2026.11.29.09.38
+export const DLISP_ENV_VERSION='2026.11.29.09.38';
 
 
 

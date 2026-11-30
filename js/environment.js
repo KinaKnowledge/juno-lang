@@ -1,7 +1,7 @@
 // Source: environment.lisp  
-// Build Time: 2026-11-29 09:11:59
-// Version: 2026.11.29.09.11
-export const DLISP_ENV_VERSION='2026.11.29.09.11';
+// Build Time: 2026-11-29 09:38:36
+// Version: 2026.11.29.09.38
+export const DLISP_ENV_VERSION='2026.11.29.09.38';
 
 
 
@@ -1155,46 +1155,50 @@ export async function init_dlisp(Environment)  {
                                                             let ____collector__131=  function(){
                                                                 return []
                                                             };
-                                                            let ____result__132=  function(){
-                                                                return null
-                                                            };
-                                                            let ____action__133=  function(){
-                                                                return function(child_data) {
-                                                                    if (check_true ( not((child_data['0']=== ( get_global("current_namespace"))())))){
-                                                                        {
-                                                                            return  child_data['1']["meta_for_symbol"].call(child_data['1'],quoted_symbol)
-                                                                        }
-                                                                    }
-                                                                }
-                                                            };
                                                             {
-                                                                let __collector= ____collector__131();
-                                                                ;
-                                                                let __result= ____result__132();
-                                                                ;
-                                                                let __action= ____action__133();
-                                                                ;
-                                                                ;
-                                                                 ( function() {
-                                                                    let __for_body__136=function(__item) {
-                                                                        __result= __action(__item);
-                                                                        if (check_true (__result)){
-                                                                            return (__collector).push(__result)
+                                                                let __collector;
+                                                                let ____result__132=  function(){
+                                                                    return null
+                                                                };
+                                                                {
+                                                                    let __result;
+                                                                    let ____action__133=  function(){
+                                                                        return function(child_data) {
+                                                                            if (check_true ( not((child_data['0']=== ( get_global("current_namespace"))())))){
+                                                                                {
+                                                                                    return  child_data['1']["meta_for_symbol"].call(child_data['1'],quoted_symbol)
+                                                                                }
+                                                                            }
                                                                         }
                                                                     };
-                                                                    let __array__137=[],__elements__135= pairs(children);
-                                                                    let __BREAK__FLAG__=false;
-                                                                    for(let __iter__134 in __elements__135) {
-                                                                        __array__137.push( __for_body__136(__elements__135[__iter__134]));
-                                                                        if(__BREAK__FLAG__) {
-                                                                             __array__137.pop();
-                                                                            break;
-                                                                            
-                                                                        }
-                                                                    }return __array__137;
-                                                                     
-                                                                })();
-                                                                return __collector
+                                                                    {
+                                                                        let __action;
+                                                                        __collector= ____collector__131();
+                                                                        __result= ____result__132();
+                                                                        __action= ____action__133();
+                                                                        ;
+                                                                         ( function() {
+                                                                            let __for_body__136=function(__item) {
+                                                                                __result= __action(__item);
+                                                                                if (check_true (__result)){
+                                                                                    return (__collector).push(__result)
+                                                                                }
+                                                                            };
+                                                                            let __array__137=[],__elements__135= pairs(children);
+                                                                            let __BREAK__FLAG__=false;
+                                                                            for(let __iter__134 in __elements__135) {
+                                                                                __array__137.push( __for_body__136(__elements__135[__iter__134]));
+                                                                                if(__BREAK__FLAG__) {
+                                                                                     __array__137.pop();
+                                                                                    break;
+                                                                                    
+                                                                                }
+                                                                            }return __array__137;
+                                                                             
+                                                                        })();
+                                                                        return __collector
+                                                                    }
+                                                                }
                                                             }
                                                         })();
                                                         let __BREAK__FLAG__=false;
@@ -3885,55 +3889,59 @@ export async function init_dlisp(Environment)  {
                                                             let ____collector__364= async function(){
                                                                 return []
                                                             };
-                                                            let ____result__365= async function(){
-                                                                return null
-                                                            };
-                                                            let ____action__366= async function(){
-                                                                return async function(symbol) {
-                                                                    {
-                                                                        return await async function(){
-                                                                            if (check_true (await contains_ques_("/",symbol))) {
-                                                                                {
-                                                                                    comps=(symbol).split("/");
-                                                                                    if (check_true ((comps['0']===child['0']))){
-                                                                                        return comps['1']
-                                                                                    }
-                                                                                }
-                                                                            } else {
-                                                                                return symbol
-                                                                            }
-                                                                        } ()
-                                                                    }
-                                                                }
-                                                            };
                                                             {
-                                                                let __collector=await ____collector__364();
-                                                                ;
-                                                                let __result=await ____result__365();
-                                                                ;
-                                                                let __action=await ____action__366();
-                                                                ;
-                                                                ;
-                                                                await (async function() {
-                                                                    let __for_body__369=async function(__item) {
-                                                                        __result=await __action(__item);
-                                                                        if (check_true (__result)){
-                                                                            return (__collector).push(__result)
+                                                                let __collector;
+                                                                let ____result__365= async function(){
+                                                                    return null
+                                                                };
+                                                                {
+                                                                    let __result;
+                                                                    let ____action__366= async function(){
+                                                                        return async function(symbol) {
+                                                                            {
+                                                                                return await async function(){
+                                                                                    if (check_true (await contains_ques_("/",symbol))) {
+                                                                                        {
+                                                                                            comps=(symbol).split("/");
+                                                                                            if (check_true ((comps['0']===child['0']))){
+                                                                                                return comps['1']
+                                                                                            }
+                                                                                        }
+                                                                                    } else {
+                                                                                        return symbol
+                                                                                    }
+                                                                                } ()
+                                                                            }
                                                                         }
                                                                     };
-                                                                    let __array__370=[],__elements__368=options.do_not_include;
-                                                                    let __BREAK__FLAG__=false;
-                                                                    for(let __iter__367 in __elements__368) {
-                                                                        __array__370.push(await __for_body__369(__elements__368[__iter__367]));
-                                                                        if(__BREAK__FLAG__) {
-                                                                             __array__370.pop();
-                                                                            break;
-                                                                            
-                                                                        }
-                                                                    }return __array__370;
-                                                                     
-                                                                })();
-                                                                return __collector
+                                                                    {
+                                                                        let __action;
+                                                                        __collector=await ____collector__364();
+                                                                        __result=await ____result__365();
+                                                                        __action=await ____action__366();
+                                                                        ;
+                                                                        await (async function() {
+                                                                            let __for_body__369=async function(__item) {
+                                                                                __result=await __action(__item);
+                                                                                if (check_true (__result)){
+                                                                                    return (__collector).push(__result)
+                                                                                }
+                                                                            };
+                                                                            let __array__370=[],__elements__368=options.do_not_include;
+                                                                            let __BREAK__FLAG__=false;
+                                                                            for(let __iter__367 in __elements__368) {
+                                                                                __array__370.push(await __for_body__369(__elements__368[__iter__367]));
+                                                                                if(__BREAK__FLAG__) {
+                                                                                     __array__370.pop();
+                                                                                    break;
+                                                                                    
+                                                                                }
+                                                                            }return __array__370;
+                                                                             
+                                                                        })();
+                                                                        return __collector
+                                                                    }
+                                                                }
                                                             }
                                                         }
                                                     })()
@@ -4422,9 +4430,6 @@ export async function init_dlisp(Environment)  {
                     }];
                     __obj__4["{"]=["}",async function(block,_ctx) {
                         let obj;
-                        let __idx__5= async function(){
-                            return -1
-                        };
                         let key_mode;
                         let need_colon;
                         let value_mode;
@@ -4433,10 +4438,16 @@ export async function init_dlisp(Environment)  {
                         let cpos;
                         let state;
                         let block_length;
+                        let __obj__6= async function(){
+                            return new Object()
+                        };
+                        let __idx__5= async function(){
+                            return -1
+                        };
                         {
-                            obj=new Object();
-                            let idx=await __idx__5();
-                            ;
+                            let idx;
+                            obj=await __obj__6();
+                            idx=await __idx__5();
                             key_mode=0;
                             need_colon=1;
                             value_mode=2;
@@ -4447,10 +4458,10 @@ export async function init_dlisp(Environment)  {
                             block_length=(await (await Environment.get_global("length"))(block)- 1);
                             reading_object=false;
                             await (async function(){
-                                 let __test_condition__6=async function() {
+                                 let __test_condition__7=async function() {
                                     return (idx<block_length)
                                 };
-                                let __body_ref__7=async function() {
+                                let __body_ref__8=async function() {
                                     idx+=1;
                                     key=block[idx];
                                     if (check_true (((key instanceof Array)&& ((key && key.length)===2)&& ((key && key["0"])==="=:quotem")&& ((key && key["1"]) instanceof String || typeof (key && key["1"])==='string')))){
@@ -4509,8 +4520,8 @@ export async function init_dlisp(Environment)  {
                                     } ()
                                 };
                                 let __BREAK__FLAG__=false;
-                                while(await __test_condition__6()) {
-                                     await __body_ref__7();
+                                while(await __test_condition__7()) {
+                                     await __body_ref__8();
                                      if(__BREAK__FLAG__) {
                                          break;
                                         
@@ -4544,15 +4555,15 @@ export async function init_dlisp(Environment)  {
                         if (check_true ((opts && opts["on_error"]) instanceof Function)){
                             {
                                 return await (async function(){
-                                    let __array_op_rval__11=(opts && opts["on_error"]);
-                                     if (__array_op_rval__11 instanceof Function){
-                                        return await __array_op_rval__11({
+                                    let __array_op_rval__12=(opts && opts["on_error"]);
+                                     if (__array_op_rval__12 instanceof Function){
+                                        return await __array_op_rval__12({
                                             message:message,position:await position(offset),pos:{
                                                 line:line_number,column:(column_number+ (offset|| 0))
                                             },depth:depth,local_text:await local_text(),source_name:source_name,type:type
                                         }) 
                                     } else {
-                                        return [__array_op_rval__11,{
+                                        return [__array_op_rval__12,{
                                             message:message,position:await position(offset),pos:{
                                                 line:line_number,column:(column_number+ (offset|| 0))
                                             },depth:depth,local_text:await local_text(),source_name:source_name,type:type
@@ -4700,10 +4711,10 @@ export async function init_dlisp(Environment)  {
                         }
                     };
                     await (async function(){
-                         let __test_condition__12=async function() {
+                         let __test_condition__13=async function() {
                             return (await (await Environment.get_global("not"))(stop)&& (idx<len))
                         };
-                        let __body_ref__13=async function() {
+                        let __body_ref__14=async function() {
                             idx+=1;
                             escape_mode=await Math.max(0,(escape_mode- 1));
                             c=await get_char(idx);
@@ -4722,20 +4733,20 @@ export async function init_dlisp(Environment)  {
                             };
                             await async function(){
                                 if (check_true (((next_c===undefined)&& await (await Environment.get_global("not"))((await (async function(){
-                                    let __targ__14=await (await Environment.get_global("last"))(handler_stack);
-                                    if (__targ__14){
-                                         return(__targ__14)[0]
-                                    } 
-                                })()===undefined))&& (await (await Environment.get_global("not"))((c===await (async function(){
                                     let __targ__15=await (await Environment.get_global("last"))(handler_stack);
                                     if (__targ__15){
                                          return(__targ__15)[0]
                                     } 
+                                })()===undefined))&& (await (await Environment.get_global("not"))((c===await (async function(){
+                                    let __targ__16=await (await Environment.get_global("last"))(handler_stack);
+                                    if (__targ__16){
+                                         return(__targ__16)[0]
+                                    } 
                                 })()))|| ((handler_stack && handler_stack.length)>1))))) {
                                     return await error("premature end",("premature end: expected: "+ await (async function(){
-                                        let __targ__16=await (await Environment.get_global("last"))(handler_stack);
-                                        if (__targ__16){
-                                             return(__targ__16)[0]
+                                        let __targ__17=await (await Environment.get_global("last"))(handler_stack);
+                                        if (__targ__17){
+                                             return(__targ__17)[0]
                                         } 
                                     })()))
                                 } else if (check_true (((next_c===undefined)&& (mode===in_quotes)&& await (await Environment.get_global("not"))((await c["charCodeAt"]()===34))))) {
@@ -4864,9 +4875,9 @@ export async function init_dlisp(Environment)  {
                                         await read_block(await (await Environment.get_global("add"))(_depth,1),_ctx)
                                     }
                                 } else if (check_true (((mode===in_code)&& (await (await Environment.get_global("length"))(handler_stack)>0)&& (c===await (async function(){
-                                    let __targ__17=await (await Environment.get_global("last"))(handler_stack);
-                                    if (__targ__17){
-                                         return(__targ__17)[0]
+                                    let __targ__18=await (await Environment.get_global("last"))(handler_stack);
+                                    if (__targ__18){
+                                         return(__targ__18)[0]
                                     } 
                                 })())))) {
                                     {
@@ -4876,24 +4887,24 @@ export async function init_dlisp(Environment)  {
                                 } else if (check_true (((mode===in_code)&& read_table[c]&& await (await Environment.get_global("first"))(read_table[c])))) {
                                     {
                                         if (check_true (await (async function(){
-                                            let __targ__18=read_table[c];
-                                            if (__targ__18){
-                                                 return(__targ__18)[2]
+                                            let __targ__19=read_table[c];
+                                            if (__targ__19){
+                                                 return(__targ__19)[2]
                                             } 
                                         })())){
                                             {
                                                 handler=await (async function(){
-                                                    let __targ__19=read_table[c];
-                                                    if (__targ__19){
-                                                         return(__targ__19)[2]
+                                                    let __targ__20=read_table[c];
+                                                    if (__targ__20){
+                                                         return(__targ__20)[2]
                                                     } 
                                                 })();
                                                 await (async function(){
-                                                    let __array_op_rval__20=handler;
-                                                     if (__array_op_rval__20 instanceof Function){
-                                                        return await __array_op_rval__20() 
+                                                    let __array_op_rval__21=handler;
+                                                     if (__array_op_rval__21 instanceof Function){
+                                                        return await __array_op_rval__21() 
                                                     } else {
-                                                        return [__array_op_rval__20]
+                                                        return [__array_op_rval__21]
                                                     }
                                                 })();
                                                 handler=null
@@ -4914,17 +4925,17 @@ export async function init_dlisp(Environment)  {
                                         (cpath).push(0);
                                         block_return=await read_block(await (await Environment.get_global("add"))(_depth,1),_ctx);
                                         handler=await (async function(){
-                                            let __targ__21=(handler_stack).pop();
-                                            if (__targ__21){
-                                                 return(__targ__21)[1]
+                                            let __targ__22=(handler_stack).pop();
+                                            if (__targ__22){
+                                                 return(__targ__22)[1]
                                             } 
                                         })();
                                         block_return=await (async function(){
-                                            let __array_op_rval__22=handler;
-                                             if (__array_op_rval__22 instanceof Function){
-                                                return await __array_op_rval__22(block_return,_ctx) 
+                                            let __array_op_rval__23=handler;
+                                             if (__array_op_rval__23 instanceof Function){
+                                                return await __array_op_rval__23(block_return,_ctx) 
                                             } else {
-                                                return [__array_op_rval__22,block_return,_ctx]
+                                                return [__array_op_rval__23,block_return,_ctx]
                                             }
                                         })();
                                         (cpath).pop();
@@ -4966,11 +4977,11 @@ export async function init_dlisp(Environment)  {
                                         if (check_true ((((acc && acc.length)===0)&& ((word_acc && word_acc.length)>0)))){
                                             {
                                                 await async function(){
-                                                    let __target_obj__23=(_ctx && _ctx["scope"]);
-                                                    __target_obj__23["op_chain"]=await (await Environment.get_global("conj"))(await (async function(){
+                                                    let __target_obj__24=(_ctx && _ctx["scope"]);
+                                                    __target_obj__24["op_chain"]=await (await Environment.get_global("conj"))(await (async function(){
                                                          return await (await Environment.get_global("getf_ctx"))(_ctx,"op_chain") 
                                                     })(),(word_acc).join(""));
-                                                    return __target_obj__23;
+                                                    return __target_obj__24;
                                                     
                                                 }()
                                             }
@@ -5003,8 +5014,8 @@ export async function init_dlisp(Environment)  {
                             return last_c=c
                         };
                         let __BREAK__FLAG__=false;
-                        while(await __test_condition__12()) {
-                             await __body_ref__13();
+                        while(await __test_condition__13()) {
+                             await __body_ref__14();
                              if(__BREAK__FLAG__) {
                                  break;
                                 
@@ -5037,13 +5048,13 @@ export async function init_dlisp(Environment)  {
                 if (check_true ((opts && opts["symbol_receiver"]))){
                     {
                         await (async function(){
-                            let __array_op_rval__24=(opts && opts["symbol_receiver"]);
-                             if (__array_op_rval__24 instanceof Function){
-                                return await __array_op_rval__24({
+                            let __array_op_rval__25=(opts && opts["symbol_receiver"]);
+                             if (__array_op_rval__25 instanceof Function){
+                                return await __array_op_rval__25({
                                     source_name:source_name,symbols:symbol_collector
                                 }) 
                             } else {
-                                return [__array_op_rval__24,{
+                                return [__array_op_rval__25,{
                                     source_name:source_name,symbols:symbol_collector
                                 }]
                             }
@@ -5056,11 +5067,11 @@ export async function init_dlisp(Environment)  {
                              return "=:iprogn" 
                         })());
                         return await (await Environment.get_global("first"))(await (async function(){
-                            let __array_op_rval__25=output_structure;
-                             if (__array_op_rval__25 instanceof Function){
-                                return await __array_op_rval__25() 
+                            let __array_op_rval__26=output_structure;
+                             if (__array_op_rval__26 instanceof Function){
+                                return await __array_op_rval__26() 
                             } else {
-                                return [__array_op_rval__25]
+                                return [__array_op_rval__26]
                             }
                         })())
                     }

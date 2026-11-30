@@ -1951,8 +1951,11 @@
                                   (assignment_type nil)
                                   (stmt nil)
                                   (def_idx nil)
-                                  (redefinitions {})  ;; maps symbols that are already defined in scope to tmp variables in a JS block...
-                                  ;; which are then redefined with local shadowing: ALREADY DEFINED SYMBOL->TEMP_SYMBOL
+                                  (shadow_temps [])   ;; by allocation index: the temp thunk name for an allocation that
+                                  ;; shadows a symbol already defined in an enclosing scope, otherwise nil.
+                                  (shadow_declared {}) ;; names that already have a shadowing block in this let
+                                  (chain_acc [])      ;; the nested blocks that declare the shadowing symbols
+                                  (last_shadow_idx -1) ;; allocation index of the last shadowing allocation
                                   (need_sub_block false)
                                   (assignments {})
                                   (reference_name nil)
@@ -2027,12 +2030,27 @@
                                  ;; doesn't reallocate those function arguments.
                                  
                                  ;; Approach:
-                                 ;; 1. We need to detect if the allocated symbol is already allocated in a closure,
-                                 ;;    but we don't care if it is a global symbol because these use dynamic
-                                 ;;    lookup, (get_global), or if it is an enclosing function argument.
-                                 ;; 2. If it is in the closure already, then we need allocate to a temp name
-                                 ;;    in a higher block { } and then introduce a new subblock where the AS
-                                 ;;    is actually allocated and assigned the value from the temp variable.
+                                 ;; 1. We need to detect if the allocated symbol is already allocated in an
+                                 ;;    enclosing scope (a closure, or a global, since JS globals such as Math are
+                                 ;;    referenced directly in the emitted code), but not if it is an enclosing
+                                 ;;    function argument.
+                                 ;; 2. If it is, the assignment form is compiled into a thunk function bound to a
+                                 ;;    temp name, and a new nested block { } is opened where the AS is declared.
+                                 ;;    Each shadowing allocation gets its own nested block, in allocation order,
+                                 ;;    so the thunk for an allocation can see the CS of its own name, while still
+                                 ;;    seeing the AS of every shadowing allocation that precedes it.
+                                 ;;    Example: (let ((x 10) (y (+ x 1))) ..) where x and y are both shadowing:
+                                 ;;      { let __x__1=async function(){return 10};
+                                 ;;        { let x; let __y__2=async function(){return (x+1)};
+                                 ;;          { let y; x=await __x__1(); y=await __y__2(); ..body.. }}}
+                                 ;;    The thunks are only defined in the chain; every assignment and the body
+                                 ;;    are emitted in the innermost block, in allocation order, so values are
+                                 ;;    computed in order and closures can still refer forward to any symbol.
+                                 ;;    A non-shadowing allocation that precedes a shadowing one is also given a
+                                 ;;    thunk at its position in the chain, so that it sees the CS of any symbol
+                                 ;;    that is only shadowed after it, e.g. (let ((y (+ x 1)) (x (* y 2))) ..).
+                                 ;;    Function literals are the exception: they are assigned directly in the
+                                 ;;    innermost block so that they can refer forward to the AS symbols.
                                  ;; 3. We will need to keep track of the number of subblocks we introduce in
                                  ;;    the let to allow for shadowing because we will need to close them
                                  ;;    after our let block as completed.
@@ -2054,14 +2072,12 @@
                                        (when ctx_details
                                           ;; already declared..
                                           (when (and (not ctx_details.is_argument)
-                                                     (> ctx_details.levels_up 1))
+                                                     (> ctx_details.levels_up 1)
+                                                     (not (prop shadow_declared reference_name)))
                                              (= need_sub_block true)
-                                             (if (prop redefinitions reference_name)
-                                                 (push (prop redefinitions reference_name)
-                                                       (gen_temp_name reference_name))
-                                                 (set_prop redefinitions
-                                                    reference_name
-                                                    [0 (gen_temp_name reference_name)]))
+                                             (set_prop shadow_declared reference_name true)
+                                             (set_prop shadow_temps idx (gen_temp_name reference_name))
+                                             (= last_shadow_idx idx)
                                              (when (and ctx_details.declared_global
                                                         (not ctx_details.is_argument))
                                                 (set_prop shadowed_globals
@@ -2160,23 +2176,31 @@
                                              true)) ;; if this is an argument to this function, we don't want to redeclare it below or we will error..
                                        (= def_idx nil)
                                        (cond
-                                          (and (prop redefinitions reference_name)
-                                               (first (prop redefinitions reference_name)))
+                                          (prop shadow_temps idx)
                                           (do
-                                             (= def_idx (first (prop redefinitions reference_name)))
-                                             (inc def_idx)
-                                             (set_prop (prop redefinitions reference_name)
-                                                       0
-                                                       def_idx)
-                                             
-                                             (for_each (t ["let" " " (prop (prop redefinitions reference_name) def_idx) "=" " " preamble.1 " " "function" "()" "{" "return" " " assignment_value "}" ";"])
-                                                (push acc t)))
-                                          ;; if the name isn't shadowing declare it, so it can be used if referenced by others
-                                          (not (prop block_declarations reference_name))
+                                             (= def_idx (prop shadow_temps idx))
+                                             ;; define the thunk where the CS is still visible, then open the
+                                             ;; nested block that declares the AS (see Approach above)
+                                             (for_each (t ["let" " " def_idx "=" " " preamble.1 " " "function" "()" "{" "return" " " assignment_value "}" ";"
+                                                           "{" "let" " " reference_name ";"])
+                                                (push chain_acc t))
+                                             (inc sub_block_count)
+                                             (set_prop block_declarations reference_name true))
+                                          else
                                           (do
-                                             (for_each (t ["let" " " reference_name ";" ])
-                                                (push acc t))
-                                             (set_prop block_declarations reference_name true)))
+                                             ;; if the name isn't shadowing declare it, so it can be used if referenced by others
+                                             (when (not (prop block_declarations reference_name))
+                                                (for_each (t ["let" " " reference_name ";" ])
+                                                   (push acc t))
+                                                (set_prop block_declarations reference_name true))
+                                             ;; evaluate it at its position in the chain if a later allocation shadows
+                                             (when (and (< idx last_shadow_idx)
+                                                        (not (and (is_array? alloc_set.1.val)
+                                                                  (contains? alloc_set.1.val.0.name
+                                                                             ["fn" "lambda" "function" "function*" "=>"]))))
+                                                (= def_idx (gen_temp_name reference_name))
+                                                (for_each (t ["let" " " def_idx "=" " " preamble.1 " " "function" "()" "{" "return" " " assignment_value "}" ";"])
+                                                   (push chain_acc t)))))
                                        (when (not (prop assignments reference_name))
                                           (set_prop assignments
                                              reference_name
@@ -2184,19 +2208,14 @@
                                        (push (prop assignments
                                                    reference_name)
                                              (if def_idx
-                                                [preamble.0 " " (prop (prop redefinitions reference_name) def_idx) "()" ";" ]
+                                                [preamble.0 " " def_idx "()" ]
                                                 assignment_value))))
                                  
+                                 ;; all non-shadowing symbols are declared above, now add the nested
+                                 ;; blocks for the shadowing symbols
                                  (when need_sub_block
-                                    (for_each (pset (pairs redefinitions))
-                                       (do
-                                          (for_each (redef pset.1)
-                                             (take (prop redefinitions pset.0))))))
-                                 
-                                 
-                                 (when need_sub_block
-                                    (push acc "{")
-                                    (inc sub_block_count))
+                                    (for_each (t chain_acc)
+                                       (push acc t)))
                                  
                                  (= idx -1)
                                  (while (< idx (- allocations.length 1))

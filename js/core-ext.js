@@ -1,7 +1,7 @@
 // Source: core-ext.lisp  
-// Build Time: 2026-11-29 09:11:59
-// Version: 2026.11.29.09.11
-export const DLISP_ENV_VERSION='2026.11.29.09.11';
+// Build Time: 2026-11-29 09:38:36
+// Version: 2026.11.29.09.38
+export const DLISP_ENV_VERSION='2026.11.29.09.38';
 
 
 
@@ -140,44 +140,47 @@ await Environment.set_global("pluck",async function(fields,data) {
 });
 await Environment.set_global("objects_from_list",async function(key_path,objects) {
     let obj;
+    let __obj__12= async function(){
+        return new Object()
+    };
     let __path__11= async function(){
         return await (async function(){
             if (check_true ((key_path instanceof Array))){
                 return key_path
             } else {
                 return await (async function(){
-                    let __array_op_rval__12=key_path;
-                     if (__array_op_rval__12 instanceof Function){
-                        return await __array_op_rval__12() 
+                    let __array_op_rval__13=key_path;
+                     if (__array_op_rval__13 instanceof Function){
+                        return await __array_op_rval__13() 
                     } else {
-                        return [__array_op_rval__12]
+                        return [__array_op_rval__13]
                     }
                 })()
             }
         })()
     };
     {
-        obj=new Object();
-        let path=await __path__11();
-        ;
+        let path;
+        obj=await __obj__12();
+        path=await __path__11();
         await (async function() {
-            let __for_body__15=async function(o) {
+            let __for_body__16=async function(o) {
                 return await async function(){
                     obj[await (await Environment.get_global("resolve_path"))(path,o)]=o;
                     return obj;
                     
                 }()
             };
-            let __array__16=[],__elements__14=objects;
+            let __array__17=[],__elements__15=objects;
             let __BREAK__FLAG__=false;
-            for(let __iter__13 in __elements__14) {
-                __array__16.push(await __for_body__15(__elements__14[__iter__13]));
+            for(let __iter__14 in __elements__15) {
+                __array__17.push(await __for_body__16(__elements__15[__iter__14]));
                 if(__BREAK__FLAG__) {
-                     __array__16.pop();
+                     __array__17.pop();
                     break;
                     
                 }
-            }return __array__16;
+            }return __array__17;
              
         })();
         return obj
@@ -195,7 +198,7 @@ await Environment.set_global("pairs_from_list",async function(value_list,size) {
     pset=[];
     count=0;
     await (async function() {
-        let __for_body__20=async function(item) {
+        let __for_body__21=async function(item) {
             (pset).push(item);
             if (check_true ((mod_size===(count% size)))){
                 {
@@ -205,16 +208,16 @@ await Environment.set_global("pairs_from_list",async function(value_list,size) {
             };
             return count+=1
         };
-        let __array__21=[],__elements__19=value_list;
+        let __array__22=[],__elements__20=value_list;
         let __BREAK__FLAG__=false;
-        for(let __iter__18 in __elements__19) {
-            __array__21.push(await __for_body__20(__elements__19[__iter__18]));
+        for(let __iter__19 in __elements__20) {
+            __array__22.push(await __for_body__21(__elements__20[__iter__19]));
             if(__BREAK__FLAG__) {
-                 __array__21.pop();
+                 __array__22.pop();
                 break;
                 
             }
-        }return __array__21;
+        }return __array__22;
          
     })();
     if (check_true ((await (await Environment.get_global("length"))(pset)>0))){
@@ -226,16 +229,22 @@ await Environment.set_global("pairs_from_list",async function(value_list,size) {
 await Environment.set_global("reorder_keys",async function(key_list,obj) {
     let objkeys;
     let rval;
-    let __values__22= async function(){
+    let __objkeys__24= async function(){
+        return await (await Environment.get_global("keys"))(obj)
+    };
+    let __rval__25= async function(){
+        return new Object()
+    };
+    let __values__23= async function(){
         return await (async function(){
              return await (await Environment.get_global("nth"))(key_list,obj) 
         })()
     };
     {
-        objkeys=await (await Environment.get_global("keys"))(obj);
-        rval=new Object();
-        let values=await __values__22();
-        ;
+        let values;
+        objkeys=await __objkeys__24();
+        rval=await __rval__25();
+        values=await __values__23();
         return await (await Environment.get_global("to_object"))(await (async function(){
              return await (await Environment.get_global("pairs_from_list"))(await (async function(){
                  return await (await Environment.get_global("interlace"))(key_list,values) 
@@ -288,32 +297,32 @@ await Environment.set_global("minmax",async function(container) {
     if (check_true ((container&& (container instanceof Array)&& (await (await Environment.get_global("length"))(container)>0)))){
         {
             await (async function() {
-                let __for_body__25=async function(value) {
+                let __for_body__28=async function(value) {
                     return (await (await Environment.get_global("is_number?"))(value)&& await (async function(){
                         value_found=true;
                         smallest=await Math.min(value,smallest);
                         return biggest=await Math.max(value,biggest)
                     })())
                 };
-                let __array__26=[],__elements__24=container;
+                let __array__29=[],__elements__27=container;
                 let __BREAK__FLAG__=false;
-                for(let __iter__23 in __elements__24) {
-                    __array__26.push(await __for_body__25(__elements__24[__iter__23]));
+                for(let __iter__26 in __elements__27) {
+                    __array__29.push(await __for_body__28(__elements__27[__iter__26]));
                     if(__BREAK__FLAG__) {
-                         __array__26.pop();
+                         __array__29.pop();
                         break;
                         
                     }
-                }return __array__26;
+                }return __array__29;
                  
             })();
             if (check_true (value_found)){
                 return await (async function(){
-                    let __array_op_rval__27=smallest;
-                     if (__array_op_rval__27 instanceof Function){
-                        return await __array_op_rval__27(biggest) 
+                    let __array_op_rval__30=smallest;
+                     if (__array_op_rval__30 instanceof Function){
+                        return await __array_op_rval__30(biggest) 
                     } else {
-                        return [__array_op_rval__27,biggest]
+                        return [__array_op_rval__30,biggest]
                     }
                 })()
             } else {
@@ -341,7 +350,7 @@ await Environment.set_global("minmax_index",async function(container) {
     if (check_true ((container&& (container instanceof Array)&& (await (await Environment.get_global("length"))(container)>0)))){
         {
             await (async function() {
-                let __for_body__30=async function(value) {
+                let __for_body__33=async function(value) {
                     return (await (await Environment.get_global("is_number?"))(value)&& await (async function(){
                         value_found=true;
                         if (check_true ((value<smallest))){
@@ -359,25 +368,25 @@ await Environment.set_global("minmax_index",async function(container) {
                         return idx+=1
                     })())
                 };
-                let __array__31=[],__elements__29=container;
+                let __array__34=[],__elements__32=container;
                 let __BREAK__FLAG__=false;
-                for(let __iter__28 in __elements__29) {
-                    __array__31.push(await __for_body__30(__elements__29[__iter__28]));
+                for(let __iter__31 in __elements__32) {
+                    __array__34.push(await __for_body__33(__elements__32[__iter__31]));
                     if(__BREAK__FLAG__) {
-                         __array__31.pop();
+                         __array__34.pop();
                         break;
                         
                     }
-                }return __array__31;
+                }return __array__34;
                  
             })();
             if (check_true (value_found)){
                 return await (async function(){
-                    let __array_op_rval__32=idx_small;
-                     if (__array_op_rval__32 instanceof Function){
-                        return await __array_op_rval__32(idx_largest) 
+                    let __array_op_rval__35=idx_small;
+                     if (__array_op_rval__35 instanceof Function){
+                        return await __array_op_rval__35(idx_largest) 
                     } else {
-                        return [__array_op_rval__32,idx_largest]
+                        return [__array_op_rval__35,idx_largest]
                     }
                 })()
             } else {
@@ -393,11 +402,11 @@ await Environment.set_global("invert_pairs",async function(value) {
     if (check_true ((value instanceof Array))){
         return await (await Environment.get_global("map"))(async function(v) {
             return await (async function(){
-                let __array_op_rval__33=(v && v["1"]);
-                 if (__array_op_rval__33 instanceof Function){
-                    return await __array_op_rval__33((v && v["0"])) 
+                let __array_op_rval__36=(v && v["1"]);
+                 if (__array_op_rval__36 instanceof Function){
+                    return await __array_op_rval__36((v && v["0"])) 
                 } else {
-                    return [__array_op_rval__33,(v && v["0"])]
+                    return [__array_op_rval__36,(v && v["0"])]
                 }
             })()
         },value)
@@ -414,11 +423,11 @@ await Environment.set_global("noop",async function(val) {
 await Environment.set_global("apply_list_to_list",async function(operator,list1,list2) {
     return await (await Environment.get_global("map"))(async function(val,idx) {
         return await (async function(){
-            let __array_op_rval__34=operator;
-             if (__array_op_rval__34 instanceof Function){
-                return await __array_op_rval__34(val,list1[(idx% await (await Environment.get_global("length"))(list1))]) 
+            let __array_op_rval__37=operator;
+             if (__array_op_rval__37 instanceof Function){
+                return await __array_op_rval__37(val,list1[(idx% await (await Environment.get_global("length"))(list1))]) 
             } else {
-                return [__array_op_rval__34,val,list1[(idx% await (await Environment.get_global("length"))(list1))]]
+                return [__array_op_rval__37,val,list1[(idx% await (await Environment.get_global("length"))(list1))]]
             }
         })()
     },list2)
@@ -429,11 +438,11 @@ await Environment.set_global("apply_operator_list",async function(modifier_list,
         let op=await Environment["eval"].call(Environment,("=:"+ modifier_list[(idx% await (await Environment.get_global("length"))(modifier_list))]));
         ;
         return await (async function(){
-            let __array_op_rval__35=op;
-             if (__array_op_rval__35 instanceof Function){
-                return await __array_op_rval__35(val) 
+            let __array_op_rval__38=op;
+             if (__array_op_rval__38 instanceof Function){
+                return await __array_op_rval__38(val) 
             } else {
-                return [__array_op_rval__35,val]
+                return [__array_op_rval__38,val]
             }
         })()
     },target_list)
@@ -473,7 +482,7 @@ await (async function(){
                 };
                 sep_ques_=(sep_ques_|| "_");
                 return  ( Environment.get_global("dtext"))(( ( function() {
-                    let __for_body__39=function(v) {
+                    let __for_body__42=function(v) {
                         return (""+  ( function() {
                             {
                                  let __call_target__= v["charAt"].call(v,0), __call_method__="toUpperCase";
@@ -481,16 +490,16 @@ await (async function(){
                             } 
                         })()+  v["slice"].call(v,1))
                     };
-                    let __array__40=[],__elements__38=(value).split(sep_ques_);
+                    let __array__43=[],__elements__41=(value).split(sep_ques_);
                     let __BREAK__FLAG__=false;
-                    for(let __iter__37 in __elements__38) {
-                        __array__40.push( __for_body__39(__elements__38[__iter__37]));
+                    for(let __iter__40 in __elements__41) {
+                        __array__43.push( __for_body__42(__elements__41[__iter__40]));
                         if(__BREAK__FLAG__) {
-                             __array__40.pop();
+                             __array__43.pop();
                             break;
                             
                         }
-                    }return __array__40;
+                    }return __array__43;
                      
                 })()).join(" "))
             }
@@ -516,19 +525,19 @@ await (async function(){
                 };
                 sep_ques_="_";
                 let tokens= ( function() {
-                    let __for_body__44=function(v) {
+                    let __for_body__47=function(v) {
                         return (""+ (v).toLowerCase())
                     };
-                    let __array__45=[],__elements__43=(value).split(" ");
+                    let __array__48=[],__elements__46=(value).split(" ");
                     let __BREAK__FLAG__=false;
-                    for(let __iter__42 in __elements__43) {
-                        __array__45.push( __for_body__44(__elements__43[__iter__42]));
+                    for(let __iter__45 in __elements__46) {
+                        __array__48.push( __for_body__47(__elements__46[__iter__45]));
                         if(__BREAK__FLAG__) {
-                             __array__45.pop();
+                             __array__48.pop();
                             break;
                             
                         }
-                    }return __array__45;
+                    }return __array__48;
                      
                 })();
                 ;
@@ -559,23 +568,23 @@ await Environment.set_global("extend",async function(target_object,source_object
     if (check_true (((target_object instanceof Object)&& (source_object instanceof Object)))){
         {
             await (async function() {
-                let __for_body__48=async function(pset) {
+                let __for_body__51=async function(pset) {
                     return await async function(){
                         target_object[(pset && pset["0"])]=(pset && pset["1"]);
                         return target_object;
                         
                     }()
                 };
-                let __array__49=[],__elements__47=await (await Environment.get_global("pairs"))(source_object);
+                let __array__52=[],__elements__50=await (await Environment.get_global("pairs"))(source_object);
                 let __BREAK__FLAG__=false;
-                for(let __iter__46 in __elements__47) {
-                    __array__49.push(await __for_body__48(__elements__47[__iter__46]));
+                for(let __iter__49 in __elements__50) {
+                    __array__52.push(await __for_body__51(__elements__50[__iter__49]));
                     if(__BREAK__FLAG__) {
-                         __array__49.pop();
+                         __array__52.pop();
                         break;
                         
                     }
-                }return __array__49;
+                }return __array__52;
                  
             })();
             return target_object
@@ -610,22 +619,22 @@ await Environment.set_global("no_empties",async function(items) {
         };
         ;
         await (async function() {
-            let __for_body__53=async function(__item) {
+            let __for_body__56=async function(__item) {
                 __result=await __action(__item);
                 if (check_true (__result)){
                     return (__collector).push(__result)
                 }
             };
-            let __array__54=[],__elements__52=items;
+            let __array__57=[],__elements__55=items;
             let __BREAK__FLAG__=false;
-            for(let __iter__51 in __elements__52) {
-                __array__54.push(await __for_body__53(__elements__52[__iter__51]));
+            for(let __iter__54 in __elements__55) {
+                __array__57.push(await __for_body__56(__elements__55[__iter__54]));
                 if(__BREAK__FLAG__) {
-                     __array__54.pop();
+                     __array__57.pop();
                     break;
                     
                 }
-            }return __array__54;
+            }return __array__57;
              
         })();
         return __collector
@@ -638,7 +647,7 @@ await Environment.set_global("first_with",async function(prop_list,data_value) {
     rval=null;
     found=false;
     await (async function() {
-        let __for_body__57=async function(p) {
+        let __for_body__60=async function(p) {
             rval=data_value[p];
             if (check_true (await (await Environment.get_global("not"))((null==rval)))){
                 {
@@ -648,16 +657,16 @@ await Environment.set_global("first_with",async function(prop_list,data_value) {
                 }
             }
         };
-        let __array__58=[],__elements__56=prop_list;
+        let __array__61=[],__elements__59=prop_list;
         let __BREAK__FLAG__=false;
-        for(let __iter__55 in __elements__56) {
-            __array__58.push(await __for_body__57(__elements__56[__iter__55]));
+        for(let __iter__58 in __elements__59) {
+            __array__61.push(await __for_body__60(__elements__59[__iter__58]));
             if(__BREAK__FLAG__) {
-                 __array__58.pop();
+                 __array__61.pop();
                 break;
                 
             }
-        }return __array__58;
+        }return __array__61;
          
     })();
     if (check_true (found)){
@@ -692,21 +701,21 @@ await Environment.set_global("except_nil",async function(items) {
         items=[items]
     };
     await (async function() {
-        let __for_body__61=async function(value) {
+        let __for_body__64=async function(value) {
             if (check_true (await (await Environment.get_global("not"))((null==value)))){
                 return (acc).push(value)
             }
         };
-        let __array__62=[],__elements__60=items;
+        let __array__65=[],__elements__63=items;
         let __BREAK__FLAG__=false;
-        for(let __iter__59 in __elements__60) {
-            __array__62.push(await __for_body__61(__elements__60[__iter__59]));
+        for(let __iter__62 in __elements__63) {
+            __array__65.push(await __for_body__64(__elements__63[__iter__62]));
             if(__BREAK__FLAG__) {
-                 __array__62.pop();
+                 __array__65.pop();
                 break;
                 
             }
-        }return __array__62;
+        }return __array__65;
          
     })();
     return acc
@@ -728,10 +737,10 @@ await Environment.set_global("array_to_object",async function(input_array) {
          return await clone(input_array) 
     })();
     await (async function(){
-         let __test_condition__63=async function() {
+         let __test_condition__66=async function() {
             return (await (await Environment.get_global("length"))(working_array)>0)
         };
-        let __body_ref__64=async function() {
+        let __body_ref__67=async function() {
             let v1=(working_array).shift();
             ;
             let v1t=await (await Environment.get_global("type"))(v1);
@@ -739,11 +748,11 @@ await Environment.set_global("array_to_object",async function(input_array) {
             return await async function(){
                 if (check_true ((v1t==="object"))) {
                     return output=await (await Environment.get_global("add"))(await (async function(){
-                        let __array_op_rval__65=output;
-                         if (__array_op_rval__65 instanceof Function){
-                            return await __array_op_rval__65(v1) 
+                        let __array_op_rval__68=output;
+                         if (__array_op_rval__68 instanceof Function){
+                            return await __array_op_rval__68(v1) 
                         } else {
-                            return [__array_op_rval__65,v1]
+                            return [__array_op_rval__68,v1]
                         }
                     })())
                 } else {
@@ -756,8 +765,8 @@ await Environment.set_global("array_to_object",async function(input_array) {
             } ()
         };
         let __BREAK__FLAG__=false;
-        while(await __test_condition__63()) {
-             await __body_ref__64();
+        while(await __test_condition__66()) {
+             await __body_ref__67();
              if(__BREAK__FLAG__) {
                  break;
                 
@@ -772,7 +781,7 @@ await Environment.set_global("split_text_in_array",async function(split_element,
     let output=[];
     ;
     await (async function() {
-        let __for_body__69=async function(item) {
+        let __for_body__72=async function(item) {
             return await async function(){
                 if (check_true ((item instanceof String || typeof item==='string'))) {
                     return (output).push(await (await Environment.get_global("split"))(item,split_element))
@@ -783,16 +792,16 @@ await Environment.set_global("split_text_in_array",async function(split_element,
                 }
             } ()
         };
-        let __array__70=[],__elements__68=input_array;
+        let __array__73=[],__elements__71=input_array;
         let __BREAK__FLAG__=false;
-        for(let __iter__67 in __elements__68) {
-            __array__70.push(await __for_body__69(__elements__68[__iter__67]));
+        for(let __iter__70 in __elements__71) {
+            __array__73.push(await __for_body__72(__elements__71[__iter__70]));
             if(__BREAK__FLAG__) {
-                 __array__70.pop();
+                 __array__73.pop();
                 break;
                 
             }
-        }return __array__70;
+        }return __array__73;
          
     })();
     return output
@@ -865,11 +874,11 @@ await Environment.set_global("split_words",async function(text_string) {
                 return await (await Environment.get_global("no_empties"))(((x).trim()).split(" "))
             } else {
                 return await (async function(){
-                    let __array_op_rval__71=x;
-                     if (__array_op_rval__71 instanceof Function){
-                        return await __array_op_rval__71() 
+                    let __array_op_rval__74=x;
+                     if (__array_op_rval__74 instanceof Function){
+                        return await __array_op_rval__74() 
                     } else {
-                        return [__array_op_rval__71]
+                        return [__array_op_rval__74]
                     }
                 })()
             }
@@ -918,7 +927,7 @@ await Environment.set_global("sha1",async function(text) {
             hexcodes=[];
             view=new DataView(hash);
             await (async function() {
-                let __for_body__74=async function(i) {
+                let __for_body__77=async function(i) {
                     return (hexcodes).push(await (async function() {
                         {
                              let __call_target__=await (async function() {
@@ -931,16 +940,16 @@ await Environment.set_global("sha1",async function(text) {
                         } 
                     })())
                 };
-                let __array__75=[],__elements__73=await (await Environment.get_global("range"))((view && view["byteLength"]));
+                let __array__78=[],__elements__76=await (await Environment.get_global("range"))((view && view["byteLength"]));
                 let __BREAK__FLAG__=false;
-                for(let __iter__72 in __elements__73) {
-                    __array__75.push(await __for_body__74(__elements__73[__iter__72]));
+                for(let __iter__75 in __elements__76) {
+                    __array__78.push(await __for_body__77(__elements__76[__iter__75]));
                     if(__BREAK__FLAG__) {
-                         __array__75.pop();
+                         __array__78.pop();
                         break;
                         
                     }
-                }return __array__75;
+                }return __array__78;
                  
             })();
             return (hexcodes).join("")
@@ -959,11 +968,11 @@ await Environment.set_global("remove_if",async function(f,container) {
     __result=null;
     __action=async function(v) {
         if (check_true (await (await Environment.get_global("not"))(await (async function(){
-            let __array_op_rval__76=f;
-             if (__array_op_rval__76 instanceof Function){
-                return await __array_op_rval__76(v) 
+            let __array_op_rval__79=f;
+             if (__array_op_rval__79 instanceof Function){
+                return await __array_op_rval__79(v) 
             } else {
-                return [__array_op_rval__76,v]
+                return [__array_op_rval__79,v]
             }
         })()))){
             return v
@@ -971,22 +980,22 @@ await Environment.set_global("remove_if",async function(f,container) {
     };
     ;
     await (async function() {
-        let __for_body__79=async function(__item) {
+        let __for_body__82=async function(__item) {
             __result=await __action(__item);
             if (check_true (__result)){
                 return (__collector).push(__result)
             }
         };
-        let __array__80=[],__elements__78=container;
+        let __array__83=[],__elements__81=container;
         let __BREAK__FLAG__=false;
-        for(let __iter__77 in __elements__78) {
-            __array__80.push(await __for_body__79(__elements__78[__iter__77]));
+        for(let __iter__80 in __elements__81) {
+            __array__83.push(await __for_body__82(__elements__81[__iter__80]));
             if(__BREAK__FLAG__) {
-                 __array__80.pop();
+                 __array__83.pop();
                 break;
                 
             }
-        }return __array__80;
+        }return __array__83;
          
     })();
     return __collector
@@ -1000,11 +1009,11 @@ await Environment.set_global("filter",async function(f,container) {
     __result=null;
     __action=async function(v) {
         if (check_true (await (async function(){
-            let __array_op_rval__81=f;
-             if (__array_op_rval__81 instanceof Function){
-                return await __array_op_rval__81(v) 
+            let __array_op_rval__84=f;
+             if (__array_op_rval__84 instanceof Function){
+                return await __array_op_rval__84(v) 
             } else {
-                return [__array_op_rval__81,v]
+                return [__array_op_rval__84,v]
             }
         })())){
             return v
@@ -1012,22 +1021,22 @@ await Environment.set_global("filter",async function(f,container) {
     };
     ;
     await (async function() {
-        let __for_body__84=async function(__item) {
+        let __for_body__87=async function(__item) {
             __result=await __action(__item);
             if (check_true (__result)){
                 return (__collector).push(__result)
             }
         };
-        let __array__85=[],__elements__83=container;
+        let __array__88=[],__elements__86=container;
         let __BREAK__FLAG__=false;
-        for(let __iter__82 in __elements__83) {
-            __array__85.push(await __for_body__84(__elements__83[__iter__82]));
+        for(let __iter__85 in __elements__86) {
+            __array__88.push(await __for_body__87(__elements__86[__iter__85]));
             if(__BREAK__FLAG__) {
-                 __array__85.pop();
+                 __array__88.pop();
                 break;
                 
             }
-        }return __array__85;
+        }return __array__88;
          
     })();
     return __collector
@@ -1041,21 +1050,21 @@ await Environment.set_global("max_value",async function(v) {
         
     };
     await (async function() {
-        let __for_body__88=async function(x) {
+        let __for_body__91=async function(x) {
             if (check_true (await (await Environment.get_global("not"))(await isNaN(x)))){
                 return m=await Math.max(x,m)
             }
         };
-        let __array__89=[],__elements__87=v;
+        let __array__92=[],__elements__90=v;
         let __BREAK__FLAG__=false;
-        for(let __iter__86 in __elements__87) {
-            __array__89.push(await __for_body__88(__elements__87[__iter__86]));
+        for(let __iter__89 in __elements__90) {
+            __array__92.push(await __for_body__91(__elements__90[__iter__89]));
             if(__BREAK__FLAG__) {
-                 __array__89.pop();
+                 __array__92.pop();
                 break;
                 
             }
-        }return __array__89;
+        }return __array__92;
          
     })();
     return m
@@ -1069,21 +1078,21 @@ await Environment.set_global("min_value",async function(v) {
         
     };
     await (async function() {
-        let __for_body__92=async function(x) {
+        let __for_body__95=async function(x) {
             if (check_true (await (await Environment.get_global("not"))(await isNaN(x)))){
                 return m=await Math.min(x,m)
             }
         };
-        let __array__93=[],__elements__91=v;
+        let __array__96=[],__elements__94=v;
         let __BREAK__FLAG__=false;
-        for(let __iter__90 in __elements__91) {
-            __array__93.push(await __for_body__92(__elements__91[__iter__90]));
+        for(let __iter__93 in __elements__94) {
+            __array__96.push(await __for_body__95(__elements__94[__iter__93]));
             if(__BREAK__FLAG__) {
-                 __array__93.pop();
+                 __array__96.pop();
                 break;
                 
             }
-        }return __array__93;
+        }return __array__96;
          
     })();
     if (check_true ((m===(await Environment.get_global("MAX_SAFE_INTEGER"))))){
@@ -1167,11 +1176,11 @@ await Environment.set_global("day_before_yesterday",async function() {
         })()) 
     })();
     return await (async function(){
-        let __array_op_rval__94=d1;
-         if (__array_op_rval__94 instanceof Function){
-            return await __array_op_rval__94(d2) 
+        let __array_op_rval__97=d1;
+         if (__array_op_rval__97 instanceof Function){
+            return await __array_op_rval__97(d2) 
         } else {
-            return [__array_op_rval__94,d2]
+            return [__array_op_rval__97,d2]
         }
     })()
 },{ "name":"day_before_yesterday","fn_args":"[]","description":"This function returns an array with two Date values.  The first, in index 0, is the start of the day before yesterday (midnight), and the second is 24 later.","usage":[],"tags":["time","date","range","prior","hours","24"],"requires":["clear_time","add_days"],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"core-ext.lisp"
@@ -1200,13 +1209,13 @@ await Environment.set_global("midnight-to-midnight",async function(dval) {
          return await (await Environment.get_global("clear_time"))(new Date(dval)) 
     })();
     return await (async function(){
-        let __array_op_rval__95=d1;
-         if (__array_op_rval__95 instanceof Function){
-            return await __array_op_rval__95(await (async function(){
+        let __array_op_rval__98=d1;
+         if (__array_op_rval__98 instanceof Function){
+            return await __array_op_rval__98(await (async function(){
                  return await (await Environment.get_global("set_hours"))(d2,24) 
             })()) 
         } else {
-            return [__array_op_rval__95,await (async function(){
+            return [__array_op_rval__98,await (async function(){
                  return await (await Environment.get_global("set_hours"))(d2,24) 
             })()]
         }
@@ -1285,7 +1294,7 @@ await Environment.set_global("date_to_string",async function(date_val,str_layout
     };
     format_desc=new Object();
     await (async function() {
-        let __for_body__100=async function(c) {
+        let __for_body__103=async function(c) {
             return await async function(){
                 if (check_true ((c==="yyyy"))) {
                     return await add_formatter("year","numeric")
@@ -1330,16 +1339,16 @@ await Environment.set_global("date_to_string",async function(date_val,str_layout
                 }
             } ()
         };
-        let __array__101=[],__elements__99=comps;
+        let __array__104=[],__elements__102=comps;
         let __BREAK__FLAG__=false;
-        for(let __iter__98 in __elements__99) {
-            __array__101.push(await __for_body__100(__elements__99[__iter__98]));
+        for(let __iter__101 in __elements__102) {
+            __array__104.push(await __for_body__103(__elements__102[__iter__101]));
             if(__BREAK__FLAG__) {
-                 __array__101.pop();
+                 __array__104.pop();
                 break;
                 
             }
-        }return __array__101;
+        }return __array__104;
          
     })();
     formatter=new Intl.DateTimeFormat([],format_desc);
@@ -1347,19 +1356,19 @@ await Environment.set_global("date_to_string",async function(date_val,str_layout
          return await (await Environment.get_global("date_components"))(date_val,formatter) 
     })();
     return (await (async function() {
-        let __for_body__104=async function(key) {
+        let __for_body__107=async function(key) {
             return (date_comps[key]|| key)
         };
-        let __array__105=[],__elements__103=construction;
+        let __array__108=[],__elements__106=construction;
         let __BREAK__FLAG__=false;
-        for(let __iter__102 in __elements__103) {
-            __array__105.push(await __for_body__104(__elements__103[__iter__102]));
+        for(let __iter__105 in __elements__106) {
+            __array__108.push(await __for_body__107(__elements__106[__iter__105]));
             if(__BREAK__FLAG__) {
-                 __array__105.pop();
+                 __array__108.pop();
                 break;
                 
             }
-        }return __array__105;
+        }return __array__108;
          
     })()).join("")
 },{ "name":"date_to_string","fn_args":"(date_val str_layout)","description":["=:+","Given a date value and a formatted template string, return a string representation of the date based on the formatted template string.","<br>","E.g. (date_to_string (new Date) \"yyyy-MM-dd HH:mm:ss\")<br>","<table>","<tr><td>","yyyy","</td><td>","Four position formatted year, e.g. 2021","</td></tr>","<tr><td>","yy","</td><td>","Two position formatted year, e.g. 21","</td></tr>","<tr><td>","dd","</td><td>","Two position formatted day of month, e.g. 03","</td></tr>","<tr><td>","d","</td><td>","1 position numeric day of month, e.g. 3","</td></tr>","<tr><td>","MM","</td><td>","Two position formatted month number, e.g. 06","</td></tr>","<tr><td>","M","</td><td>","One or two position formatted month number, e.g. 6 or 10","</td></tr>","<tr><td>","HH","</td><td>","Two position formatted 24 hour number, e.g. 08","</td></tr>","<tr><td>","H","</td><td>","One position formatted 24 hour, e.g 8","</td></tr>","<tr><td>","hh","</td><td>","Two position formatted 12 hour clock, e.g. 08","</td></tr>","<tr><td>","h","</td><td>","One position formatted 12 hour clock, e.g 8","</td></tr>","<tr><td>","mm","</td><td>","Minutes with 2 position width, eg. 05","</td></tr>","<tr><td>","m","</td><td>","Minutes with 1 or 2 positions, e.g 5 or 15.","</td></tr>","<tr><td>","ss","</td><td>","Seconds with 2 positions, e.g 03 or 25.","</td></tr>","<tr><td>","s","</td><td>","Seconds with 1 or 2 positions, e.g 3 or 25.","</td></tr>","<tr><td>","sss","</td><td>","Milliseconds with 3 digits, such as 092 or 562.","</td></tr>","<tr><td>","TZ","</td><td>","Include timezone abbreviated, e.g. GMT+1.","</td></tr>","<tr><td>","D","</td><td>","Weekday abbreviated to 1 position, such as T for Tuesday or Thursday, or W for Wednesday (in certain locales)","</td></tr>","<tr><td>","DD","</td><td>","Weekday shortened to 3 positions, such as Fri for Friday.","</td></tr>","<tr><td>","DDD","</td><td>","Full name of weekday, such as Saturday.","</td></tr>","</table>"],"usage":["date_val:Date","formatted_string:string"],"tags":["time","date","string","text","format","formatted"],"requires":["is_string?","split_by","push","date_components","join"],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"core-ext.lisp"
@@ -1462,19 +1471,19 @@ await Environment.set_global("demarked_number",async function(value,separator,pr
     })();
     if (check_true ((l>3))){
         await (async function() {
-            let __for_body__109=async function(p) {
+            let __for_body__112=async function(p) {
                 return await comps["splice"].call(comps,p,0,sep)
             };
-            let __array__110=[],__elements__108=(await (await Environment.get_global("range"))(3,l,3)).slice(0).reverse();
+            let __array__113=[],__elements__111=(await (await Environment.get_global("range"))(3,l,3)).slice(0).reverse();
             let __BREAK__FLAG__=false;
-            for(let __iter__107 in __elements__108) {
-                __array__110.push(await __for_body__109(__elements__108[__iter__107]));
+            for(let __iter__110 in __elements__111) {
+                __array__113.push(await __for_body__112(__elements__111[__iter__110]));
                 if(__BREAK__FLAG__) {
-                     __array__110.pop();
+                     __array__113.pop();
                     break;
                     
                 }
-            }return __array__110;
+            }return __array__113;
              
         })()
     };
@@ -1531,7 +1540,7 @@ await Environment.set_global("compare_list_ends",async function(l1,l2) {
 });
 await Environment.set_global("rgb_to_text",async function(rgb) {
     return (await (async function() {
-        let __for_body__113=async function(v) {
+        let __for_body__116=async function(v) {
             let vs=await (async function() {
                 {
                      let __call_target__=await Math.round((v* 255)), __call_method__="toString";
@@ -1545,16 +1554,16 @@ await Environment.set_global("rgb_to_text",async function(rgb) {
                 return vs
             }
         };
-        let __array__114=[],__elements__112=rgb;
+        let __array__117=[],__elements__115=rgb;
         let __BREAK__FLAG__=false;
-        for(let __iter__111 in __elements__112) {
-            __array__114.push(await __for_body__113(__elements__112[__iter__111]));
+        for(let __iter__114 in __elements__115) {
+            __array__117.push(await __for_body__116(__elements__115[__iter__114]));
             if(__BREAK__FLAG__) {
-                 __array__114.pop();
+                 __array__117.pop();
                 break;
                 
             }
-        }return __array__114;
+        }return __array__117;
          
     })()).join("")
 },{ "name":"rgb_to_text","fn_args":"(rgb)","usage":["rgb_values:array"],"description":["=:+","Given an array with 3 values ranging from 0 to 1, corresponding to the \"red\",\"green\",\"blue\" values of the described color, ","the function returns a string in the form of FFFFFF."],"tags":["colors","graphics"],"requires":["join","length"],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"core-ext.lisp"
@@ -1562,17 +1571,17 @@ await Environment.set_global("rgb_to_text",async function(rgb) {
 await Environment.set_global("text_to_rgb",async function(rgb_string) {
     if (check_true (rgb_string)){
         return await (async function(){
-            let __array_op_rval__115=(await parseInt((await (async function(){
+            let __array_op_rval__118=(await parseInt((await (async function(){
                  return await (await Environment.get_global("nth"))([0,1],rgb_string) 
             })()).join(''),16)/ 255);
-             if (__array_op_rval__115 instanceof Function){
-                return await __array_op_rval__115((await parseInt((await (async function(){
+             if (__array_op_rval__118 instanceof Function){
+                return await __array_op_rval__118((await parseInt((await (async function(){
                      return await (await Environment.get_global("nth"))([2,3],rgb_string) 
                 })()).join(''),16)/ 255),(await parseInt((await (async function(){
                      return await (await Environment.get_global("nth"))([4,5],rgb_string) 
                 })()).join(''),16)/ 255)) 
             } else {
-                return [__array_op_rval__115,(await parseInt((await (async function(){
+                return [__array_op_rval__118,(await parseInt((await (async function(){
                      return await (await Environment.get_global("nth"))([2,3],rgb_string) 
                 })()).join(''),16)/ 255),(await parseInt((await (async function(){
                      return await (await Environment.get_global("nth"))([4,5],rgb_string) 
@@ -1638,11 +1647,11 @@ await Environment.set_global("rgb_to_hsv",async function(rgb) {
             computedS=((maxRGB- minRGB)/ maxRGB);
             computedV=maxRGB;
             return await (async function(){
-                let __array_op_rval__117=computedH;
-                 if (__array_op_rval__117 instanceof Function){
-                    return await __array_op_rval__117(computedS,computedV) 
+                let __array_op_rval__120=computedH;
+                 if (__array_op_rval__120 instanceof Function){
+                    return await __array_op_rval__120(computedS,computedV) 
                 } else {
-                    return [__array_op_rval__117,computedS,computedV]
+                    return [__array_op_rval__120,computedS,computedV]
                 }
             })()
         }
@@ -1652,20 +1661,20 @@ await Environment.set_global("rgb_to_hsv",async function(rgb) {
 await Environment.set_global("tint_rgb",async function(rgb,tint_factor) {
     if (check_true ((rgb&& tint_factor))){
         return await (async function() {
-            let __for_body__120=async function(c) {
+            let __for_body__123=async function(c) {
                 c=(255* c);
                 return (await (await Environment.get_global("add"))(c,((255- c)* tint_factor))/ 255)
             };
-            let __array__121=[],__elements__119=rgb;
+            let __array__124=[],__elements__122=rgb;
             let __BREAK__FLAG__=false;
-            for(let __iter__118 in __elements__119) {
-                __array__121.push(await __for_body__120(__elements__119[__iter__118]));
+            for(let __iter__121 in __elements__122) {
+                __array__124.push(await __for_body__123(__elements__122[__iter__121]));
                 if(__BREAK__FLAG__) {
-                     __array__121.pop();
+                     __array__124.pop();
                     break;
                     
                 }
-            }return __array__121;
+            }return __array__124;
              
         })()
     } else {
@@ -1676,20 +1685,20 @@ await Environment.set_global("tint_rgb",async function(rgb,tint_factor) {
 await Environment.set_global("shade_rgb",async function(rgb,shade_factor) {
     if (check_true ((rgb&& shade_factor))){
         return await (async function() {
-            let __for_body__124=async function(c) {
+            let __for_body__127=async function(c) {
                 c=(255* c);
                 return ((c* (1- shade_factor))/ 255)
             };
-            let __array__125=[],__elements__123=rgb;
+            let __array__128=[],__elements__126=rgb;
             let __BREAK__FLAG__=false;
-            for(let __iter__122 in __elements__123) {
-                __array__125.push(await __for_body__124(__elements__123[__iter__122]));
+            for(let __iter__125 in __elements__126) {
+                __array__128.push(await __for_body__127(__elements__126[__iter__125]));
                 if(__BREAK__FLAG__) {
-                     __array__125.pop();
+                     __array__128.pop();
                     break;
                     
                 }
-            }return __array__125;
+            }return __array__128;
              
         })()
     } else {
@@ -1785,7 +1794,7 @@ await Environment.set_global("scan_list",async function(regex,container) {
     let r=null;
     ;
     await (async function() {
-        let __for_body__128=async function(item) {
+        let __for_body__131=async function(item) {
             r=await (async function(){
                 if (check_true ((item instanceof String || typeof item==='string'))){
                     return await item["match"].call(item,expr)
@@ -1803,16 +1812,16 @@ await Environment.set_global("scan_list",async function(regex,container) {
             };
             return cnt+=1
         };
-        let __array__129=[],__elements__127=(container|| []);
+        let __array__132=[],__elements__130=(container|| []);
         let __BREAK__FLAG__=false;
-        for(let __iter__126 in __elements__127) {
-            __array__129.push(await __for_body__128(__elements__127[__iter__126]));
+        for(let __iter__129 in __elements__130) {
+            __array__132.push(await __for_body__131(__elements__130[__iter__129]));
             if(__BREAK__FLAG__) {
-                 __array__129.pop();
+                 __array__132.pop();
                 break;
                 
             }
-        }return __array__129;
+        }return __array__132;
          
     })();
     return results
@@ -1840,10 +1849,10 @@ await Environment.set_global("gather_up_prop",async function(key,values) {
 });
 await Environment.set_global("sum_up_prop",async function(key,values) {
     return await (async function(){
-        let __apply_args__130=await (await Environment.get_global("flatten"))(await (async function(){
+        let __apply_args__133=await (await Environment.get_global("flatten"))(await (async function(){
              return await (await Environment.get_global("gather_up_prop"))(key,values) 
         })());
-        return ( (await Environment.get_global("add"))).apply(this,__apply_args__130)
+        return ( (await Environment.get_global("add"))).apply(this,__apply_args__133)
     })()
 },{ "name":"sum_up_prop","fn_args":"(key values)","usage":["key:string","values:array|object"],"description":"Given a key and an object or array of objects, return the total sum amount of the given key.","tags":["sum","key","property","objects","iteration"],"requires":["add","flatten","gather_up_prop"],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"core-ext.lisp"
 });
@@ -1851,7 +1860,7 @@ await Environment.set_global("scan_for",async function(non_nil_prop,list_of_obje
     let rval=null;
     ;
     await (async function() {
-        let __for_body__134=async function(val) {
+        let __for_body__137=async function(val) {
             if (check_true ((val&& val[non_nil_prop]))){
                 {
                     rval=val[non_nil_prop];
@@ -1860,16 +1869,16 @@ await Environment.set_global("scan_for",async function(non_nil_prop,list_of_obje
                 }
             }
         };
-        let __array__135=[],__elements__133=(list_of_objects|| []);
+        let __array__138=[],__elements__136=(list_of_objects|| []);
         let __BREAK__FLAG__=false;
-        for(let __iter__132 in __elements__133) {
-            __array__135.push(await __for_body__134(__elements__133[__iter__132]));
+        for(let __iter__135 in __elements__136) {
+            __array__138.push(await __for_body__137(__elements__136[__iter__135]));
             if(__BREAK__FLAG__) {
-                 __array__135.pop();
+                 __array__138.pop();
                 break;
                 
             }
-        }return __array__135;
+        }return __array__138;
          
     })();
     return rval
@@ -1892,11 +1901,11 @@ await Environment.set_global("make_sort_buckets",async function() {
                 } else {
                     await async function(){
                         buckets[category]=await (async function(){
-                            let __array_op_rval__137=thing;
-                             if (__array_op_rval__137 instanceof Function){
-                                return await __array_op_rval__137() 
+                            let __array_op_rval__140=thing;
+                             if (__array_op_rval__140 instanceof Function){
+                                return await __array_op_rval__140() 
                             } else {
-                                return [__array_op_rval__137]
+                                return [__array_op_rval__140]
                             }
                         })();
                         return buckets;
@@ -1950,18 +1959,18 @@ await Environment.set_global("tokenize_delimited_text",async function(text,optio
         }
     };
     (acc).push((await (async function(){
-        let __targ__138=(rval).pop();
-        if (__targ__138){
-             return(__targ__138)["text"]
+        let __targ__141=(rval).pop();
+        if (__targ__141){
+             return(__targ__141)["text"]
         } 
     })()|| ""));
     if (check_true ((split_buf instanceof Array))){
         {
             await (async function(){
-                 let __test_condition__139=async function() {
+                 let __test_condition__142=async function() {
                     return ((idx<(split_buf && split_buf.length))&& split_buf[(idx+ 1)])
                 };
-                let __body_ref__140=async function() {
+                let __body_ref__143=async function() {
                     idx+=1;
                     c=split_buf[idx];
                     ccode=await c["charCodeAt"].call(c,0);
@@ -2073,8 +2082,8 @@ await Environment.set_global("tokenize_delimited_text",async function(text,optio
                     return last_ccode=ccode
                 };
                 let __BREAK__FLAG__=false;
-                while(await __test_condition__139()) {
-                     await __body_ref__140();
+                while(await __test_condition__142()) {
+                     await __body_ref__143();
                      if(__BREAK__FLAG__) {
                          break;
                         
@@ -2137,7 +2146,7 @@ await Environment.set_global("parse_csv",async function(csv_data,options) {
         await (await Environment.get_global("sleep"))(0.1)
     };
     return await (async function() {
-        let __for_body__143=async function(v) {
+        let __for_body__146=async function(v) {
             if (check_true (interruptions)){
                 {
                     count+=1;
@@ -2146,11 +2155,11 @@ await Environment.set_global("parse_csv",async function(csv_data,options) {
                             await (await Environment.get_global("sleep"))(0.1);
                             if (check_true ((options && options["notifier"]))){
                                 await (async function(){
-                                    let __array_op_rval__145=(options && options["notifier"]);
-                                     if (__array_op_rval__145 instanceof Function){
-                                        return await __array_op_rval__145((count/ total_lines),count,total_lines) 
+                                    let __array_op_rval__148=(options && options["notifier"]);
+                                     if (__array_op_rval__148 instanceof Function){
+                                        return await __array_op_rval__148((count/ total_lines),count,total_lines) 
                                     } else {
-                                        return [__array_op_rval__145,(count/ total_lines),count,total_lines]
+                                        return [__array_op_rval__148,(count/ total_lines),count,total_lines]
                                     }
                                 })()
                             }
@@ -2164,43 +2173,43 @@ await Environment.set_global("parse_csv",async function(csv_data,options) {
                     {
                         rval=[];
                         await (async function() {
-                            let __for_body__148=async function(m) {
+                            let __for_body__151=async function(m) {
                                 return (rval).push(await (async function(){
-                                    let __array_op_rval__150=(m && m["index"]);
-                                     if (__array_op_rval__150 instanceof Function){
-                                        return await __array_op_rval__150(await (await Environment.get_global("replace"))(sepval_r,"!SEPVAL!",m["1"]),m["1"]) 
+                                    let __array_op_rval__153=(m && m["index"]);
+                                     if (__array_op_rval__153 instanceof Function){
+                                        return await __array_op_rval__153(await (await Environment.get_global("replace"))(sepval_r,"!SEPVAL!",m["1"]),m["1"]) 
                                     } else {
-                                        return [__array_op_rval__150,await (await Environment.get_global("replace"))(sepval_r,"!SEPVAL!",m["1"]),m["1"]]
+                                        return [__array_op_rval__153,await (await Environment.get_global("replace"))(sepval_r,"!SEPVAL!",m["1"]),m["1"]]
                                     }
                                 })())
                             };
-                            let __array__149=[],__elements__147=match_list;
+                            let __array__152=[],__elements__150=match_list;
                             let __BREAK__FLAG__=false;
-                            for(let __iter__146 in __elements__147) {
-                                __array__149.push(await __for_body__148(__elements__147[__iter__146]));
+                            for(let __iter__149 in __elements__150) {
+                                __array__152.push(await __for_body__151(__elements__150[__iter__149]));
                                 if(__BREAK__FLAG__) {
-                                     __array__149.pop();
+                                     __array__152.pop();
                                     break;
                                     
                                 }
-                            }return __array__149;
+                            }return __array__152;
                              
                         })();
                         tmp=v;
                         await (async function() {
-                            let __for_body__153=async function(r) {
+                            let __for_body__156=async function(r) {
                                 return tmp=(""+ await tmp["substr"].call(tmp,0,(r && r["0"]))+ (r && r["1"])+ await tmp["substr"].call(tmp,(2+ (r && r["0"])+ await (await Environment.get_global("length"))((r && r["2"])))))
                             };
-                            let __array__154=[],__elements__152=rval;
+                            let __array__157=[],__elements__155=rval;
                             let __BREAK__FLAG__=false;
-                            for(let __iter__151 in __elements__152) {
-                                __array__154.push(await __for_body__153(__elements__152[__iter__151]));
+                            for(let __iter__154 in __elements__155) {
+                                __array__157.push(await __for_body__156(__elements__155[__iter__154]));
                                 if(__BREAK__FLAG__) {
-                                     __array__154.pop();
+                                     __array__157.pop();
                                     break;
                                     
                                 }
-                            }return __array__154;
+                            }return __array__157;
                              
                         })();
                         return tmp
@@ -2210,32 +2219,32 @@ await Environment.set_global("parse_csv",async function(csv_data,options) {
                 }
             })();
             return await (async function() {
-                let __for_body__157=async function(segment) {
+                let __for_body__160=async function(segment) {
                     return await (await Environment.get_global("replace"))(fixer_r,sepval,segment)
                 };
-                let __array__158=[],__elements__156=(line).split(sepval);
+                let __array__161=[],__elements__159=(line).split(sepval);
                 let __BREAK__FLAG__=false;
-                for(let __iter__155 in __elements__156) {
-                    __array__158.push(await __for_body__157(__elements__156[__iter__155]));
+                for(let __iter__158 in __elements__159) {
+                    __array__161.push(await __for_body__160(__elements__159[__iter__158]));
                     if(__BREAK__FLAG__) {
-                         __array__158.pop();
+                         __array__161.pop();
                         break;
                         
                     }
-                }return __array__158;
+                }return __array__161;
                  
             })()
         };
-        let __array__144=[],__elements__142=lines;
+        let __array__147=[],__elements__145=lines;
         let __BREAK__FLAG__=false;
-        for(let __iter__141 in __elements__142) {
-            __array__144.push(await __for_body__143(__elements__142[__iter__141]));
+        for(let __iter__144 in __elements__145) {
+            __array__147.push(await __for_body__146(__elements__145[__iter__144]));
             if(__BREAK__FLAG__) {
-                 __array__144.pop();
+                 __array__147.pop();
                 break;
                 
             }
-        }return __array__144;
+        }return __array__147;
          
     })()
 },{ "name":"parse_csv","fn_args":"(csv_data options)","description":["=:+","Given a text file of CSV data and an optional options value, parse and return a JSON structure of the CSV data as nested arrays.","<br>","Options can contain the following values:<br>","<table><tr><td>separator</td><td>A text value for the separator to use.  ","The default is a comma.</td></tr><tr><td>interruptions</td><td>If set to true, ","will pause regularly during processing for 1/10th of a second to allow other event queue activities to occur.</td>","</tr><tr><td>notifier</td><td>If interruptions is true, notifier will be triggered with ","the progress of work as a percentage of completion (0 - 1), the current count and the total rows.</td></tr></table>"],"usage":["csv_data:string","options:object?"],"tags":["parse","list","values","table","tabular","csv"],"requires":["is_array?","is_string?","split_by","replace","sleep","reverse","scan_str","push","length"],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"core-ext.lisp"
@@ -2244,7 +2253,7 @@ await Environment.set_global("to_csv",async function(rows,delimiter) {
     let quote_quoter=new RegExp("\"","g");
     ;
     return (await (async function() {
-        let __for_body__161=async function(row) {
+        let __for_body__164=async function(row) {
             return (await (async function(){
                  return await (await Environment.get_global("map"))(async function(v) {
                     if (check_true (((v instanceof String || typeof v==='string')&& (await (await Environment.get_global("contains?"))(" ",(""+ v+ ""))|| await (await Environment.get_global("contains?"))(delimiter,v)|| await (await Environment.get_global("contains?"))("\"",v))))){
@@ -2261,16 +2270,16 @@ await Environment.set_global("to_csv",async function(rows,delimiter) {
                 }
             })())
         };
-        let __array__162=[],__elements__160=rows;
+        let __array__165=[],__elements__163=rows;
         let __BREAK__FLAG__=false;
-        for(let __iter__159 in __elements__160) {
-            __array__162.push(await __for_body__161(__elements__160[__iter__159]));
+        for(let __iter__162 in __elements__163) {
+            __array__165.push(await __for_body__164(__elements__163[__iter__162]));
             if(__BREAK__FLAG__) {
-                 __array__162.pop();
+                 __array__165.pop();
                 break;
                 
             }
-        }return __array__162;
+        }return __array__165;
          
     })()).join("\n")
 },{ "name":"to_csv","fn_args":"[\"rows\" delimiter]","description":["=:+","Given a list of rows, which are expected to be lists themselves, ","join the contents of the rows together via , and then join the rows ","together into a csv buffer using a newline, then returned as a string."],"usage":["rows:list","delimiter:string"],"tags":["csv","values","report","comma","serialize","list"],"requires":["join","map","is_string?","contains?","replace"],"externals":["ReferenceError","Object","Date","Math","Error","RegExp","Function","parseFloat","clone","TextEncoder","crypto","DataView","TypeError","subtype","isNaN","RangeError","Intl","parseInt","console","Promise","FileReader","Blob","Array","Uint8Array"],"source_name":"core-ext.lisp"
@@ -2293,7 +2302,7 @@ await Environment.set_global("ensure_keys",async function(keylist,obj,default_va
         }
     };
     await (async function() {
-        let __for_body__165=async function(key) {
+        let __for_body__168=async function(key) {
             if (check_true ((undefined===obj[key]))){
                 {
                     return await async function(){
@@ -2304,16 +2313,16 @@ await Environment.set_global("ensure_keys",async function(keylist,obj,default_va
                 }
             }
         };
-        let __array__166=[],__elements__164=keylist;
+        let __array__169=[],__elements__167=keylist;
         let __BREAK__FLAG__=false;
-        for(let __iter__163 in __elements__164) {
-            __array__166.push(await __for_body__165(__elements__164[__iter__163]));
+        for(let __iter__166 in __elements__167) {
+            __array__169.push(await __for_body__168(__elements__167[__iter__166]));
             if(__BREAK__FLAG__) {
-                 __array__166.pop();
+                 __array__169.pop();
                 break;
                 
             }
-        }return __array__166;
+        }return __array__169;
          
     })();
     return obj
@@ -2381,16 +2390,16 @@ await (async function(){
         if (check_true ((to>from))){
             {
                  ( function(){
-                     let __test_condition__168=function() {
+                     let __test_condition__171=function() {
                         return (cur<=to)
                     };
-                    let __body_ref__169=function() {
+                    let __body_ref__172=function() {
                         (acc).push(cur);
                         return cur=(cur+ step_size)
                     };
                     let __BREAK__FLAG__=false;
-                    while( __test_condition__168()) {
-                          __body_ref__169();
+                    while( __test_condition__171()) {
+                          __body_ref__172();
                          if(__BREAK__FLAG__) {
                              break;
                             
@@ -2405,16 +2414,16 @@ await (async function(){
         } else {
             {
                  ( function(){
-                     let __test_condition__170=function() {
+                     let __test_condition__173=function() {
                         return (cur>=to)
                     };
-                    let __body_ref__171=function() {
+                    let __body_ref__174=function() {
                         (acc).push(cur);
                         return cur=(cur+ step_size)
                     };
                     let __BREAK__FLAG__=false;
-                    while( __test_condition__170()) {
-                          __body_ref__171();
+                    while( __test_condition__173()) {
+                          __body_ref__174();
                          if(__BREAK__FLAG__) {
                              break;
                             
@@ -2433,20 +2442,20 @@ await (async function(){
 })();
 await Environment.set_global("encode_to_base64",async function(array_buffer_data) {
     return new Promise(async function(resolve) {
-        let __reader__172= async function(){
+        let complete;
+        let __reader__175= async function(){
             return new FileReader()
         };
-        let complete;
         {
-            let reader=await __reader__172();
-            ;
+            let reader;
+            reader=await __reader__175();
             complete=async function() {
                 return await (async function(){
-                    let __array_op_rval__173=resolve;
-                     if (__array_op_rval__173 instanceof Function){
-                        return await __array_op_rval__173(await (await Environment.get_global("second"))(((reader && reader["result"])).split(","))) 
+                    let __array_op_rval__176=resolve;
+                     if (__array_op_rval__176 instanceof Function){
+                        return await __array_op_rval__176(await (await Environment.get_global("second"))(((reader && reader["result"])).split(","))) 
                     } else {
-                        return [__array_op_rval__173,await (await Environment.get_global("second"))(((reader && reader["result"])).split(","))]
+                        return [__array_op_rval__176,await (await Environment.get_global("second"))(((reader && reader["result"])).split(","))]
                     }
                 })()
             };
@@ -2456,11 +2465,11 @@ await Environment.set_global("encode_to_base64",async function(array_buffer_data
                 
             }();
             return await reader["readAsDataURL"].call(reader,new Blob(await (async function(){
-                let __array_op_rval__175=array_buffer_data;
-                 if (__array_op_rval__175 instanceof Function){
-                    return await __array_op_rval__175() 
+                let __array_op_rval__178=array_buffer_data;
+                 if (__array_op_rval__178 instanceof Function){
+                    return await __array_op_rval__178() 
                 } else {
-                    return [__array_op_rval__175]
+                    return [__array_op_rval__178]
                 }
             })()))
         }
@@ -2485,7 +2494,7 @@ await Environment.set_global("unload_core_ext",async function() {
     count=0;
     core_handle=await Environment["get_namespace_handle"].call(Environment,"core");
     await (async function() {
-        let __for_body__178=async function(def) {
+        let __for_body__181=async function(def) {
             if (check_true (((def && def["source_name"])==="src/core-ext.lisp"))){
                 {
                     console.log(("(undefine `"+ (def && def.name)+ ")"));
@@ -2495,16 +2504,16 @@ await Environment.set_global("unload_core_ext",async function() {
                 }
             }
         };
-        let __array__179=[],__elements__177=(core_handle && core_handle["definitions"]);
+        let __array__182=[],__elements__180=(core_handle && core_handle["definitions"]);
         let __BREAK__FLAG__=false;
-        for(let __iter__176 in __elements__177) {
-            __array__179.push(await __for_body__178(__elements__177[__iter__176]));
+        for(let __iter__179 in __elements__180) {
+            __array__182.push(await __for_body__181(__elements__180[__iter__179]));
             if(__BREAK__FLAG__) {
-                 __array__179.pop();
+                 __array__182.pop();
                 break;
                 
             }
-        }return __array__179;
+        }return __array__182;
          
     })();
     console.log(("removed "+ count+ " definitions."));
@@ -2527,7 +2536,7 @@ await Environment.set_global("documentation_coverage",async function(ns) {
     missing=[];
     total=0;
     await (async function() {
-        let __for_body__182=async function(_pset) {
+        let __for_body__185=async function(_pset) {
             {
                 let sym;
                 let meta;
@@ -2540,16 +2549,16 @@ await Environment.set_global("documentation_coverage",async function(ns) {
                 }
             }
         };
-        let __array__183=[],__elements__181=await (await Environment.get_global("pairs"))((env && env["definitions"]));
+        let __array__186=[],__elements__184=await (await Environment.get_global("pairs"))((env && env["definitions"]));
         let __BREAK__FLAG__=false;
-        for(let __iter__180 in __elements__181) {
-            __array__183.push(await __for_body__182(__elements__181[__iter__180]));
+        for(let __iter__183 in __elements__184) {
+            __array__186.push(await __for_body__185(__elements__184[__iter__183]));
             if(__BREAK__FLAG__) {
-                 __array__183.pop();
+                 __array__186.pop();
                 break;
                 
             }
-        }return __array__183;
+        }return __array__186;
          
     })();
     total=((good && good.length)+ (missing && missing.length));
