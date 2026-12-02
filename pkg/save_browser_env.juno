@@ -21,9 +21,9 @@
                                   earth_tones: (read_text_file "html/themes/earth_tones.css")
                                   warm: (read_text_file "html/themes/warm.css")
                                   ice: (read_text_file "html/themes/ice.css")
-                                  enterprise: (read_text_file "html/themes/enterprise.css")
                                   cobalt: (read_text_file "html/themes/cobalt.css")
                                   dark_grey: (read_text_file "html/themes/dark_grey.css")
+                                  darker_grey: (read_text_file "html/themes/darker_grey.css")
                                   idle_fingers: (read_text_file "html/themes/idle_fingers.css")
                                   dark_was_the_night: (read_text_file "html/themes/dark_was_the_night.css") })
 (defglobal core/browser_initializer ((quote quote) (LZString.compressToBase64 (read_text_file "pkg/browser_initializer.juno"))))
@@ -35,6 +35,36 @@
 ;; Make sure we have the ability to produce a file..
 (when (not (contains? "io" *env_config*.features))
   (import "src/base-io.lisp"))
+;; save_locally is the browser download function.  src/base-io.lisp only
+;; defines it when compiled in a browser (if_compile_time_defined `document),
+;; so a build run under Deno would leave it out of the browser image.
+;; Define it here so it is captured in *core_symbols* and saved.
+(defun core/save_locally (fname data content_type)
+   (declare (object window document Blob)
+            (global window document Blob))
+   (if (and (not (== (typeof window) "undefined"))
+            (prop window `document))
+       (let
+          ((blob (new Blob [ data ] { type: content_type }))
+           (elem (-> window.document `createElement `a)))
+          (set_prop elem
+             `href
+             (-> window.URL `createObjectURL blob)
+             `download
+             fname)
+          (-> document.body `appendChild elem)
+          (-> elem `click)
+          (-> document.body `removeChild elem)
+          true)
+       false)
+   {
+     `description: (+ "Provided a filename, a data buffer, and a MIME type, such as \"text/javascript\", "
+                      "triggers a browser download of the provided data with the filename.  Depending "
+                      "on the browser configuration, the data will be saved to the configured "
+                      "user download directory, or prompt the user for a save location. ")
+     `usage: [ "filename:string" "data:*" "content_type:string" ]
+     `tags: [ "save" "download" "browser" ]
+     })
 
 (import "src/build-tools.lisp")
 

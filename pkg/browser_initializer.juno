@@ -1,5 +1,5 @@
 ; Seedling IDE Consolidated Source File
-; Copyright (c) 2022-2024, Kina, LLC
+; Copyright (c) 2022-2026, Kina, LLC
 ; 🌱
 
 ; Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -16453,7 +16453,7 @@
       (when switch_to_repl?
          (show_control *system_repl*))
       (log (div { `style: "padding: 5px; font-family: var(--main-app-font);" }
-                (div { `style: "margin-bottom: 10px;font-size: 1.2em; font-weight: bold;" } "Seedling IDE - (c) 2024 Kina" (a { `style: "padding-left: 10px;"  href:"https://kinaknowledge.com" target: "_blank" } "kinaknowledge.com"))
+                (div { `style: "margin-bottom: 10px;font-size: 1.2em; font-weight: bold;" } "Seedling IDE - (c) 2026 Kina" (a { `style: "padding-left: 10px;"  href:"https://kinaknowledge.com" target: "_blank" } "kinaknowledge.com"))
                 (div { `style: "margin-bottom: 5px;" } "Build: " Environment.build_version)
                 (div { `style: "margin-bottom: 5px;" } "MIT License")
                 (div { `style: "margin-bottom: 10px;" } "For license details see Help->Licenses")
@@ -19279,6 +19279,18 @@
        (if (== server_platform "windows")
            (= kickstart_result (-> remote_connection `evaluate (as_lisp `(sys/system "powershell.exe ./scripts/build_browser_env.ps1"))))
            (= kickstart_result (-> remote_connection `evaluate (as_lisp `(sys/system "./scripts/build_browser_env.sh")))))
+       (unless (and kickstart_result kickstart_result.success)
+          (progn
+             (log "Seedling build failed (exit code: " (and kickstart_result kickstart_result.code) ")")
+             (when kickstart_result
+                (for_each (v (split_by "\n" (or kickstart_result.stdout "")))
+                   (log v))
+                (for_each (v (split_by "\n" (or kickstart_result.stderr "")))
+                   (log v)))
+             (-> remote_connection `close)
+             (alert_box (dtext "Error")
+                        (dtext "The Seedling build failed. See the System REPL for details."))
+             (return nil)))
        (when kickstart_result.success
           (for_each (v (split_by "\n" kickstart_result.stdout))
              (log v))
