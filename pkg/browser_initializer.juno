@@ -20027,6 +20027,56 @@
      })
           
 
+(defun in_server_pkg_dir? (filename _provided_env)
+   (let
+      ((env_details (if (is_object? _provided_env)
+                        _provided_env
+                        (aif (http/get "/base_directory")
+                           (and it.rval
+                              (== it.rval "OK")
+                              (prop it `data)))))
+       (resolve_comps (fn (path_str)
+                         (let
+                            ((acc []))
+                            (for_each (v (split_by "/" path_str))
+                               (cond
+                                  (or (blank? v)
+                                      (== v "."))
+                                  nil
+                                  (== v "..")
+                                  (pop acc)
+                                  else
+                                  (push acc v)))
+                            acc)))
+       (base nil)
+       (file_comps nil)
+       (pkg_comps nil))
+      (if (or (not (is_string? filename))
+              (not (is_object? env_details))
+              (not (is_string? env_details.base))
+              (not (is_string? env_details.cwd)))
+          (return false))
+      ;; a relative base directory is relative to the server process cwd
+      (= base (if (starts_with? "/" env_details.base)
+                  env_details.base
+                  (+ env_details.cwd "/" env_details.base)))
+      (= file_comps (resolve_comps (+ base "/" filename)))
+      (= pkg_comps (conj (resolve_comps env_details.cwd) [ "pkg" ]))
+      (and (== (length file_comps)
+               (+ (length pkg_comps) 1))
+           (== (join "/" (chop file_comps))
+               (join "/" pkg_comps))))
+   {
+       `description: (+ "Given a filename relative to the server file system root (as used by "
+                        "edit_file and the /files service), returns true if the file is located "
+                        "directly in the pkg directory of the server process's current working "
+                        "directory, otherwise false.  The server's base directory and cwd are "
+                        "obtained from the /base_directory service, unless an object with base "
+                        "and cwd keys is provided as the second argument.")
+       `usage: ["filename:string" "env_details:?object"]
+       `tags: ["file" "path" "pkg" "server" "read_only" "base_directory"]
+   })
+
 (defun edit_file (options)
    (let
       ((options (cond 
@@ -20089,6 +20139,16 @@
       (set_prop options
          `path
          symbol_path)
+      
+      ;; files in the pkg/ directory open read-only by default, unless
+      ;; the caller explicitly provides a read_only value or is creating the file
+      (when (and (eq nil options.read_only)
+                 (not options.create_mode)
+                 (in_server_pkg_dir? options.filename))
+         (set_prop options
+            `read_only
+            true)
+         (notify (+ (dtext "Opened in read-only mode") ": " options.filename)))
       (alert_on_error "File Open Error"
          (new_buffer options)))
    {
@@ -20097,7 +20157,9 @@
                         "If an error is encountered, the error will be presented to the user "
                         "in a popup window and nil returned.  If called with no options, the "
                         "function will prompt the user to select a file via a file_tree_browser "
-                        "control.  If create_mode is true in the options, then a new file "
+                        "control.  Files in the server's pkg/ directory are opened read-only by default "
+                        "(and the user is notified) unless read_only is explicitly provided in "
+                        "the options.  If create_mode is true in the options, then a new file "
                         "creation will be attempted and an editor returned for that.  If a "
                         "new file cannot be created, the user will be warned and nil will "
                         "be returned.")
