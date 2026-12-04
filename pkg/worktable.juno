@@ -595,6 +595,7 @@
        (pcb (if (is_function? progress_cb)
                 progress_cb))
        (row_count 0))
+      (log "profile_rows: # of rows:" (length rows) (if (> (length rows) 0) (length rows.0)"No data"))
    (for (row rows)
         (inc row_count)
         (when (and pcb
@@ -1568,7 +1569,7 @@
        (initialize (fn ()
                       (unless initialized
                          (= initialized true)
-                         (-> *system_repl* `clear_output)
+                         ;(-> *system_repl* `clear_output)
                          
                          (log "filter_table_view: initialize: options: " options)
                          (log "filter_table_view: column_meta: " column_meta)
@@ -1601,9 +1602,12 @@
                                    ;; these are details
                                    (process_selected_dates true)
                                    (for (val options.selected_values)
-                                        (set_path [ (prop value_to_item_map val) `children 0 `children 0 `checked ]
-                                                  item_selectors
-                                                  val)))))
+                                        (try
+                                           (set_path [ (prop value_to_item_map val) `children 0 `children 0 `checked ]
+                                                     item_selectors
+                                                     val)
+                                           (catch Error (e)
+                                              (log "filter_table_view: initialize: ERROR: caught exception on set_path: " e.message)))))))
                          (if (and (not options.reset)
                                     (== options.include_blanks false))
                             (set_prop blanks.children.0.children.0 `checked false)
@@ -2104,6 +2108,11 @@
                   tcontainer
                   view_overlay
                   ))
+       (tlog user/log)
+       (log (if options.debug
+                tlog
+                (fn ()
+                   nil)))
        (alive true)
        (column_header_elements [])
        (working_row_data [])
@@ -2258,6 +2267,7 @@
                                               options.columns.length
                                               0)))
                  (col_data nil)
+                 
                  (nada (when pbr 
                           (-> pbr `set_text (dtext "Profiling Data"))
                           (sleep 0)))
@@ -2267,7 +2277,7 @@
                                                    (progn
                                                       (-> pbr `set_value v)
                                                       (sleep 0)))))))
-                ;(log "initialize_data: " profile_data)
+                (log "initialize_data: total columns:" total_columns working_row_data)
                 (set_prop state
                    `total_columns total_columns
                    `total_rows max_rows
@@ -2359,8 +2369,9 @@
                         (prop (first row_data) `uuid)
                         row_data))
                 
-                (when (eq nil state.last_focus)
-                   (log "initialize_data: setting focus to: 0 0")
+                (when (and (eq nil state.last_focus)
+                           (> working_row_data.length 0))
+                   ;(log "initialize_data: setting focus to: 0 0")
                    (set_prop state
                       `last_focus
                       [(get_row_id_for_row_number 0)
@@ -2375,7 +2386,7 @@
                                                     (progn
                                                        (-> pbr `set_value v)
                                                        (sleep 0))))))
-
+                
                 (when pbr
                    (-> pbr `close)))))
        
@@ -2404,22 +2415,26 @@
        (set (fn (data)
                (let
                   ((sorted_columns nil))
-                  (log "set: options: " options)
-                  (= working_row_data
-                     (clone data))
-                  (= search_row_data working_row_data)
-                  (set_prop state.viewport
-                     `top 0
-                     `left 0
-                     `num_rows 0
-                     `num_columns 0)
-                  (initialize_data)
-                  (= sorted_columns (get_columns_with_property "sorted"))
-                  (log "sorted_columns: " sorted_columns state.columns)
-                  (when (> sorted_columns.length 0)
-                     (sort_by sorted_columns.0.uuid sorted_columns.0.sorted))
-                  (set_render_scale state.render_scale)
-                  )))
+                  (if (is_array? data)
+                      (progn
+                         (log "set: options: " options data)
+                         (= working_row_data
+                            (clone data))
+                         (= search_row_data working_row_data)
+                         (set_prop state.viewport
+                            `top 0
+                            `left 0
+                            `num_rows 0
+                            `num_columns 0)
+                         (initialize_data)
+                         (= sorted_columns (get_columns_with_property "sorted"))
+                         ;(log "sorted_columns: " sorted_columns state.columns)
+                         (when (> sorted_columns.length 0)
+                            (sort_by sorted_columns.0.uuid sorted_columns.0.sorted))
+                         (set_render_scale state.render_scale))
+                      (progn
+                         (= working_row_data [])
+                         (log "ERROR: invalid data format supplied to ctable: expected array type, got:" (sub_type data)))))))
        (valid_state (function ()
                        (not state.invalid)))
        (get_row (function (rnum)
@@ -2862,13 +2877,14 @@
                          (row nil)
                          (rnum nil)
                          (cnum nil))
+                        (log "worktable: set_value: " path value suppress_event_publish)
                         (cond
                            (== path.length 2)
                            (cond
                               (and (is_string? path.0)  ;; [ uuid uuid ]
                                    (is_string? path.1)
                                    (> path.0.length 1))
-                              (set_value_at_position path.0 path.1 value)
+                              (set_value_at_position path.0 path.1 value suppress_event_publish)
                               (and (is_number? path.0)
                                    (is_number? path.1))
                               (set_value_at_position (get_row_id_for_row_number path.0)
@@ -3302,7 +3318,7 @@
                                   `source_id intf.id
                                   `event_id (time_in_millis))
                                (when options.log_events
-                                  (log "table:" event))
+                                  (tlog "table:" event))
                                (when (is_function? options.on_event)
                                   (-> options `on_event event intf)))
                             (catch Error (e)
@@ -4126,6 +4142,9 @@
        (all_data_rows (fn ()
                          (for (row_id state.original_sort_order)
                               (get_row_by_id row_id))))
+       (filtered_data_rows (fn ()
+                         (for (row_id (keys state.sort_map))
+                              (get_row_by_id row_id))))
        (rows_for_ids (fn (ids)
                         (cond
                            (is_set? ids)
@@ -4682,6 +4701,7 @@
                             ptype)))
        (clear_selection (function ()
                            (progn
+                              ;(log "clearing selection")
                               (set_prop state.selection
                                  `length 0)
                               (= sel_min_max {
@@ -4732,6 +4752,7 @@
                            (progn
                               (clear_selection)
                               (set_prop state `selection_type 0)
+                              (log "select all rows")
                               (with_all_rows (fn (meta row_data)
                                                 (push state.selection [ meta.uuid ] )))
                               (set_active_cell [(get_row_id_for_row_number 0)
@@ -5176,6 +5197,8 @@
                      (all_data_rows)
                      (map (fn (row) (rest row))
                           (all_data_rows))))
+          `get_filtered_data (fn ()
+                                (filtered_data_rows))
           `get_current_dimensions (function ()
                              [ state.total_rows state.total_columns ])
           `get_data_dimensions (function ()
@@ -5258,8 +5281,8 @@
                            {})))
           `redraw (fn ()
                      (redraw_full_table))
-          `set_path (fn (path value)
-                       (set_value path value))
+          `set_path (fn (path value suppress_event_publish)
+                       (set_value path value suppress_event_publish))
           `normalize (fn (column_id)
                         (normalize_table_data column_id))
           `set_scale (fn (scale)
@@ -5319,7 +5342,96 @@
           
           `set_position (fn (top left)
                            (set_position top left)))
-       intf))
+       intf)
+   {
+     description: (+ "Creates a high performance, virtualized spreadsheet-like table view of the provided `rows` and "
+                     "renders it into the `container_element`.  Only the rows and columns that fit in the visible "
+                     "viewport are drawn, so very large data sets can be displayed and navigated.  The table "
+                     "supports keyboard navigation, cell selection, in-cell editing, column resizing, sorting, "
+                     "filtering, searching and context menus.  An interface object is returned which can be used "
+                     "to control the table after creation.<br><br>"
+                     "The `rows` argument must be an array of row arrays, where each row array contains the cell "
+                     "values for that row.  On initialization each row is prefixed with a meta object (marked with "
+                     "`__META__`: `true`) holding the row's `uuid` and `cell_meta`.  If a row already begins with such "
+                     "a meta object it is reused.  The data is cloned, so the provided array is not modified.  If "
+                     "more than 5000 rows are provided, a progress popup is shown while the data is profiled.<br><br>"
+                     "#### Options  <br><br>"
+                     "id:string - An identifier for the table, returned as `intf.id` and set as the `source_id` of "
+                     "published events.  Defaults to a generated uuid.<br>"
+                     "columns:array - An array of column definitions, one per column position.  Each entry may be a "
+                     "string, which becomes the column name, `nil` for an automatic A, B, C.. name, or an object "
+                     "with the column properties described below.  The number of columns is the larger of the "
+                     "widest row and the length of this array.<br>"
+                     "defaults:object - Overrides for the default geometry, in pixels: `row_height` (25), "
+                     "`column_width` (150), `row_header_width` (40), `col_header_height` (25) and "
+                     "`scroll_bar_width` (15).<br>"
+                     "scale:number - The initial render scale of the table.  Defaults to 0.9.  When set later via "
+                     "`set_scale` the value is bounded between 0.1 and 3.<br>"
+                     "read_only:boolean - If true, cells cannot be edited and the built in column header context "
+                     "menu is not offered.  Defaults to false.<br>"
+                     "table_style:string - Additional CSS text appended to the style of the table element.<br>"
+                     "table_class:string - A CSS class name to apply to the table element.<br>"
+                     "fixed_width:boolean - If true, adds the `fixed-width` class to the table body.<br>"
+                     "stripes:boolean - If true, adds the `juno-stripes` class to the table body for alternating "
+                     "row shading.<br>"
+                     "grid:boolean - If true, adds the `grid` class to the table body to show cell grid lines.<br>"
+                     "locale:string - The locale used when formatting dates.  Defaults to `navigator.language`.<br>"
+                     "nil_display_value:* - The value displayed in a cell whose value is nil or undefined.  Takes "
+                     "precedence over `highlight_nils`.<br>"
+                     "highlight_nils:boolean - If true and no `nil_display_value` is set, nil cells show the "
+                     "&#8709; character with the `juno-table-cell-nil` class.  Otherwise nil cells are blank.<br>"
+                     "no_data_message:string - The message shown when there are no rows.  Defaults to \"No Data\".<br>"
+                     "do_not_normalize:boolean - If true, the cell values are not normalized to the column data "
+                     "types when the data is set.  By default each column's values are converted to its type.<br>"
+                     "row_style_callback:function - Called as each row is drawn with the arguments `(row_data "
+                     "row_number viewport_row_index row_meta)`, where `row_data` excludes the meta object.  It may "
+                     "return nil or an object with any of: `class` - CSS classes added to the row, `style` - CSS "
+                     "text for the row, `columns` - an object keyed by column index with CSS text for that cell, "
+                     "and `values` - an object keyed by column index with a value to display in place of the "
+                     "cell value.  Errors thrown by the callback are caught and the row is drawn without styling.<br>"
+                     "on_event:function - Called as `(event intf)` for each table event, such as `set_active_cell`, "
+                     "`clear_active_cell`, `set_value_at_position`, `rename_column`, `set_column_data_type`, "
+                     "`set_filter`, `reset_filters`, `move_to_search_result`, `show_only_search_rows`, "
+                     "`reset_search`, `reset_search_filter`, `contextmenu` and `table_complete`.  Each event has "
+                     "`type`, `source_id` and `event_id` properties.  Handler errors are caught and logged.<br>"
+                     "log_events:boolean - If true, each published event is written to the log.<br>"
+                     "on_redraw:function - Called as `(intf)` each time the table is fully redrawn.<br>"
+                     "on_context_menu:function - When provided, replaces the built in context menu.  Called as "
+                     "`(event intf)` where event describes the clicked cell, row or column header and contains "
+                     "the `element` clicked.  Return a menu element to display it, or nil to show no menu.<br>"
+                     "show_geometry_view:boolean - If true, opens a floating debug window that shows the table's "
+                     "internal geometry and viewport state.<br><br>"
+                     "#### Column Properties  <br><br>"
+                     "name:string|function|number - The column header name.  A function is called to get the "
+                     "name.  If nil, a spreadsheet style letter name is used.<br>"
+                     "width:number - The column width in pixels.  Defaults to `defaults.column_width`.<br>"
+                     "data_type:string|number - One of `\"string\"` (0), `\"number\"` (1) or `\"date\"` (2).  If not "
+                     "given, the type is detected by profiling the column's values.<br>"
+                     "horizontal_align:number - 0 left, 1 center, 2 right.  Defaults by type: strings left, "
+                     "dates center and numbers right.<br>"
+                     "vertical_align:number - 0 top, 1 middle, 2 bottom.  Defaults to 0.<br>"
+                     "uuid:string - A stable column id.  Defaults to a generated uuid.<br>"
+                     "sorted:number - The sort direction, 0 ascending or 1 descending.  If set, the table is "
+                     "sorted by the first such column when the data is set.<br>"
+                     "Other properties, such as `date_format`, `number_formatter` and `color_code_data_types`, "
+                     "are kept with the column and used when rendering.  The `options` method of the interface "
+                     "returns the current column definitions, which can be passed back in to recreate the "
+                     "table.<br><br>"
+                     "#### Interface  <br><br>"
+                     "The returned object contains `id` and `view` (the table's root element), plus functions to "
+                     "manage the data: `set`, `get`, `get_path`, `set_path`, `get_filtered_data`, `normalize`, "
+                     "`get_state`, `get_columns`, `get_column_by_id`, `get_data_type_map` and `destroy`; the view: "
+                     "`redraw`, `resize`, `options`, `set_option`, `set_scale`, `set_fixed_width`, `set_stripes`, "
+                     "`set_position`, `focus`, `path_visible?` and `show_geometry_view`; selection and the active "
+                     "cell: `add_selection`, `remove_selection`, `clear_selection`, `select_all`, `get_selection`, "
+                     "`get_active_cell`, `set_active_cell` and `edit_active_cell`; sorting and filtering: "
+                     "`sort_by`, `set_filter`, `get_filters`, `get_available_filter_values` and `reset_filters`; "
+                     "and searching: `search`, `reset_search`, `next_search_result`, `prior_search_result`, "
+                     "`show_only_search_rows` and `remove_search_filter`.<br><br> ")
+     usage: ["container_element:Element" "rows:array" "options:?object"]
+     tags: ["table" "worktable" "grid" "spreadsheet" "data" "rows" "columns" "ui" "DOM" "view" "virtual"
+            "filter" "sort" "search" "edit" "ctable"]
+   })
       
 
                 
@@ -5390,8 +5502,11 @@
              (and (is_array? data_or_path)
                   (is_array? data_or_path.0))
              data_or_path
-             (is_array? data_or_path)
+             (and (is_array? data_or_path)
+                  (> (length data_or_path) 0))
              (resolve_path data_or_path Environment.context.scope)
+             (is_array? data_or_path)
+             []
              else
              (throw TypeError "ctable: invalid data or path")))
     (set (fn (data)
@@ -5444,7 +5559,7 @@
                          "Highlight Nils")
                      (fn (e)
                         (set_table_option `highlight_nils (not options.highlight_nils)))]
-                    (if (and (is_clipboard_allowed?)
+                    (if (and ((is_clipboard_allowed?) table_view table_view.is_selected?)
                              (-> table_view `is_selected?))
                         ["Copy Selected" (fn (e)
                                             (copy_selection { `as_lisp: true }))]
@@ -5585,9 +5700,16 @@
     (select_all (fn ()
                    (let
                       ((currently_selected (-> table_view `get_selection)))
-                      (if (== currently_selected.length (prop (-> table_view `get_current_dimensions) 0))
-                          (-> table_view `clear_selection)
-                          (-> table_view `select_all)))))
+                      
+                      (cond 
+                         
+                         (> currently_selected.length 0)
+                         (-> table_view `clear_selection)
+                         else
+                         (-> table_view `select_all)))))
+                         ;(== currently_selected.length (prop (-> table_view `get_current_dimensions) 0))
+                          ;(-> table_view `clear_selection)
+                          ;(-> table_view `select_all)))))
     (is_active_cell_click? (fn (event)
                               (let
                                  ((current_active (-> table_view `get_active_cell)))
@@ -5677,6 +5799,9 @@
                                  (== event.type "move_to_search_result")
                                  (progn
                                     (update_search_position))
+                                 (== event.type "set_value_at_position")
+                                 (when (is_function? options.on_value_change)
+                                    (-> options `on_value_change event table_view))
                                  (== event.type "keydown")
                                  (try
                                     (progn
@@ -5866,7 +5991,10 @@
                                   (progn
                                      (= popup_menu
                                         (make_menu event.element
-                                                   (conj (column_menu event)
+                                                   (conj (if (is_function? options.on_context_menu)
+                                                             (-> options `on_context_menu event table_view)
+                                                             [])
+                                                         (column_menu event)
                                                          (clipboard_menu event))
                                                    {
                                                      min_width: 220
@@ -5882,7 +6010,10 @@
                                        (is_string? event.column_id))
                                   (= popup_menu
                                      (make_menu event.element
-                                                (clipboard_menu event)
+                                                (conj (if (is_function? options.on_context_menu)
+                                                             (-> options `on_context_menu event table_view)
+                                                             [])
+                                                      (clipboard_menu event))
                                                 
                                                 {
                                                   min_width: 220
@@ -5910,27 +6041,55 @@
                             `append ctable_top_element)
                          (-> container
                             `append table_container)
-                         (= table_view
+                         (try
+                            (= table_view
                             (worktable table_container data
                                     (+ {
                                         on_event: handle_table_event 
                                         id: tbl_id
                                         }
+                                       (if options.defaults
+                                         { defaults: options.defaults }
+                                         {})
                                        { scale: scale }
+                                       { debug: options.debug }
                                        { grid: (or options.grid false) }
                                        { stripes: (or options.stripes false) }
+                                       { table_style: options.table_style }
+                                       { table_class: options.table_class }
+                                       { locale: options.locale }
+                                       { log_events: options.log_events }
+                                       { highlight_nils: options.highligh_nils }
+                                       { no_data_message: options.no_data_message }
+                                       { do_not_normalize: options.do_not_normalize }
+                                       (if (is_function? options.on_event)
+                                           { on_event: options.on_event }
+                                           {})
+                                       (if (is_function? options.on_redraw)
+                                           { on_redraw: options.on_redraw }
+                                           {})
+                                       (if (is_function? options.on_context_menu)
+                                           { on_context_menu: options.on_context_menu }
+                                           {})
+                                       (if options.nil_display_value
+                                          { nil_display_value: options.nil_display_value }
+                                          {})
                                        (if options.columns
-                                          { `columns: options.columns }
+                                          { columns: options.columns }
                                           {})
                                         (if options.read_only
-                                          { `read_only: options.read_only }
+                                          { read_only: options.read_only }
                                           {})
                                        (if options.fixed_width
-                                          { `fixed_width: true }
+                                          { fixed_width: true }
                                           {})
                                        (if (is_function? options.row_style_callback)
-                                          { `row_style_callback: options.row_style_callback }
+                                          { row_style_callback: options.row_style_callback }
                                           {}))))
+                            (catch Error (e)
+                               (progn
+                                  (div "Unable to initialize"))))
+                                          
                          (attach_event_listener zoom_buttons
                             `click
                             (fn (e)
