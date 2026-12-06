@@ -84,6 +84,7 @@
     --editor-illegal-bg-color: rgba(255, 6, 0, 0.15);
     --editor-deprecated-color: #FD1732;
     --editor-deprecated-bg-color: #EEEAE8;
+    --editor-git-modified: #1f75ff;
     --editor-regex-color: #fe2f53;
     --editor-regex-bg-color: #ff8080;
     --editor-heading-color: #B8012D;
