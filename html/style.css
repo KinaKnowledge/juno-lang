@@ -92,6 +92,7 @@
   --editor-illegal-bg-color: rgba(255, 6, 0, 0.15);
   --editor-deprecated-color: #FD1732;
   --editor-deprecated-bg-color: #EEEAE8;
+  --editor-git-modified: #cd4242;
   --editor-regex-color: #fe2f53;
   --editor-regex-bg-color: #FE40AA10;
   --editor-heading-color: #B8012D;
@@ -1787,7 +1788,7 @@ li.juno-main-menu-header {
 /* git state in the text_editor: branch and modified flag in the control bar,
    rows changed since the last commit in the gutter */
 .juno-git-flag {
-  color: var(--editor-deprecated-color);
+  color: var(--editor-git-modified);
   font-weight: bold;
   padding-left: 5px;
 }
@@ -1797,11 +1798,11 @@ li.juno-main-menu-header {
 }
 
 .ace_gutter-cell.juno-git-added {
-  box-shadow: inset 3px 0px 0px var(--editor-deprecated-color);
+  box-shadow: inset 3px 0px 0px var(--editor-git-modified);
 }
 
 .ace_gutter-cell.juno-git-modified {
-  background-image: repeating-linear-gradient(to bottom, var(--editor-deprecated-color) 0px, var(--editor-deprecated-color) 3px, transparent 3px, transparent 5px);
+  background-image: repeating-linear-gradient(to bottom, var(--editor-git-modified) 0px, var(--editor-git-modified) 3px, transparent 3px, transparent 5px);
   background-size: 3px 100%;
   background-repeat: no-repeat;
 }
@@ -1813,7 +1814,7 @@ li.juno-main-menu-header {
   left: 0px;
   width: 0px;
   height: 0px;
-  border-left: 6px solid var(--editor-deprecated-color);
+  border-left: 6px solid var(--editor-git-modified);
   border-top: 4px solid transparent;
   border-bottom: 4px solid transparent;
   pointer-events: none;
