@@ -346,6 +346,7 @@
       `--editor-illegal-bg-color
       `--editor-deprecated-color
       `--editor-deprecated-bg-color
+      `--editor-git-modified
       `--editor-regex-color
       `--editor-regex-bg-color
       `--editor-heading-color
