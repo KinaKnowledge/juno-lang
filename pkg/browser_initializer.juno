@@ -10120,17 +10120,20 @@
       const worker_source = [
          "const git_line_changes = " + diff_function.toString() + ";",
          "const bases = new Map();",
+         "const saved = new Map();",
          "onmessage = (event) => {",
          "   const msg = event.data;",
          "   if (msg.type === 'base') { bases.set(msg.key, msg.base); return; }",
-         "   if (msg.type === 'release') { bases.delete(msg.key); return; }",
+         "   if (msg.type === 'saved') { saved.set(msg.key, msg.text); return; }",
+         "   if (msg.type === 'release') { bases.delete(msg.key); saved.delete(msg.key); return; }",
          "   if (msg.type === 'diff') {",
-         "      let changes = [];",
+         "      let changes = null;",
          "      let error = null;",
+         "      const clean = saved.has(msg.key) ? (saved.get(msg.key) === msg.text) : null;",
          "      try {",
          "         if (bases.has(msg.key)) changes = git_line_changes(bases.get(msg.key), msg.text);",
          "      } catch (err) { error = String(err); }",
-         "      postMessage({ key: msg.key, seq: msg.seq, changes: changes, error: error });",
+         "      postMessage({ key: msg.key, seq: msg.seq, changes: changes, clean: clean, error: error });",
          "   }",
          "};"
       ].join(nl);
@@ -10151,7 +10154,7 @@
       const entry_for = (key) => {
          let entry = entries.get(key);
          if (!entry) {
-            entry = { key: key, doc: null, listeners: new Map(), dirty: false, in_flight: false, seq: 0, has_base: false };
+            entry = { key: key, doc: null, listeners: new Map(), dirty: false, in_flight: false, seq: 0, has_base: false, has_saved: false };
             entries.set(key, entry);
          }
          return entry;
@@ -10166,7 +10169,7 @@
             if (!entry.dirty) continue;
             if (entry.in_flight) { waiting = true; continue; }
             if (!entry.doc) continue;
-            if (!entry.has_base) continue;
+            if (!(entry.has_base ? true : entry.has_saved)) continue;
             if (entry.listeners.size === 0) continue;
             entry.dirty = false;
             entry.in_flight = true;
@@ -10184,8 +10187,10 @@
          if (reply.seq !== entry.seq) return;
          entry.in_flight = false;
          if (reply.error) console.warn("git_diff_service: diff failed for " + reply.key + ": " + reply.error);
+         // if the document changed after the request went out, the clean flag is stale
+         const clean = entry.dirty ? null : reply.clean;
          for (const listener of entry.listeners.values()) {
-            try { listener(reply.changes); } catch (err) { console.error("git_diff_service: listener error: ", err); }
+            try { listener(reply.changes, clean); } catch (err) { console.error("git_diff_service: listener error: ", err); }
          }
          if (entry.dirty) schedule(interval_ms);
       };
@@ -10201,6 +10206,11 @@
             worker.postMessage({ type: "base", key: key, base: base });
             entry.dirty = true;
             schedule(0);
+         },
+         set_saved: (key, text) => {
+            const entry = entry_for(key);
+            entry.has_saved = true;
+            worker.postMessage({ type: "saved", key: key, text: text });
          },
          subscribe: (key, id, doc, listener) => {
             const entry = entry_for(key);
@@ -10246,8 +10256,12 @@
                      "an image; it is started by the first `text_editor` that needs it.  Returns "
                      "`nil` if Web Workers are not available.<br>The returned object has the "
                      "functions:<br>set_base(key, text) - Sets the committed text to compare "
-                     "against.<br>subscribe(key, id, document, listener) - Registers an editor; "
-                     "`listener` is called with the change hunks.<br>unsubscribe(key, id)<br>"
+                     "against.<br>set_saved(key, text) - Sets the content of the file as last "
+                     "loaded or saved.<br>subscribe(key, id, document, listener) - Registers an "
+                     "editor; `listener` is called with the change hunks (or `nil` when there is "
+                     "no committed content) and a clean flag: `true` when the document matches "
+                     "the saved content, `false` when it does not, `nil` when unknown.<br>"
+                     "unsubscribe(key, id)<br>"
                      "changed(key) - Marks the document changed (compared within a second).<br>"
                      "refresh(key) - Compares as soon as possible.<br>stats() - Request "
                      "counts, for diagnostics.")
@@ -10506,16 +10520,43 @@
                                  `display
                                  "none"))))
             ;; called by the diff service (from the worker reply) with the changed hunks
-            (git_apply_changes (function (changes)
-                                  (when (and editor
-                                             git_state)
-                                     (= git_decorations (git_decorate_session editor.session changes git_decorations))
-                                     (set_prop git_state
-                                        `modified
-                                        (> changes.length 0)
-                                        `changes
-                                        changes)
-                                     (git_render))))
+            (mark_clean (function ()
+                           (progn
+                              (= is_dirty? false)
+                              (remove_class "juno-needs-save" title_span))))
+            (git_apply_changes (function (changes clean)
+                                  (when editor
+                                     ;; back to exactly the saved content: nothing needs saving
+                                     (when (and (== clean true)
+                                                is_dirty?)
+                                        (mark_clean))
+                                     (when (and git_state
+                                                (is_array? changes))
+                                        (= git_decorations (git_decorate_session editor.session changes git_decorations))
+                                        (set_prop git_state
+                                           `modified
+                                           (> changes.length 0)
+                                           `changes
+                                           changes)
+                                        (git_render)))))
+            ;; join the shared diff service for this file (also tracks the saved content)
+            (git_subscribe (function (key)
+                              (progn
+                                 (when (eq nil git_service)
+                                    (= git_service (git_diff_service git_line_changes)))
+                                 (when (and git_key
+                                            (not (== git_key key)))
+                                    (git_release))
+                                 (when (and git_service
+                                            (not (== git_key key)))
+                                    (-> git_service `subscribe key options.id (-> editor.session `getDocument) git_apply_changes)
+                                    (= git_key key))
+                                 git_service)))
+            (git_set_saved (function ()
+                              (when (and editor
+                                         (is_string? options.filename)
+                                         (git_subscribe options.filename))
+                                 (-> git_service `set_saved git_key (-> editor `getValue)))))
             (git_release (function ()
                             (progn
                                (when (and git_service git_key)
@@ -10524,6 +10565,11 @@
                                (= git_head_blob nil)
                                (when editor
                                   (= git_decorations (git_decorate_session editor.session [] git_decorations))))))
+            (git_clear_marks (function ()
+                                (progn
+                                   (= git_head_blob nil)
+                                   (when editor
+                                      (= git_decorations (git_decorate_session editor.session [] git_decorations))))))
             (git_note_change (function ()
                                 (when (and git_service git_key)
                                    (-> git_service `changed git_key))))
@@ -10565,16 +10611,8 @@
                                               (== true prior.modified)
                                               `changes
                                               (or prior.changes [])))
-                                        (when (eq nil git_service)
-                                           (= git_service (git_diff_service git_line_changes)))
-                                        (when (and git_key
-                                                   (not (== git_key key)))
-                                           (git_release))
-                                        (if git_service
+                                        (if (git_subscribe key)
                                            (progn
-                                              (when (not (== git_key key))
-                                                 (-> git_service `subscribe key options.id (-> editor.session `getDocument) git_apply_changes)
-                                                 (= git_key key))
                                               (if (and git_state.head_unchanged
                                                        (== git_head_blob git_state.head_blob))
                                                  (-> git_service `refresh key)
@@ -10586,7 +10624,8 @@
                                         (delete_prop git_state `head_content))
                                      else
                                      (progn
-                                        (git_release)
+                                        ;; stay subscribed: the service still tracks the saved content
+                                        (git_clear_marks)
                                         (when git_state
                                            (set_prop git_state
                                               `modified
@@ -11017,6 +11056,8 @@
                                  (remove_class "juno-needs-save" title_span)
                                  (delete_prop options `create_mode)
                                  (= is_dirty? false)
+                                 (git_set_saved)
+                                 (-> (-> editor.session `getUndoManager) `markClean)
                                  (git_refresh true)
                                  (when options.on_save
                                     (-> options `on_save intf)))))
@@ -11772,6 +11813,15 @@
                                                                         (log_error "text_editor: " name ": in on change for the editor and we are destroyed!"))
                                                                      (add_class "juno-needs-save" title_span)
                                                                      (= is_dirty? true)
+                                                                     ;; undone back to the last load or save point? Ace updates
+                                                                     ;; the undo revision after the change event, so check after it
+                                                                     (when (not linked_editor)
+                                                                        (setTimeout (function ()
+                                                                                       (when (and editor
+                                                                                                  is_dirty?
+                                                                                                  (-> (-> editor.session `getUndoManager) `isClean))
+                                                                                          (mark_clean)))
+                                                                                    0))
                                                                      (when (is_function? mode_functions.on_change)
                                                                         (-> mode_functions `on_change val))
                                                                      (git_note_change)
@@ -11808,6 +11858,9 @@
                                            `focusin
                                            (fn (e)
                                               (git_refresh false)))
+                                        (when (and (not linked_editor)
+                                                   (not is_dirty?))
+                                           (git_set_saved))
                                         (setTimeout (fn ()
                                                        (git_refresh true))
                                                     50)
@@ -22811,8 +22864,7 @@
     
     (set_display_name (or (get_default ["application" "display_name"])
                           (get_default ["application" "name"]))
-                      (and (== globalThis.navigator.platform "Win32")
-                           (== (prop (get_app_args) `app_mode) "true")))
+                     (== (prop (get_app_args) `app_mode) "true"))
     
     (adjust_for_display_density)
     
