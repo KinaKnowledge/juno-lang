@@ -9979,6 +9979,371 @@
        (scanner (new RegExp "[*A-Z+a-z$_][A-Za-z*$0-9_]{2,}" `g)))
       (sort (uniq (each (or (scan_str scanner text_data) []) `0)))))
 
+;; -- Git awareness for the text_editor --------
+
+(defun_sync git_line_changes (old_text new_text)
+   (javascript | {
+      const nl = String.fromCharCode(10);
+      const cr = String.fromCharCode(13);
+      const to_lines = (text) => (text == null ? "" : String(text)).split(nl).map((line) => (line.endsWith(cr) ? line.slice(0, -1) : line));
+      const a = to_lines(old_text);
+      const b = to_lines(new_text);
+      const hunks = [];
+      const push_hunk = (a_start, a_stop, b_start, b_stop) => {
+         const del = a_stop - a_start;
+         const ins = b_stop - b_start;
+         if ((del + ins) === 0) return;
+         if (ins === 0) {
+            const below = (b_start > (b.length - 1));
+            const row = Math.max(0, Math.min(b_start, b.length - 1));
+            hunks.push({ type: (below ? "deleted_below" : "deleted"), start_row: row, end_row: row, count: del });
+         } else {
+            hunks.push({ type: (del === 0 ? "added" : "modified"), start_row: b_start, end_row: b_stop - 1, count: ins });
+         }
+      };
+      let start = 0;
+      while (start < a.length && start < b.length && a[start] === b[start]) start++;
+      let a_end = a.length;
+      let b_end = b.length;
+      while (a_end > start && b_end > start && a[a_end - 1] === b[b_end - 1]) { a_end--; b_end--; }
+      const n = a_end - start;
+      const m = b_end - start;
+      if ((n === 0) ? true : (m === 0)) {
+         push_hunk(start, a_end, start, b_end);
+         return hunks;
+      }
+      const max_d = Math.min(n + m, 1000);
+      const offset = max_d + 1;
+      const v = new Int32Array((2 * max_d) + 3);
+      const trace = [];
+      let found = -1;
+      const step_down = (vec, k, d) => {
+         if (k === -d) return true;
+         if (k === d) return false;
+         return vec[offset + k - 1] < vec[offset + k + 1];
+      };
+      for (let d = 0; (d <= max_d) && (found < 0); d++) {
+         trace.push(v.slice());
+         for (let k = -d; k <= d; k += 2) {
+            let x = step_down(v, k, d) ? v[offset + k + 1] : (v[offset + k - 1] + 1);
+            let y = x - k;
+            while (x < n && y < m && a[start + x] === b[start + y]) { x++; y++; }
+            v[offset + k] = x;
+            if (x >= n && y >= m) { found = d; break; }
+         }
+      }
+      if (found < 0) {
+         push_hunk(start, a_end, start, b_end);
+         return hunks;
+      }
+      const ops = [];
+      let x = n;
+      let y = m;
+      for (let d = found; d > 0; d--) {
+         const vp = trace[d];
+         const k = x - y;
+         const prev_k = step_down(vp, k, d) ? (k + 1) : (k - 1);
+         const prev_x = vp[offset + prev_k];
+         const prev_y = prev_x - prev_k;
+         while (x > prev_x && y > prev_y) { x--; y--; ops.push(["=", x, y]); }
+         if (x === prev_x) { y--; ops.push(["+", x, y]); } else { x--; ops.push(["-", x, y]); }
+      }
+      ops.reverse();
+      let i = 0;
+      while (i < ops.length) {
+         if (ops[i][0] === "=") { i++; continue; }
+         const first = ops[i];
+         let a_lo = Infinity, a_hi = -1, b_lo = Infinity, b_hi = -1;
+         while (i < ops.length && ops[i][0] !== "=") {
+            const op = ops[i];
+            if (op[0] === "-") { a_lo = Math.min(a_lo, op[1]); a_hi = Math.max(a_hi, op[1]); }
+            else { b_lo = Math.min(b_lo, op[2]); b_hi = Math.max(b_hi, op[2]); }
+            i++;
+         }
+         const a_s = (a_hi < 0) ? first[1] : a_lo;
+         const a_e = (a_hi < 0) ? a_s : (a_hi + 1);
+         const b_s = (b_hi < 0) ? first[2] : b_lo;
+         const b_e = (b_hi < 0) ? b_s : (b_hi + 1);
+         push_hunk(start + a_s, start + a_e, start + b_s, start + b_e);
+      }
+      return hunks;
+   } |)
+   {
+     description: (+ "Given the original text and the new text, compares them line by line and "
+                     "returns an array of change hunks, positioned in rows of the new text.  Each "
+                     "hunk is an object with the keys:<br>type:string - One of `added`, `modified`, "
+                     "`deleted` (lines were removed above `start_row`) or `deleted_below` (lines "
+                     "were removed after the last row).<br>start_row:number - The first row (0 "
+                     "based) in the new text.<br>end_row:number - The last row of the hunk.<br>"
+                     "count:number - The number of lines added, modified or deleted.<br>Used by the "
+                     "`text_editor` to mark lines changed since the last git commit.")
+     usage: ["old_text:string" "new_text:string"]
+     tags: ["git" "diff" "lines" "changes" "editor" "text_editor"]
+   })
+
+(defun_sync git_decorate_session (session changes prior_decorations)
+   (javascript | {
+      const classes = { added: "juno-git-added", modified: "juno-git-modified",
+                        deleted: "juno-git-deleted", deleted_below: "juno-git-deleted-below" };
+      if (Array.isArray(prior_decorations)) {
+         for (const d of prior_decorations) session.removeGutterDecoration(d.row, d.class_name);
+      }
+      const decorations = [];
+      const last_row = Math.max(0, session.getLength() - 1);
+      for (const c of (changes ? changes : [])) {
+         const class_name = classes[c.type];
+         if (!class_name) continue;
+         const stop = Math.min(c.end_row, last_row);
+         for (let row = Math.min(c.start_row, last_row); row <= stop; row++) {
+            session.addGutterDecoration(row, class_name);
+            decorations.push({ row: row, class_name: class_name });
+         }
+      }
+      return decorations;
+   } |)
+   {
+     description: (+ "Given an Ace `EditSession`, an array of change hunks from `git_line_changes` "
+                     "and the decorations previously returned by this function for the session, "
+                     "removes the prior gutter decorations and marks the changed rows in the gutter. "
+                     "Returns the array of decorations that were applied.")
+     usage: ["session:EditSession" "changes:array" "prior_decorations:?array"]
+     tags: ["git" "gutter" "ace" "editor" "text_editor" "decoration"]
+   })
+
+(defun_sync git_diff_service (diff_function)
+   (javascript | {
+      const holder = globalThis;
+      if (holder.juno_git_diff_service) return holder.juno_git_diff_service;
+      if (typeof Worker === "undefined") return null;
+      if (typeof diff_function !== "function") return null;
+      const nl = String.fromCharCode(10);
+      const worker_source = [
+         "const git_line_changes = " + diff_function.toString() + ";",
+         "const bases = new Map();",
+         "onmessage = (event) => {",
+         "   const msg = event.data;",
+         "   if (msg.type === 'base') { bases.set(msg.key, msg.base); return; }",
+         "   if (msg.type === 'release') { bases.delete(msg.key); return; }",
+         "   if (msg.type === 'diff') {",
+         "      let changes = [];",
+         "      let error = null;",
+         "      try {",
+         "         if (bases.has(msg.key)) changes = git_line_changes(bases.get(msg.key), msg.text);",
+         "      } catch (err) { error = String(err); }",
+         "      postMessage({ key: msg.key, seq: msg.seq, changes: changes, error: error });",
+         "   }",
+         "};"
+      ].join(nl);
+      let worker = null;
+      let worker_url = null;
+      try {
+         worker_url = URL.createObjectURL(new Blob([worker_source], { type: "text/javascript" }));
+         worker = new Worker(worker_url);
+      } catch (err) {
+         console.warn("git_diff_service: unable to start the diff worker: ", err);
+         if (worker_url) URL.revokeObjectURL(worker_url);
+         return null;
+      }
+      const interval_ms = 1000;
+      const entries = new Map();
+      const stats = { requests: 0, replies: 0, started: Date.now() };
+      let timer = null;
+      const entry_for = (key) => {
+         let entry = entries.get(key);
+         if (!entry) {
+            entry = { key: key, doc: null, listeners: new Map(), dirty: false, in_flight: false, seq: 0, has_base: false };
+            entries.set(key, entry);
+         }
+         return entry;
+      };
+      const schedule = (delay) => {
+         if (timer === null) timer = setTimeout(tick, delay);
+      };
+      const tick = () => {
+         timer = null;
+         let waiting = false;
+         for (const entry of entries.values()) {
+            if (!entry.dirty) continue;
+            if (entry.in_flight) { waiting = true; continue; }
+            if (!entry.doc) continue;
+            if (!entry.has_base) continue;
+            if (entry.listeners.size === 0) continue;
+            entry.dirty = false;
+            entry.in_flight = true;
+            entry.seq += 1;
+            stats.requests += 1;
+            worker.postMessage({ type: "diff", key: entry.key, seq: entry.seq, text: entry.doc.getValue() });
+         }
+         if (waiting) schedule(interval_ms);
+      };
+      worker.onmessage = (event) => {
+         const reply = event.data;
+         const entry = entries.get(reply.key);
+         stats.replies += 1;
+         if (!entry) return;
+         if (reply.seq !== entry.seq) return;
+         entry.in_flight = false;
+         if (reply.error) console.warn("git_diff_service: diff failed for " + reply.key + ": " + reply.error);
+         for (const listener of entry.listeners.values()) {
+            try { listener(reply.changes); } catch (err) { console.error("git_diff_service: listener error: ", err); }
+         }
+         if (entry.dirty) schedule(interval_ms);
+      };
+      worker.onerror = (event) => {
+         console.error("git_diff_service: worker error: ", event.message);
+         for (const entry of entries.values()) entry.in_flight = false;
+      };
+      const service = {
+         interval_ms: interval_ms,
+         set_base: (key, base) => {
+            const entry = entry_for(key);
+            entry.has_base = true;
+            worker.postMessage({ type: "base", key: key, base: base });
+            entry.dirty = true;
+            schedule(0);
+         },
+         subscribe: (key, id, doc, listener) => {
+            const entry = entry_for(key);
+            entry.doc = doc;
+            entry.listeners.set(id, listener);
+         },
+         unsubscribe: (key, id) => {
+            const entry = entries.get(key);
+            if (!entry) return;
+            entry.listeners.delete(id);
+            if (entry.listeners.size === 0) {
+               entries.delete(key);
+               worker.postMessage({ type: "release", key: key });
+            }
+         },
+         changed: (key) => {
+            const entry = entries.get(key);
+            if (!entry) return;
+            entry.dirty = true;
+            schedule(interval_ms);
+         },
+         refresh: (key) => {
+            const entry = entries.get(key);
+            if (!entry) return;
+            entry.dirty = true;
+            schedule(0);
+         },
+         stats: () => ({ requests: stats.requests, replies: stats.replies, started: stats.started,
+                         documents: entries.size,
+                         listeners: Array.from(entries.values()).reduce((acc, e) => acc + e.listeners.size, 0),
+                         keys: Array.from(entries.values()).map((e) => ({ key: e.key, listeners: e.listeners.size })) })
+      };
+      holder.juno_git_diff_service = service;
+      return service;
+   } |)
+   {
+     description: (+ "Returns the Seedling instance's git diff service, starting it on the first "
+                     "call.  The service owns a single Web Worker that runs `diff_function` "
+                     "(normally `git_line_changes`) off the main thread, so large files do not "
+                     "block the UI.  Each document is keyed (by filename) and is compared with its "
+                     "last committed content at most once per second, however many editors show "
+                     "it.  The worker is held outside the Juno globals, so it is never saved with "
+                     "an image; it is started by the first `text_editor` that needs it.  Returns "
+                     "`nil` if Web Workers are not available.<br>The returned object has the "
+                     "functions:<br>set_base(key, text) - Sets the committed text to compare "
+                     "against.<br>subscribe(key, id, document, listener) - Registers an editor; "
+                     "`listener` is called with the change hunks.<br>unsubscribe(key, id)<br>"
+                     "changed(key) - Marks the document changed (compared within a second).<br>"
+                     "refresh(key) - Compares as soon as possible.<br>stats() - Request "
+                     "counts, for diagnostics.")
+     usage: ["diff_function:function"]
+     tags: ["git" "diff" "worker" "editor" "text_editor" "service"]
+   })
+
+(defun git_file_status (filename known_blob)
+   (when is_served?
+      (let
+         ((rval nil))
+         (= rval (eval `(rblock
+                (let
+                   ((filename ,#filename)
+                    (base (or (get_default [ `http_services `base_directory ]) "./"))
+                    (comps (if (is_string? filename)
+                               (split_by "/" filename)
+                               []))
+                    (fname (if (> comps.length 0)
+                               (last comps)
+                               nil))
+                    (dir (if (> comps.length 1)
+                             (+ base "/" (join "/" (-> comps `slice 0 -1)))
+                             base))
+                    (decoder (new TextDecoder))
+                    (git (fn (args)
+                            (let
+                               ((result (-> (sys/exec "git" { args: (conj [ "-C" dir ] args)
+                                                              stdout: "piped"
+                                                              stderr: "piped" })
+                                            `output)))
+                               { ok: result.success
+                                 out: (-> decoder `decode result.stdout) })))
+                    (inside (try
+                               (git [ "rev-parse" "--is-inside-work-tree" ])
+                               (catch Error (e)
+                                  { ok: false out: "" })))
+                    (rval { repo: false }))
+                   (when (and inside.ok
+                              (== (-> inside.out `trim) "true"))
+                      (let
+                         ((symbolic (git [ "symbolic-ref" "--short" "-q" "HEAD" ]))
+                          (branch (if symbolic.ok
+                                      (-> symbolic.out `trim)
+                                      (let
+                                         ((short (git [ "rev-parse" "--short" "HEAD" ])))
+                                         (if short.ok
+                                            (+ "(" (-> short.out `trim) ")")
+                                            "(no commits)")))))
+                         (= rval { repo: true
+                                   branch: branch
+                                   file: fname
+                                   tracked: false
+                                   in_head: false
+                                   head_content: nil })
+                         (when fname
+                            (when (prop (git [ "ls-files" "--error-unmatch" "--" fname ]) `ok)
+                               (set_prop rval `tracked true))
+                            (let
+                               ((blob (git [ "rev-parse" "-q" "--verify" (+ "HEAD:./" fname) ])))
+                               (when blob.ok
+                                  (set_prop rval
+                                     `in_head true
+                                     `head_blob (-> blob.out `trim))
+                                  (if (== rval.head_blob ,#known_blob)
+                                     (set_prop rval
+                                        `head_unchanged true)
+                                     (let
+                                        ((head_file (git [ "show" rval.head_blob ])))
+                                        (when head_file.ok
+                                           (set_prop rval
+                                              `head_content (encodeURIComponent head_file.out))))))))))
+                   rval))))
+         (if (and (is_object? rval)
+                  (is_string? rval.head_content))
+            (set_prop rval
+               `head_content
+               (decodeURIComponent rval.head_content)))
+         rval))
+   {
+     description: (+ "When Seedling is served, asks the server for the git state of the provided "
+                     "`filename` (relative to the file system root used by the `/files` service). "
+                     "Returns `nil` when not served, otherwise an object with the keys:<br>"
+                     "repo:boolean - Whether the file (or, with no filename, the file system root) "
+                     "is in a git work tree.<br>branch:string - The current branch, or the short "
+                     "commit id in parentheses when the HEAD is detached.<br>tracked:boolean - "
+                     "Whether git tracks the file.<br>in_head:boolean - Whether the file exists in "
+                     "the last commit.<br>head_content:string - The file's content in the last "
+                     "commit, when in_head is true, unless its blob id matches `known_blob`.<br>"
+                     "head_blob:string - The git blob id of the file in the last commit.<br>"
+                     "head_unchanged:boolean - True when head_blob matched `known_blob`, so "
+                     "head_content was not sent.")
+     usage: ["filename:?string" "known_blob:?string"]
+     tags: ["git" "branch" "status" "file" "server" "rblock" "text_editor"]
+   })
+
 (defun text_editor (options)
    (aif (and (not options.clone_with_editor_id)
              (get_control_by_name options.name))
@@ -10010,6 +10375,19 @@
                         Environment))
             (is_dirty? false)
             (col_pos_span (span { `title: "Position (Row Column)" `style: "float: right;margin-right: 15px; display: inline-block; padding-left: 5px; padding-right: 5px;" } "[0 0]"))
+            ;; git state: the current branch, and a flag when the file differs from the last commit
+            (git_branch_span (span { `class: "juno-git-branch" } ""))
+            (git_flag_span (span { `class: "juno-git-flag" } ""))
+            (git_span (span { `class: "juno-git-status" `title: (dtext "Git Branch") `style: "float: right; margin-right: 15px; display: none; padding-left: 5px; padding-right: 5px;" }
+                            git_branch_span
+                            git_flag_span))
+            (git_state nil)
+            (git_decorations [])
+            (git_service nil)        ;; the shared diff worker service, see git_diff_service
+            (git_key nil)            ;; the key this editor is subscribed under in git_service
+            (git_head_blob nil)      ;; blob id of the committed content sent to git_service
+            (git_last_refresh 0)
+            (git_refreshing false)
             (locked_span (span { `title: (dtext "Read Only?") `style: "display: inline-block; width: 20px;padding-left: 5px; padding-right: 5px;" }
                                (if options.read_only
                                   "RO"
@@ -10030,6 +10408,7 @@
                                   nav_back_button
                                   mode_span
                                   col_pos_span
+                                  git_span
                                   wrap_span)))
             (parent_view nil)
             (context_clear_timer nil)
@@ -10081,6 +10460,151 @@
                                      (-> editor `resize)))))
             
             (editor nil)  ;; the editor object
+            
+            ;; git awareness: the branch and modified flag in the control bar, and the rows
+            ;; changed since the last commit marked in the gutter
+            (git_enabled? (fn ()
+                             (and is_served?
+                                  (not (== false (resolve_path [ `editor `git_status ] *env_config*))))))
+            (git_render (fn ()
+                           (if (and git_state git_state.repo)
+                              (progn
+                                 (set_prop git_branch_span
+                                    `innerText
+                                    git_state.branch)
+                                 (set_prop git_flag_span
+                                    `innerText
+                                    (cond
+                                       git_state.modified
+                                       "M"
+                                       (and git_state.file
+                                            (not git_state.tracked))
+                                       "U"
+                                       (and git_state.file
+                                            (not git_state.in_head))
+                                       "A"
+                                       else
+                                       ""))
+                                 (set_prop git_span
+                                    `title
+                                    (+ (dtext "Git Branch") ": " git_state.branch
+                                       (cond
+                                          git_state.modified
+                                          (+ " - " (dtext "modified since the last commit"))
+                                          (and git_state.file
+                                               (not git_state.tracked))
+                                          (+ " - " (dtext "untracked file"))
+                                          (and git_state.file
+                                               (not git_state.in_head))
+                                          (+ " - " (dtext "added, not yet committed"))
+                                          else
+                                          "")))
+                                 (set_prop git_span.style
+                                    `display
+                                    "inline-block"))
+                              (set_prop git_span.style
+                                 `display
+                                 "none"))))
+            ;; called by the diff service (from the worker reply) with the changed hunks
+            (git_apply_changes (function (changes)
+                                  (when (and editor
+                                             git_state)
+                                     (= git_decorations (git_decorate_session editor.session changes git_decorations))
+                                     (set_prop git_state
+                                        `modified
+                                        (> changes.length 0)
+                                        `changes
+                                        changes)
+                                     (git_render))))
+            (git_release (function ()
+                            (progn
+                               (when (and git_service git_key)
+                                  (-> git_service `unsubscribe git_key options.id))
+                               (= git_key nil)
+                               (= git_head_blob nil)
+                               (when editor
+                                  (= git_decorations (git_decorate_session editor.session [] git_decorations))))))
+            (git_note_change (function ()
+                                (when (and git_service git_key)
+                                   (-> git_service `changed git_key))))
+            ;; fetch the branch and, when it changed, the last committed content from the server,
+            ;; then hand the comparison to the shared diff worker. Unless forced, refreshes at
+            ;; most every 5 seconds (it is called on focus).
+            (git_refresh (fn (force?)
+                            (when (and editor
+                                       (git_enabled?)
+                                       (not git_refreshing)
+                                       (or force?
+                                           (> (- (time_in_millis) git_last_refresh) 5000)))
+                               (= git_refreshing true)
+                               (= git_last_refresh (time_in_millis))
+                               (let
+                                  ((prior git_state)
+                                   (key (if (is_string? options.filename)
+                                            options.filename
+                                            nil))
+                                   (new_state nil))
+                                  (try
+                                     (= new_state (git_file_status key (if (== git_key key)
+                                                                           git_head_blob
+                                                                           nil)))
+                                     (catch Error (e)
+                                        (progn
+                                           (= new_state nil)
+                                           (log "text_editor: git status not available: " e.message))))
+                                  (= git_state new_state)
+                                  (cond
+                                     (and git_state
+                                          git_state.in_head
+                                          key)
+                                     (progn
+                                        ;; keep the last known result until the worker replies
+                                        (when prior
+                                           (set_prop git_state
+                                              `modified
+                                              (== true prior.modified)
+                                              `changes
+                                              (or prior.changes [])))
+                                        (when (eq nil git_service)
+                                           (= git_service (git_diff_service git_line_changes)))
+                                        (when (and git_key
+                                                   (not (== git_key key)))
+                                           (git_release))
+                                        (if git_service
+                                           (progn
+                                              (when (not (== git_key key))
+                                                 (-> git_service `subscribe key options.id (-> editor.session `getDocument) git_apply_changes)
+                                                 (= git_key key))
+                                              (if (and git_state.head_unchanged
+                                                       (== git_head_blob git_state.head_blob))
+                                                 (-> git_service `refresh key)
+                                                 (progn
+                                                    (-> git_service `set_base key (or git_state.head_content ""))
+                                                    (= git_head_blob git_state.head_blob))))
+                                           (log "text_editor: git gutter disabled: no diff worker available"))
+                                        ;; the committed content now lives in the worker
+                                        (delete_prop git_state `head_content))
+                                     else
+                                     (progn
+                                        (git_release)
+                                        (when git_state
+                                           (set_prop git_state
+                                              `modified
+                                              false
+                                              `changes
+                                              [])))))
+                               (git_render)
+                               (= git_refreshing false)
+                               git_state)))
+            (git_status_summary (fn ()
+                                   (when git_state
+                                      { repo: git_state.repo
+                                        branch: git_state.branch
+                                        file: git_state.file
+                                        tracked: git_state.tracked
+                                        in_head: git_state.in_head
+                                        modified: (== true git_state.modified)
+                                        changes: (or git_state.changes []) })))
             (set_read_only (fn (read_only?)
                               (progn
                                  (-> editor `setReadOnly read_only?)
@@ -10493,6 +11017,7 @@
                                  (remove_class "juno-needs-save" title_span)
                                  (delete_prop options `create_mode)
                                  (= is_dirty? false)
+                                 (git_refresh true)
                                  (when options.on_save
                                     (-> options `on_save intf)))))
             (split_editor (fn (dir)
@@ -11249,6 +11774,7 @@
                                                                      (= is_dirty? true)
                                                                      (when (is_function? mode_functions.on_change)
                                                                         (-> mode_functions `on_change val))
+                                                                     (git_note_change)
                                                                      
                                                                         ;(find_active_lisp_operator))
                                                                      (when (not linked_editor)
@@ -11276,6 +11802,15 @@
                                         (attach_event_listener view
                                            `focusin
                                            focus_event)
+                                        
+                                        ;; git state for the branch, modified flag and gutter
+                                        (attach_event_listener view
+                                           `focusin
+                                           (fn (e)
+                                              (git_refresh false)))
+                                        (setTimeout (fn ()
+                                                       (git_refresh true))
+                                                    50)
                                         
                                         ;; signal our mode change
                                         
@@ -11447,6 +11982,7 @@
                                          response))))
                 `destroy: (fn ()
                              (when editor
+                                (git_release)
                                 (when (is_function? mode_functions.on_destroy)
                                    (-> mode_functions `on_destroy))
                                 (defvar others_and_me (if options.path
@@ -11517,6 +12053,11 @@
                                   (resolve_path [ `keyBinding `$defaultHandler `commandKeyBinding ] editor))
                 `save: (function ()
                           (request_save))
+                `git_status: git_status_summary
+                `refresh_git_status: (fn ()
+                                        (progn
+                                           (git_refresh true)
+                                           (git_status_summary)))
                 `on_save_complete: (function (event_obj)
                                       (save_complete event_obj))
                 `increase_font_size: increase_font_size

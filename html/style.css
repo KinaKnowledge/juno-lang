@@ -1784,6 +1784,49 @@ li.juno-main-menu-header {
   border-bottom: 1px solid var(--main-accent-line);
 }
 
+/* git state in the text_editor: branch and modified flag in the control bar,
+   rows changed since the last commit in the gutter */
+.juno-git-flag {
+  color: var(--editor-deprecated-color);
+  font-weight: bold;
+  padding-left: 5px;
+}
+
+.juno-git-flag:empty {
+  padding-left: 0px;
+}
+
+.ace_gutter-cell.juno-git-added {
+  box-shadow: inset 3px 0px 0px var(--editor-deprecated-color);
+}
+
+.ace_gutter-cell.juno-git-modified {
+  background-image: repeating-linear-gradient(to bottom, var(--editor-deprecated-color) 0px, var(--editor-deprecated-color) 3px, transparent 3px, transparent 5px);
+  background-size: 3px 100%;
+  background-repeat: no-repeat;
+}
+
+.ace_gutter-cell.juno-git-deleted::before,
+.ace_gutter-cell.juno-git-deleted-below::after {
+  content: "";
+  position: absolute;
+  left: 0px;
+  width: 0px;
+  height: 0px;
+  border-left: 6px solid var(--editor-deprecated-color);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  pointer-events: none;
+}
+
+.ace_gutter-cell.juno-git-deleted::before {
+  top: -4px;
+}
+
+.ace_gutter-cell.juno-git-deleted-below::after {
+  bottom: -4px;
+}
+
 .juno-instructions {
   padding-bottom: 5px;  
 }
