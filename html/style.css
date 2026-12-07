@@ -1828,6 +1828,31 @@ li.juno-main-menu-header {
   bottom: -4px;
 }
 
+/* minimap of the document on the right of the text_editor; the canvas is drawn
+   by editor_minimap from the theme's --editor-* variables */
+.juno-minimap {
+  flex: 0 0 auto;
+  width: 96px;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--editor-bg-color);
+  border-left: 1px solid var(--editor-gutter-bg-color);
+  cursor: default;
+  user-select: none;
+}
+
+.juno-minimap.juno-minimap-hidden,
+.juno-minimap.juno-minimap-narrow {
+  display: none;
+}
+
+.juno-minimap-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .juno-instructions {
   padding-bottom: 5px;  
 }
