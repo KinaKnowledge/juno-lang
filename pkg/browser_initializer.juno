@@ -10110,6 +10110,347 @@
      tags: ["git" "gutter" "ace" "editor" "text_editor" "decoration"]
    })
 
+;; -- Minimap for the text_editor --------
+
+(defun_sync editor_minimap (editor host options)
+   (javascript | {
+      const opts = Object.assign({ line_height: 3, char_width: 1, lane_width: 3, text_alpha: 0.55, token_row_limit: 20000 }, options ? options : {});
+      const TAB = String.fromCharCode(9);
+      const doc = host.ownerDocument;
+      const win = doc.defaultView;
+      const canvas = doc.createElement("canvas");
+      canvas.className = "juno-minimap-canvas";
+      canvas.setAttribute("aria-hidden", "true");
+      host.appendChild(canvas);
+      const ctx = canvas.getContext("2d");
+      const token_vars = [
+         ["comment", "--editor-comment-color"],
+         ["string.regexp", "--editor-regex-color"],
+         ["string", "--editor-string-color"],
+         ["keyword", "--editor-keyword-color"],
+         ["constant.numeric", "--editor-numeric-color"],
+         ["constant", "--editor-constant-color"],
+         ["support.function", "--editor-function-color"],
+         ["entity.name.function", "--editor-function-color"],
+         ["support", "--editor-support-color"],
+         ["storage", "--editor-storage-color"],
+         ["variable", "--editor-variable-color"],
+         ["invalid", "--editor-illegal-color"],
+         ["markup.heading", "--editor-heading-color"],
+         ["identifier", "--editor-identifier-color"]
+      ];
+      let changes = [];
+      let frame = null;
+      let destroyed = false;
+      let session = null;
+      let geometry = null;
+      let drag = null;
+      let palette_cache = null;
+      let draws = 0;
+
+      // normalize any CSS color through the canvas and return [r, g, b, a]
+      const parse_color = (value) => {
+         if (!value) return null;
+         ctx.fillStyle = "#000000";
+         ctx.fillStyle = value;
+         const c = ctx.fillStyle;
+         if (c.charAt(0) === "#") {
+            return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16), 1];
+         }
+         const m = c.match(/[0-9.]+/g);
+         if (!m) return null;
+         return [Number(m[0]), Number(m[1]), Number(m[2]), (m.length > 3 ? Number(m[3]) : 1)];
+      };
+      const luminance = (rgb) => {
+         const ch = (v) => { const s = v / 255; return (s <= 0.03928) ? (s / 12.92) : Math.pow((s + 0.055) / 1.055, 2.4); };
+         return (0.2126 * ch(rgb[0])) + (0.7152 * ch(rgb[1])) + (0.0722 * ch(rgb[2]));
+      };
+      const css_var = (styles, name) => String(styles.getPropertyValue(name)).trim();
+
+      // colors come from the theme (CSS variables) every frame, so theme changes apply at once
+      const palette = () => {
+         const styles = win.getComputedStyle(host);
+         const editor_styles = win.getComputedStyle(editor.container);
+         let bg = parse_color(editor_styles.backgroundColor);
+         if ((bg === null) ? true : (bg[3] === 0)) bg = parse_color(css_var(styles, "--editor-bg-color"));
+         if (bg === null) bg = [255, 255, 255, 1];
+         const dark = luminance(bg) < 0.4;
+         const text = editor_styles.color ? editor_styles.color : css_var(styles, "--editor-text-color");
+         const tokens = token_vars.map((pair) => [pair[0], css_var(styles, pair[1])]);
+         const modified = css_var(styles, "--editor-git-modified");
+         return {
+            dark: dark,
+            background: "rgb(" + bg[0] + "," + bg[1] + "," + bg[2] + ")",
+            text: text,
+            tokens: tokens,
+            modified: (modified ? modified : "#cd4242"),
+            // the text in view: brighter on a dark theme, darker on a light theme
+            view: (dark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)"),
+            view_active: (dark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.13)")
+         };
+      };
+      const token_color = (pal, type) => {
+         if (!type) return pal.text;
+         for (const pair of pal.tokens) {
+            if (pair[1] && (type === pair[0] ? true : type.startsWith(pair[0] + ".") ? true : type.indexOf("." + pair[0]) >= 0)) return pair[1];
+         }
+         return pal.text;
+      };
+
+      const measure = () => {
+         const s = editor.session;
+         const renderer = editor.renderer;
+         const width = host.clientWidth;
+         const height = host.clientHeight;
+         const lh = opts.line_height;
+         const rows = s.getScreenLength();
+         const total = rows * lh;
+         const line_px = Math.max(1, renderer.lineHeight);
+         const scroller_h = Math.max(1, renderer.$size ? renderer.$size.scrollerHeight : renderer.scroller.clientHeight);
+         const scroll_top = s.getScrollTop();
+         const max_scroll = Math.max(1, (rows * line_px) - scroller_h);
+         const overflow = Math.max(0, total - height);
+         const ratio = Math.max(0, Math.min(1, scroll_top / max_scroll));
+         const offset = ratio * overflow;
+         const first = scroll_top / line_px;
+         const visible = scroller_h / line_px;
+         const view_top = (first * lh) - offset;
+         const view_height = Math.max(4, visible * lh);
+         return { width: width, height: height, lh: lh, rows: rows, total: total, line_px: line_px, scroller_h: scroller_h,
+                  scroll_top: scroll_top, max_scroll: max_scroll, overflow: overflow, offset: offset,
+                  view_top: view_top, view_height: view_height };
+      };
+
+      const draw_text = (pal, g) => {
+         const s = editor.session;
+         const lh = g.lh;
+         const cw = opts.char_width;
+         const left = opts.lane_width + 3;
+         const max_cols = Math.max(1, Math.floor((g.width - left - 2) / cw));
+         const tab = s.getTabSize();
+         const use_tokens = s.getLength() <= opts.token_row_limit;
+         const first_row = Math.max(0, Math.floor(g.offset / lh));
+         const last_row = Math.min(g.rows - 1, Math.ceil((g.offset + g.height) / lh));
+         const bar_h = Math.max(1, lh - 1);
+         ctx.globalAlpha = opts.text_alpha;
+         for (let sr = first_row; sr <= last_row; sr++) {
+            const pos = s.screenToDocumentPosition(sr, 0);
+            const next = (sr + 1 < g.rows) ? s.screenToDocumentPosition(sr + 1, 0) : null;
+            const start_col = pos.column;
+            const end_col = (next && (next.row === pos.row)) ? next.column : Infinity;
+            const y = (sr * lh) - g.offset;
+            const tokens = use_tokens ? s.getTokens(pos.row) : [{ type: "", value: s.getLine(pos.row) }];
+            let doc_col = 0;
+            let col = 0;
+            for (const token of tokens) {
+               const value = token.value;
+               const color = token_color(pal, token.type);
+               let run_start = -1;
+               for (let i = 0; i <= value.length; i++) {
+                  const ch = (i < value.length) ? value.charAt(i) : " ";
+                  const in_range = (doc_col >= start_col) && (doc_col < end_col);
+                  const blank = (ch === " ") ? true : (ch === TAB) ? true : (in_range === false);
+                  if (blank) {
+                     if (run_start >= 0) {
+                        const from = Math.min(run_start, max_cols);
+                        const to = Math.min(col, max_cols);
+                        if (to > from) {
+                           ctx.fillStyle = color;
+                           ctx.fillRect(left + (from * cw), y, (to - from) * cw, bar_h);
+                        }
+                        run_start = -1;
+                     }
+                  } else if (run_start < 0) {
+                     run_start = col;
+                  }
+                  if (i < value.length) {
+                     if (in_range) col += (ch === TAB) ? (tab - (col % tab)) : 1;
+                     doc_col++;
+                  }
+               }
+               if ((col >= max_cols) ? true : (doc_col >= end_col)) break;
+            }
+         }
+         ctx.globalAlpha = 1;
+      };
+
+      const draw_changes = (pal, g) => {
+         const s = editor.session;
+         const lh = g.lh;
+         const doc_rows = s.getLength();
+         ctx.fillStyle = pal.modified;
+         for (const c of changes) {
+            if (!c) continue;
+            const start = Math.max(0, Math.min(c.start_row, doc_rows - 1));
+            const stop = Math.max(start, Math.min(c.end_row, doc_rows - 1));
+            if ((c.type === "deleted") ? true : (c.type === "deleted_below")) {
+               const below = (c.type === "deleted_below");
+               const sr = below ? (s.documentToScreenRow(stop, Infinity) + 1) : s.documentToScreenRow(start, 0);
+               const y = (sr * lh) - g.offset;
+               ctx.fillRect(0, Math.max(0, y - 1), opts.lane_width + 4, 2);
+            } else {
+               const s_row = s.documentToScreenRow(start, 0);
+               const e_row = (stop + 1 < doc_rows) ? s.documentToScreenRow(stop + 1, 0) : g.rows;
+               const y = (s_row * lh) - g.offset;
+               const h = Math.max(lh, (e_row - s_row) * lh);
+               if (((y + h) < 0) ? true : (y > g.height)) continue;
+               ctx.fillRect(0, y, opts.lane_width, h);
+            }
+         }
+      };
+
+      const draw = () => {
+         frame = null;
+         if (destroyed) return;
+         if (!editor.session) return;
+         const width = host.clientWidth;
+         const height = host.clientHeight;
+         if ((width === 0) ? true : (height === 0)) return;
+         const dpr = win.devicePixelRatio ? win.devicePixelRatio : 1;
+         if ((canvas.width !== Math.round(width * dpr)) ? true : (canvas.height !== Math.round(height * dpr))) {
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+         }
+         const pal = palette();
+         palette_cache = pal;
+         const g = measure();
+         geometry = g;
+         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+         ctx.clearRect(0, 0, width, height);
+         ctx.fillStyle = pal.background;
+         ctx.fillRect(0, 0, width, height);
+         ctx.fillStyle = drag ? pal.view_active : pal.view;
+         ctx.fillRect(0, g.view_top, width, g.view_height);
+         draw_text(pal, g);
+         draw_changes(pal, g);
+         draws++;
+      };
+      const schedule = () => {
+         if (destroyed) return;
+         if (frame !== null) return;
+         frame = win.requestAnimationFrame(draw);
+      };
+
+      // map a desired top edge of the view box (minimap px) to an editor scrollTop
+      const scroll_for_view_top = (g, view_top) => {
+         const slope = (g.lh / g.line_px) - (g.overflow / g.max_scroll);
+         const target = (slope > 0) ? (view_top / slope) : 0;
+         return Math.max(0, Math.min(g.max_scroll, target));
+      };
+      const local_y = (event) => event.clientY - canvas.getBoundingClientRect().top;
+      const on_move = (event) => {
+         if (!drag) return;
+         event.preventDefault();
+         const g = measure();
+         editor.session.setScrollTop(scroll_for_view_top(g, drag.view_top + (event.clientY - drag.start_y)));
+      };
+      const on_up = (event) => {
+         if (!drag) return;
+         drag = null;
+         doc.removeEventListener("mousemove", on_move, true);
+         doc.removeEventListener("mouseup", on_up, true);
+         schedule();
+      };
+      const on_down = (event) => {
+         if (event.button !== 0) return;
+         event.preventDefault();
+         event.stopPropagation();
+         const g = measure();
+         const y = local_y(event);
+         let view_top = g.view_top;
+         if ((y < g.view_top) ? true : (y > (g.view_top + g.view_height))) {
+            // jump: center the view on the clicked line, then keep dragging from there
+            view_top = y - (g.view_height / 2);
+            editor.session.setScrollTop(scroll_for_view_top(g, view_top));
+            view_top = measure().view_top;
+         }
+         drag = { start_y: event.clientY, view_top: view_top };
+         doc.addEventListener("mousemove", on_move, true);
+         doc.addEventListener("mouseup", on_up, true);
+         schedule();
+      };
+      const on_wheel = (event) => {
+         event.preventDefault();
+         editor.renderer.scrollBy(event.deltaX, event.deltaY);
+      };
+      canvas.addEventListener("mousedown", on_down);
+      canvas.addEventListener("wheel", on_wheel, { passive: false });
+
+      const on_session_change = () => schedule();
+      const bind_session = () => {
+         if (session) {
+            session.off("tokenizerUpdate", on_session_change);
+            session.off("changeFold", on_session_change);
+         }
+         session = editor.session;
+         if (session) {
+            session.on("tokenizerUpdate", on_session_change);
+            session.on("changeFold", on_session_change);
+         }
+         schedule();
+      };
+      editor.renderer.on("afterRender", schedule);
+      editor.on("changeSession", bind_session);
+      bind_session();
+      const resize_observer = (typeof ResizeObserver === "undefined") ? null : new ResizeObserver(() => schedule());
+      if (resize_observer) resize_observer.observe(host);
+      // theme switches restyle the document root
+      const theme_observer = (typeof MutationObserver === "undefined") ? null : new MutationObserver(() => schedule());
+      if (theme_observer) {
+         theme_observer.observe(doc.documentElement, { attributes: true, attributeFilter: ["style", "class", "data-theme"] });
+         if (doc.head) theme_observer.observe(doc.head, { childList: true, subtree: true, characterData: true });
+      }
+
+      return {
+         element: canvas,
+         set_changes: (new_changes) => {
+            changes = Array.isArray(new_changes) ? new_changes : [];
+            schedule();
+         },
+         refresh: () => schedule(),
+         draw_now: () => { if (frame !== null) { win.cancelAnimationFrame(frame); frame = null; } draw(); return geometry; },
+         state: () => {
+            const g = measure();
+            const pal = palette_cache ? palette_cache : palette();
+            return { rows: g.rows, view_top: g.view_top, view_height: g.view_height, offset: g.offset,
+                     width: g.width, height: g.height, dark: pal.dark, view_color: pal.view,
+                     modified_color: pal.modified, changes: changes.length, draws: draws };
+         },
+         destroy: () => {
+            destroyed = true;
+            if (frame !== null) win.cancelAnimationFrame(frame);
+            on_up();
+            canvas.removeEventListener("mousedown", on_down);
+            canvas.removeEventListener("wheel", on_wheel);
+            editor.renderer.off("afterRender", schedule);
+            editor.off("changeSession", bind_session);
+            if (session) {
+               session.off("tokenizerUpdate", on_session_change);
+               session.off("changeFold", on_session_change);
+            }
+            if (resize_observer) resize_observer.disconnect();
+            if (theme_observer) theme_observer.disconnect();
+            if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+         }
+      };
+   } |)
+   {
+     description: (+ "Draws a minimap of an Ace editor's document into the `host` element (a canvas "
+                     "is added to it): each line as small blocks in the theme's syntax colors, the rows "
+                     "changed since the last commit as a bar in `--editor-git-modified` on its left "
+                     "edge, and the text currently in view as a band that is brighter on a dark theme "
+                     "and darker on a light one.  Click or drag in the minimap to scroll the editor; "
+                     "the mouse wheel scrolls the editor.<br>`options` may set `line_height` (pixels "
+                     "per row, default 3), `char_width` (default 1), `lane_width` (width of the change "
+                     "bar, default 3) and `text_alpha` (default 0.55).<br>Returns an object with the "
+                     "functions:<br>set_changes(changes) - The change hunks from `git_line_changes` to "
+                     "mark.<br>refresh() - Redraws at the next animation frame.<br>state() - The current "
+                     "geometry and colors, for diagnostics.<br>destroy() - Removes the canvas and all "
+                     "listeners.")
+     usage: ["editor:Editor" "host:Element" "options:?object"]
+     tags: ["minimap" "ace" "editor" "text_editor" "git" "navigation"]
+   })
+
 (defun_sync git_diff_service (diff_function)
    (javascript | {
       const holder = globalThis;
@@ -10453,11 +10794,17 @@
             (context_bar (div { `class: "juno-context-bar" }
                               help_context_elem))
             (offset_depth 46)
-            (editor_div (div { `class: "opacity-0" `style: (+ "height: calc(100% - " offset_depth  "px); width: 100%; overflow: hidden;font-family:var(--main-mono-space);") }))
+            (editor_div (div { `style: "height: 100%; flex: 1 1 auto; min-width: 0px; overflow: hidden;font-family:var(--main-mono-space);" }))
+            ;; minimap of the document on the right of the editor, see editor_minimap
+            (minimap_div (div { `class: "juno-minimap" `title: (dtext "Minimap: click or drag to scroll") }))
+            (minimap nil)
+            (editor_row (div { `class: "juno-editor-row opacity-0" `style: (+ "height: calc(100% - " offset_depth  "px); width: 100%; overflow: hidden; display: flex; flex-direction: row;") }
+                             editor_div
+                             minimap_div))
             
             (view (div { `control_id: options.id `style: "overflow: hidden; height: calc(100% - 0px); display: inline-block; width: inherit;" }
                        control_bar
-                       editor_div
+                       editor_row
                        context_bar))
             (ns_notifier_id (gen_id "ns_notifier"))
             (name_change_id (gen_id "name_change_notifier"))
@@ -10468,7 +10815,15 @@
                                   (html/set_style [["width" "calc(100% - 2px)"];           (+ "" (- (prop view.parentElement `offsetWidth) 2) "px")]
                                                    ["height" (+ "" (- (prop view.parentElement `offsetHeight) 0) "px")]]
                                                   view)
-                                  (set_style [["height" (+ "calc(100% - " (+ (Math.max 0 control_bar.offsetHeight) (Math.max 45 context_bar.offsetHeight) -10)  "px)") ]] editor_div)
+                                  (set_style [["height" (+ "calc(100% - " (+ (Math.max 0 control_bar.offsetHeight) (Math.max 45 context_bar.offsetHeight) -10)  "px)") ]] editor_row)
+                                  ;; no minimap when the editor is too narrow for it to be useful
+                                  (when (> view.offsetWidth 0)
+                                     (defvar min_width (config_value `minimap_min_width 400))
+                                     (when (is_number? options.minimap_min_width)
+                                        (= min_width options.minimap_min_width))
+                                     (if (< view.offsetWidth min_width)
+                                        (add_class "juno-minimap-narrow" minimap_div)
+                                        (remove_class "juno-minimap-narrow" minimap_div)))
                                   ;(notify (+ "" context_bar.offsetHeight))
                                   (when editor
                                      (-> editor `resize)))))
@@ -10533,6 +10888,8 @@
                                      (when (and git_state
                                                 (is_array? changes))
                                         (= git_decorations (git_decorate_session editor.session changes git_decorations))
+                                        (when minimap
+                                           (-> minimap `set_changes changes))
                                         (set_prop git_state
                                            `modified
                                            (> changes.length 0)
@@ -10563,11 +10920,15 @@
                                   (-> git_service `unsubscribe git_key options.id))
                                (= git_key nil)
                                (= git_head_blob nil)
+                               (when minimap
+                                  (-> minimap `set_changes []))
                                (when editor
                                   (= git_decorations (git_decorate_session editor.session [] git_decorations))))))
             (git_clear_marks (function ()
                                 (progn
                                    (= git_head_blob nil)
+                                   (when minimap
+                                      (-> minimap `set_changes []))
                                    (when editor
                                       (= git_decorations (git_decorate_session editor.session [] git_decorations))))))
             (git_note_change (function ()
@@ -10644,6 +11005,37 @@
                                         in_head: git_state.in_head
                                         modified: (== true git_state.modified)
                                         changes: (or git_state.changes []) })))
+            ;; the minimap is on unless options.minimap or *env_config* editor.minimap is false
+            (minimap_enabled? (fn ()
+                                 (cond
+                                    (== false options.minimap)
+                                    false
+                                    (== false (resolve_path [ `editor `minimap ] *env_config*))
+                                    false
+                                    else
+                                    true)))
+            (show_minimap (fn (state)
+                             (progn
+                                (if state
+                                   (progn
+                                      (remove_class "juno-minimap-hidden" minimap_div)
+                                      (when (and editor
+                                                 (eq nil minimap))
+                                         (= minimap (editor_minimap editor minimap_div (or (config_value `minimap_options nil) {})))
+                                         (when (and git_state
+                                                    (is_array? git_state.changes))
+                                            (-> minimap `set_changes git_state.changes))))
+                                   (progn
+                                      (add_class "juno-minimap-hidden" minimap_div)
+                                      (when minimap
+                                         (-> minimap `destroy)
+                                         (= minimap nil))))
+                                (set_prop options
+                                   `minimap
+                                   (if state true false))
+                                (when editor
+                                   (-> editor `resize true))
+                                (if state true false))))
             (set_read_only (fn (read_only?)
                               (progn
                                  (-> editor `setReadOnly read_only?)
@@ -11723,13 +12115,13 @@
                                            (is_string? options.theme)
                                            (setTimeout (fn () (progn
                                                               (-> intf `set_theme options.theme)
-                                                              (remove_class "opacity-0" editor_div))) 50)
+                                                              (remove_class "opacity-0" editor_row))) 50)
                                            else
                                            (aif (resolve_path [ `editor `default_theme ] *env_config*)
                                                 (setTimeout (fn ()
                                                                (progn
                                                                   (-> intf `set_theme it)
-                                                                  (remove_class "opacity-0" editor_div))) 50)))
+                                                                  (remove_class "opacity-0" editor_row))) 50)))
                                         
                                         ;; build the key bindings
                                         (build_key_bindings editor)
@@ -11836,6 +12228,8 @@
                                                                         (options.on_change editor val)))))
                                         ;; resize
                                         (-> editor `resize true)
+                                        ;; the document minimap on the right
+                                        (show_minimap (minimap_enabled?))
                                         ;; reset the undo manager now that th content is loaded
                                         
                                         (unless options.clone_with_editor_id
@@ -11977,7 +12371,7 @@
                (throw TypeError "ace symbol not found, and is required for this editor."))
            
            (set_style [["height" (+ "calc(100% - " (+ (Math.max 12 control_bar.offsetHeight) (Math.max 40 context_bar.offsetHeight))  "px)") ]]
-                      editor_div )
+                      editor_row )
            
            (= resize_observer (new ResizeObserver perform_resize))
            (= intf
@@ -12036,6 +12430,9 @@
                 `destroy: (fn ()
                              (when editor
                                 (git_release)
+                                (when minimap
+                                   (-> minimap `destroy)
+                                   (= minimap nil))
                                 (when (is_function? mode_functions.on_destroy)
                                    (-> mode_functions `on_destroy))
                                 (defvar others_and_me (if options.path
@@ -12107,6 +12504,11 @@
                 `save: (function ()
                           (request_save))
                 `git_status: git_status_summary
+                `show_minimap: show_minimap
+                `minimap_visible?: (fn ()
+                                      (if minimap true false))
+                `minimap: (fn ()
+                             minimap)
                 `refresh_git_status: (fn ()
                                         (progn
                                            (git_refresh true)
