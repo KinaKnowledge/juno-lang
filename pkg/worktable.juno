@@ -3272,37 +3272,103 @@
                                ;(log "table render scale set: " state.render_scale (+ 20 (Math.max 0 (* 84 (- 1 scale)))))
                                (resize))))
        
+       ;; Horizontal scrolling model
+       ;; The horizontal scroll range is pixel based and stable: the scrollable element is as
+       ;; wide as all the columns together (at the render scale), so the thumb size does not
+       ;; change as different columns come into view.  The scroll range maps onto the column
+       ;; start offsets from column 0 to max_left_column, the leftmost column at which the
+       ;; remaining columns all fit, so the far right of the scrollbar shows the last column.
+       
+       (column_width_at (function (col_idx)
+                           (or (prop (get_column_info col_idx) `width)
+                               state.defaults.column_width)))
+       (column_offset (function (col_idx)   ;; content pixels from the start of column 0 to the start of col_idx
+                         (let
+                            ((acc 0)
+                             (idx 0)
+                             (end (Math.min col_idx state.total_columns)))
+                            (while (< idx end)
+                               (progn
+                                  (inc acc (column_width_at idx))
+                                  (inc idx)))
+                            acc)))
+       (available_column_width (function ()
+                                  (- (/ state.display_geometry.width state.render_scale)
+                                     state.defaults.scroll_bar_width
+                                     state.defaults.row_header_width
+                                     10)))
+       (max_left_column (function ()
+                           (let
+                              ((avail (available_column_width))
+                               (acc 0)
+                               (idx state.total_columns))
+                              (while (and (> idx 0)
+                                          (<= (+ acc (column_width_at (- idx 1))) avail))
+                                 (progn
+                                    (dec idx)
+                                    (inc acc (column_width_at idx))))
+                              (Math.max 0 (Math.min idx (- state.total_columns 1))))))
+       (max_scroll_left (function ()
+                           (Math.max 0 (- scroll_container.scrollWidth scroll_container.clientWidth))))
+       (scroll_left_for_column (function (left)
+                                  (let
+                                     ((max_left (max_left_column))
+                                      (max_scroll (max_scroll_left)))
+                                     (if (or (<= max_left 0)
+                                             (<= max_scroll 0))
+                                         0
+                                         (* max_scroll
+                                            (/ (column_offset (Math.max 0 (Math.min left max_left)))
+                                               (column_offset max_left)))))))
+       (column_for_scroll_left (function (scroll_left)
+                                  (let
+                                     ((max_left (max_left_column))
+                                      (max_scroll (max_scroll_left))
+                                      (target 0)
+                                      (acc 0)
+                                      (idx 0))
+                                     (if (or (<= max_left 0)
+                                             (<= max_scroll 0))
+                                         0
+                                         (progn
+                                            (= target (* (column_offset max_left)
+                                                         (/ (Math.max 0 (Math.min scroll_left max_scroll)) max_scroll)))
+                                            ;; the column whose start is nearest to the target offset
+                                            (while (and (< idx max_left)
+                                                        (<= (+ acc (/ (column_width_at idx) 2)) target))
+                                               (progn
+                                                  (inc acc (column_width_at idx))
+                                                  (inc idx)))
+                                            idx)))))
+       
        (calculate_scroll_position (fn (override)
                                      (when (or (not mouse_pressed)
                                                override)
                                         (set_prop state.scroll_position
                                            `top_pct (/ state.viewport.top state.total_rows)
-                                           `left_pct (/ state.viewport.left state.total_columns)
+                                           `left_pct (/ (column_offset state.viewport.left) (Math.max 1 (column_offset state.total_columns)))
                                            `height_pct (/ state.viewport.num_rows state.total_rows)
-                                           `width_pct  (/ (sum (each (get_columns_for_viewport) `width)) state.total_column_width));    (/ state.viewport.num_columns state.total_columns))
-                                        (when (< state.scroll_position.width_pct 0.99)
-                                           (set_prop state.scroll_position
-                                              `width_pct (Math.max  (* state.scroll_position.width_pct 0.8))))
-                                        (set_style [["height" (+ "" (/ (- state.display_geometry.height header_offset_height) state.scroll_position.height_pct) "px") ]
-                                                    ["width" (+ "" (if (< state.viewport.num_columns state.total_columns)
-                                                                       (* 1.0 (/ state.display_geometry.width  state.scroll_position.width_pct))
-                                                                       (* 0.9 (/ state.display_geometry.width  state.scroll_position.width_pct)))
-                                                                "px") ]
-                                                    ]
-                                                   scrollable_elem)
+                                           `width_pct (Math.min 1 (/ (available_column_width) (Math.max 1 (column_offset state.total_columns)))))
                                         (set_style [["top" (+ "" header_offset_height "px")]
                                                     ["left" (+ "" state.defaults.row_header_width "px")]
                                                     ["height" (+ "calc(100% - " (+ header_offset_height 10) "px)")]   ;; <-- IMPACT SCROLL BAR BOTTOM POSITION
                                                     ["width" (+ "calc(100% - " state.defaults.row_header_width "px)")] ;state.defaults.row_header_width 10
                                                     ] scroll_container)
+                                        (set_style [["height" (+ "" (/ (- state.display_geometry.height header_offset_height) state.scroll_position.height_pct) "px") ]
+                                                    ["width" (if (> (max_left_column) 0)
+                                                                 (+ ""
+                                                                    (Math.round (Math.max (* (column_offset state.total_columns) state.render_scale)
+                                                                                          (+ scroll_container.clientWidth state.defaults.column_width)))
+                                                                    "px")
+                                                                 "100%") ]
+                                                    ]
+                                                   scrollable_elem)
                                         (set_prop scroll_container
                                            `scrollTop
                                            (* state.scroll_position.top_pct
                                               scrollable_elem.offsetHeight)
                                            `scrollLeft
-                                           (* state.scroll_position.left_pct
-                                              scrollable_elem.offsetWidth))
-                                       ; (calculate_proposed_viewport)
+                                           (scroll_left_for_column state.viewport.left))
                                         (set_prop state
                                            `adornment_check_required true
                                            `last_draw_time (time_in_millis)))))
@@ -3993,7 +4059,7 @@
        (bound_top (function (top)
                      (Math.round (Math.min (Math.max 0 top) (- state.total_rows state.viewport.num_rows)))))
        (bound_left (function (left)
-                      (Math.round (Math.min (Math.max 0 left) (- state.total_columns (- state.viewport.num_columns 1))))))
+                      (Math.round (Math.min (Math.max 0 left) (max_left_column)))))
        (set_position (fn (top left)
                         (let
                            ((top (bound_top top))
@@ -5032,7 +5098,7 @@
                                (progn
                                   (log "set_scroll_position: # rows: " state.total_rows)
                                   (set_position (Math.round (* state.total_rows (/ scroll_container.scrollTop scrollable_elem.offsetHeight)))
-                                                (Math.round (* state.total_columns (/ scroll_container.scrollLeft scrollable_elem.offsetWidth)))
+                                                (column_for_scroll_left scroll_container.scrollLeft)
                                                 ))))
        (resize (fn ()
                   (progn
@@ -5078,7 +5144,7 @@
           (fn (e)
              (progn
                 (set_position (Math.round (* state.total_rows (/ e.srcElement.scrollTop scrollable_elem.offsetHeight)))
-                              (Math.round (* state.total_columns (/ e.srcElement.scrollLeft scrollable_elem.offsetWidth)))
+                              (column_for_scroll_left e.srcElement.scrollLeft)
                               ))))
        
        (attach_event_listener view
