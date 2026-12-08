@@ -22757,14 +22757,14 @@
                                source: "document"
                                args: [ event.matches ] }))))
     
- 
-   (register_event_handler "document" "fullscreen" "window_title_update"
-                         (fn (event)
-                            (set_display_name (or (get_default ["application" "display_name"])
-                                                  (get_default ["application" "name"]))
-                                              (and (== event.args.0 false)
-                                                   (== (prop (get_app_args) `app_mode) "true")))))
- 
+   (unless (contains? "document+fullscreen" (keys *event_routes*))
+      (register_event_handler "document" "fullscreen" "window_title_update"
+                              (fn (event)
+                                 (set_display_name (or (get_default ["application" "display_name"])
+                                                       (get_default ["application" "name"]))
+                                                   (and (== event.args.0 false)
+                                                        (== (prop (get_app_args) `app_mode) "true"))))))
+      
     
     (set_prop *formatting_rules*
        `allocating_forms {
