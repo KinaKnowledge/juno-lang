@@ -14984,6 +14984,7 @@
                                                          true))
                                    name: input_container_name
                                    theme: options.theme
+                                   minimap: (or options.minimap false)
                                    id: id
                                    evaluator_id: id
                                    disallow_control_focus: true
@@ -15771,6 +15772,22 @@
                                            (prop my_controls thing)
                                            (prop my_controls thing.options.id)))
                 `remove_control: remove_control
+                `move_to_front: (fn (control)
+                                   ;; reorder the held controls so that the given control
+                                   ;; (or control id) is first, preserving the order of the rest
+                                   (let
+                                      ((cid (if (is_object? control)
+                                                control.options.id
+                                                control)))
+                                      (when (prop my_controls cid)
+                                         (= my_controls
+                                            (to_object
+                                               (conj [[cid (prop my_controls cid)]]
+                                                     (reduce (pair (pairs my_controls))
+                                                        (unless (== pair.0 cid)
+                                                           pair)))))
+                                         (render_view))
+                                      control))
                 `name: options.name
                 `hide: hide
                 `show: show
@@ -15919,28 +15936,46 @@
 (defun next_hidden_control (backward?)
    (let
       ((layout_name (control_name (get_current_layout_control)))
+       (holding_tank (control_holding_tank))
        (candidates (reduce (ctl (holding_tank_controls))
                       (if (or (eq nil ctl.options.only_for)
                               (== ctl.options.only_for layout_name))
                           ctl)))
-       (cmd (if backward?
-                last
-                first))
+       (current_ctl *last_focus*)
        (new_ctl nil))
       (cond
          (current_layout_locked?)
          (notify (+ (dtext "This layout is locked.") " " (dtext "Please Switch to another layout to change controls.")))
          (> candidates.length 0)
          (progn
-            (= new_ctl (cmd candidates))
-            (swap_control *last_focus* new_ctl))
+            ;; The displayed control and the hidden controls form a ring:
+            ;;   current, h0, h1, ... hn
+            ;; Forward takes h0 and the current control is appended to the end of the
+            ;; holding tank (swap_control's default), giving h0, h1, ... hn, current.
+            ;; Backward takes hn and the current control must go to the FRONT of the
+            ;; holding tank, giving hn, current, h0, ... hn-1, so that repeated backward
+            ;; steps keep walking the ring instead of alternating between two controls.
+            (= new_ctl (if backward?
+                           (last candidates)
+                           (first candidates)))
+            (swap_control current_ctl new_ctl)
+            (when (and backward?
+                       current_ctl
+                       (-> holding_tank `has_control? current_ctl))
+               (-> holding_tank `move_to_front current_ctl))
+            new_ctl)
          else
          (notify (dtext "No controls are in the holding tank."))))
    {
      `usage: ["backward?:boolean"]
-     `description: (+ "If backward? is false (default) swap the current control "
-                      "with the last control in the holding tank. Otherwise "
-                      "swap with the first control in the holding tank. "
+     `description: (+ "Swaps the currently focused control with a control from the holding tank, "
+                      "treating the displayed control and the hidden controls as a ring. "
+                      "If backward? is false (default) the first hidden control is displayed and the "
+                      "current control moves to the end of the holding tank, so repeated calls step "
+                      "forward through the hidden controls and wrap around. If backward? is true the "
+                      "last hidden control is displayed and the current control moves to the front of "
+                      "the holding tank, so repeated calls step backward through the hidden controls "
+                      "and wrap around. Only controls usable in the current layout are considered. "
                       "If there are no controls, notifies the user that there are "
                       "no other non-displayed controls to swap to.")
      `tags: ["ui" "controls" "swap" "buffers" "editor" "next"]
