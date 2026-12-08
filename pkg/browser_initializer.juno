@@ -10228,7 +10228,16 @@
          const left = opts.lane_width + 3;
          const max_cols = Math.max(1, Math.floor((g.width - left - 2) / cw));
          const tab = s.getTabSize();
-         const use_tokens = s.getLength() <= opts.token_row_limit;
+         // tokenizing synchronously is costly on very long documents, so past the limit use
+         // only the rows Ace's background tokenizer has finished (tokenizerUpdate redraws)
+         const sync_tokens = s.getLength() <= opts.token_row_limit;
+         const tokenizer = s.bgTokenizer;
+         const row_tokens = (row) => {
+            const cached = (tokenizer && tokenizer.lines) ? tokenizer.lines[row] : null;
+            if (cached) return cached;
+            if (sync_tokens) return s.getTokens(row);
+            return [{ type: "", value: s.getLine(row) }];
+         };
          const first_row = Math.max(0, Math.floor(g.offset / lh));
          const last_row = Math.min(g.rows - 1, Math.ceil((g.offset + g.height) / lh));
          const bar_h = Math.max(1, lh - 1);
@@ -10239,7 +10248,7 @@
             const start_col = pos.column;
             const end_col = (next && (next.row === pos.row)) ? next.column : Infinity;
             const y = (sr * lh) - g.offset;
-            const tokens = use_tokens ? s.getTokens(pos.row) : [{ type: "", value: s.getLine(pos.row) }];
+            const tokens = row_tokens(pos.row);
             let doc_col = 0;
             let col = 0;
             for (const token of tokens) {
