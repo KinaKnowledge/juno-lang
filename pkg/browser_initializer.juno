@@ -11014,11 +11014,13 @@
                                         in_head: git_state.in_head
                                         modified: (== true git_state.modified)
                                         changes: (or git_state.changes []) })))
-            ;; the minimap is on unless options.minimap or *env_config* editor.minimap is false
+            ;; the minimap is on unless options.minimap is false, or options.minimap is unset and *env_config* editor.minimap is false
             (minimap_enabled? (fn ()
                                  (cond
                                     (== false options.minimap)
                                     false
+                                    (== true options.minimap)
+                                    true
                                     (== false (resolve_path [ `editor `minimap ] *env_config*))
                                     false
                                     else
@@ -11973,6 +11975,9 @@
                                [(dtext "Set Editor Theme")
                                 (for_each (theme (get_default [ `editor `themes ]))
                                    [theme  (fn () (-> intf `set_theme theme))])]
+                               (if (minimap_enabled?)
+                                   [(dtext "Disable Minimap") (fn (e) (show_minimap false))]
+                                   [(dtext "Enable Minimap") (fn (e) (show_minimap true))])
                                 [(dtext "Options and Preferences")
                                 (fn (e)
                                    (show_editor_options intf))]]
