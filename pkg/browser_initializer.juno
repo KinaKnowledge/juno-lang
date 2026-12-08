@@ -49,6 +49,7 @@
 (defvalue *serialized_controls* [])
 (defparameter *tags_to_meta* {})
 (defparameter core/$current_control nil)
+(defparameter *full_screen_query* {})
 
 ;; the controls at the top level of the view
 (defparameter core/$root_controls [])
@@ -22628,7 +22629,7 @@
     (console.log "user/*initializer* is running." )
     (console.log (sort (symbols)))
     (= *last_focus* nil)
-    
+    (= *full_screen_query* (-> window `matchMedia "(display-mode: fullscreen)"))
     ;(defglobal main_menu_button (li  { `class: "juno-menu-header" }
      ;                                        (span { `class: "juno-menu-item" `style: "" } "File")))
 
@@ -22748,6 +22749,22 @@
           (aif (get_default ["application" "color_scheme" "light_theme" ])
                (set_global_theme it))))
     
+    (attach_event_listener *full_screen_query*
+       `change
+       (fn (event)
+          (progn
+            (dispatch_event { command: "fullscreen"
+                               source: "document"
+                               args: [ event.matches ] }))))
+    
+ 
+   (register_event_handler "document" "fullscreen" "window_title_update"
+                         (fn (event)
+                            (set_display_name (or (get_default ["application" "display_name"])
+                                                  (get_default ["application" "name"]))
+                                              (and (== event.args.0 false)
+                                                   (== (prop (get_app_args) `app_mode) "true")))))
+ 
     
     (set_prop *formatting_rules*
        `allocating_forms {
