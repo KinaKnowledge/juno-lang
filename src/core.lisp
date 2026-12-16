@@ -1760,13 +1760,50 @@
 
 
 (defun_sync range_inc (start end step)
-        (if end
-            (range start (+ end 1) step)
-            (range (+ start 1)))
+        (let
+            ((`from (if (eq nil end) 0 (float start)))
+             (`to (if (eq nil end) (float start) (float end)))
+             (`by (if (eq nil step) 1 (float step)))
+             (`places 0)
+             (`sv nil)
+             (`dpos nil)
+             (`scale nil)
+             (`count nil)
+             (`v nil)
+             (`acc []))
+            (assert (> by 0) "range_inc: step must be > 0")
+            (assert (>= to from) "range_inc: lower bound must be greater or equal than upper bound")
+            ;; The number of decimal places in start and step, used below to
+            ;; round away float noise.  Exponent forms (1e-7) are not rounded.
+            (for_each (`n [from by])
+               (do
+                  (= sv (String n))
+                  (= dpos (-> sv `indexOf "."))
+                  (if (> (-> sv `indexOf "e") -1)
+                      (= places 99)
+                      (when (> dpos -1)
+                         (= places (Math.max places (- sv.length (+ dpos 1))))))))
+            ;; Compute the number of steps up front, rather than accumulating the step,
+            ;; so that floating point drift can't add or drop a value.  The small epsilon
+            ;; lets (range_inc 0 1 0.1) include 1 even though (1 - 0) / 0.1 is not exactly 10.
+            (= count (Math.floor (+ (/ (- to from) by) 0.000000001)))
+            (= scale (Math.pow 10 places))
+            (for_each (`i (range (+ count 1)))
+               (do
+                  (= v (+ from (* i by)))
+                  ;; round away float noise (0.30000000000000004 -> 0.3) using the
+                  ;; precision of the start and step values
+                  (when (and (> places 0) (<= places 15))
+                     (= v (/ (Math.round (* v scale)) scale)))
+                  (when (> v to)
+                     (= v to))
+                  (push acc v)))
+            acc)
         {
          `description: (+ "Similar to range, but is end inclusive: [start end] returning an array containing values from start, including end. " 
                           "vs. the regular range function that returns [start end).  "
-                          "If just 1 argument is provided, the function returns an array starting from 0, up to and including the provided value.")
+                          "If just 1 argument is provided, the function returns an array starting from 0, up to and including the provided value. "
+                          "If a step is provided, values increment by step and never exceed end: (range_inc 0 1 0.1) -> [ 0 0.1 0.2 ... 0.9 1 ].")
          `usage: ["start:number" "end?:number" "step?:number"]
          `tags:  ["range" "iteration" "loop"]
          })
