@@ -2611,4 +2611,24 @@
     []
     2
     "let shadowing: function called during allocation sees the shadowing binding"]
+  ["(range_inc 0 1 0.1)"
+    []
+    [0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1]
+    "range_inc: fractional step ends exactly on the end value"]
+  ["(range_inc 0 10 0.5)"
+    []
+    [0 0.5 1 1.5 2 2.5 3 3.5 4 4.5 5 5.5 6 6.5 7 7.5 8 8.5 9 9.5 10]
+    "range_inc: step never goes past the end value"]
+  ["(range_inc 0 10 3)"
+    []
+    [0 3 6 9]
+    "range_inc: stops at the last step before the end when the step doesn't divide the range"]
+  ["(range_inc 5)"
+    []
+    [0 1 2 3 4 5]
+    "range_inc: single argument counts from 0 up to and including the value"]
+  ["(range_inc -5 0)"
+    []
+    [-5 -4 -3 -2 -1 0]
+    "range_inc: an end value of 0 is honoured"]
 ])
