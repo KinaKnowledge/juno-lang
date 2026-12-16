@@ -1294,6 +1294,55 @@
                       
 
 (if_compile_time_defined `Deno
+   (defun default_environment ()
+      (let
+         ((env_dir (+ (sys/cwd) "/environments"))
+          (candidate (first (reduce (name ["default" "default.html"])
+                               (when (or (sys/is_symlink? (+ env_dir "/" name))
+                                         (sys/is_file? (+ env_dir "/" name)))
+                                  name))))
+          (path (if candidate (+ env_dir "/" candidate)))
+          (target nil))
+         (cond
+            (eq nil candidate)
+            nil
+            (sys/is_symlink? path)
+            (progn
+               (= target (Deno.readLinkSync path))
+               {
+                 name: candidate
+                 link: true
+                 target: target
+                 target_name: (last (split_by "/" target))
+                 valid: (try
+                           (progn
+                              (Deno.statSync path)
+                              true)
+                           (catch Error (e)
+                              false))
+                 })
+            else
+            {
+              name: candidate
+              link: false
+              target: nil
+              target_name: candidate
+              valid: true
+              }))
+      {
+        description: (+ "Looks in the `environments` directory for an entry named `default` (or "
+                        "`default.html`).  This entry is expected to be a file system link to the "
+                        "environment that `http/open_browser` should open when no `env` option is "
+                        "given.  Returns `nil` if there is no such entry, otherwise an object of the "
+                        "form:```{ name: string\n  link: boolean\n  target: string\n  target_name: string\n  valid: boolean }```"
+                        "<br>`target` is the link text as stored, `target_name` is its final path "
+                        "component (or the entry name itself if `default` is a regular file), and "
+                        "`valid` is false when the link points at something that does not exist. ")
+        usage: []
+        tags: ["environments" "ui" "open_browser" "browser" "default" "link"]
+        }))
+
+(if_compile_time_defined `Deno
    (defun open_browser (options)
       (let
          ((os (operating_system))
@@ -1306,6 +1355,7 @@
                         "https"
                         "http"))
           (listen_port (or options.port (get_default [ `http_services `port ])))
+          (default_env (default_environment))
           (env_to_start (cond
                            options.env
                            (if (ends_with? ".html" options.env)
@@ -1313,6 +1363,9 @@
                                (+ options.env ".html"))
                            options.instance
                            options.instance
+                           (and default_env
+                                default_env.valid)
+                           default_env.name
                            else
                            "seedling.html"))
           (browser (cond
@@ -1356,7 +1409,10 @@
                         "This command is useful if the juno image is running on the local computer, but "
                         "will not work if the juno image and the browser image are on separate computers "
                         "since it spawns a local process.<br>The default browser environment that will "
-                        "be started is the `seedling` environment.  Otherwise, use the options object to "
+                        "be started is the `default` environment, if the `environments` directory has an "
+                        "entry named `default` (normally a file system link to another environment, see "
+                        "`http/default_environment`), otherwise the `seedling` environment.  "
+                        "Otherwise, use the options object to "
                         "specify a specific browser environment to bring up. <br><br>#### Options "
                         "<br><br>env:string -The name of the browser environment to start from "
                         "the `environments` directory.   The file extension doesn\'t have to be "

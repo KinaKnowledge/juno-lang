@@ -20063,11 +20063,42 @@
              (== "localhost" (resolve_path [ `location `hostname ] window)))
       (let
          ((envs (rblock (http/browser_environments true)))
+          (default_env (try
+                          (rblock (http/default_environment))
+                          (catch Error (e)
+                             nil)))
+          (default_name (cond
+                           (eq nil default_env)
+                           nil
+                           default_env.link
+                           default_env.target_name
+                           else
+                           default_env.name))
+          (default_message (cond
+                              (eq nil default_env)
+                              nil
+                              (and default_env.link
+                                   default_env.valid)
+                              (span { `class: "juno-default-environment-message" `style: "margin-left: 15px; margin-top: 4px; white-space: nowrap;" }
+                                    (dtext "Default is set to") " " (b default_env.target))
+                              default_env.link
+                              (span { `class: "juno-default-environment-message" `style: "margin-left: 15px; margin-top: 4px; white-space: nowrap;" }
+                                    (dtext "Default is set to") " " (b default_env.target) " "
+                                    (dtext "(not found)"))
+                              else
+                              (span { `class: "juno-default-environment-message" `style: "margin-left: 15px; margin-top: 4px; white-space: nowrap;" }
+                                    (dtext "Default is a file, not a link"))))
           (chosen_env { env: nil })
           (ctl_panel nil)
           (ctl (dtable
                   (for (env envs)
-                       [env.0 env.1 (formatted_date env.2) (ago env.3)])
+                       [(if (== env.0 default_name)
+                           (span { "data-env": env.0 }
+                                 env.0
+                                 (span { `class: "juno-selected-menu-item" `style: "margin-left: 10px;" }
+                                       (dtext "Default")))
+                           (span { "data-env": env.0 } env.0))
+                        env.1 (formatted_date env.2) (ago env.3)])
                   {
                     `columns: ["Name" "Size" "Created" "Last Accessed"]
                     `additional_controls: [(button "Close")]
@@ -20075,26 +20106,32 @@
                     `set_filter_mode: true
                     `controls: true
                     })))
-         
+         (when default_message
+            (aif (-> ctl.view `querySelector "div")
+                 (-> it `append default_message)))
          (attach_event_listener ctl.view
             `click
             (fn (e)
-               (cond
-                  (== "TD" e.srcElement.tagName)
-                  (progn
+               (let
+                  ((cell (-> e.srcElement `closest "td"))
+                   (name_elem (if cell
+                                 (-> cell.parentElement `querySelector "[data-env]"))))
+                  (when name_elem
                      (set_prop chosen_env
-                        `env e.srcElement.parentElement.children.0.innerText)
+                        `env (-> name_elem `getAttribute "data-env"))
                      (notify (+ "Opening: " chosen_env.env))
                      (eval `(rblock (http/open_browser ,#chosen_env)))
                      (destroy_control ctl_panel)))))
          (= ctl_panel (panel "Available Environments" ctl.view))
+         ;; Only Escape is consumed here: every other key must propagate to the
+         ;; body keydown handler so the global key bindings (next control,
+         ;; jump to control, etc.) keep working while this panel has focus.
          (attach_event_listener ctl_panel.view
             `keydown
             (fn (e)
-               (progn
+               (when (== 27 e.keyCode)
                   (handle_event e)
-                  (when (== 27 e.keyCode)
-                     (destroy_control ctl_panel)))))
+                  (destroy_control ctl_panel))))
          (place_control `below
                         ctl_panel))
       (alert_box "The browser_environments command is only available when running in a locally served mode."
@@ -20103,7 +20140,9 @@
      description: (+ "<br><br>The `browser_environments` function opens a control that allows for the "
                      "user to select an available browser environment and opens a browser window for "
                      "that environment.<br>When the user selects a environment, or presses escape, "
-                     "the panel will close. ")
+                     "the panel will close.<br>If the `environments` directory has a `default` entry "
+                     "(see `http/default_environment`), the panel shows what it points to next to the "
+                     "search bar and marks that environment\'s row as Default. ")
      tags: ["browser" "environments" "seedling" "ui" "beta"]
      usage: []
      })
