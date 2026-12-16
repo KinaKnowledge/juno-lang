@@ -1,7 +1,7 @@
 // Source: compiler.lisp  
-// Build Time: 2026-12-16 06:30:45
-// Version: 2026.12.16.06.30
-export const DLISP_ENV_VERSION='2026.12.16.06.30';
+// Build Time: 2026-12-16 07:39:36
+// Version: 2026.12.16.07.39
+export const DLISP_ENV_VERSION='2026.12.16.07.39';
 
 
 
@@ -206,14 +206,14 @@ export async function init_compiler(Environment) {
     properties=new Set();
     current_obj=obj;
     await (async function(){
-         let __body_ref__274=async function() {
+         let __body_ref__283=async function() {
             await (await Environment.get_global("map"))(async function(item) {
                 return await properties["add"].call(properties,item)
             },await Object.getOwnPropertyNames(current_obj));
             return current_obj=await Object.getPrototypeOf(current_obj)
         };
         let __BREAK__FLAG__=false;
-        while(current_obj) { await __body_ref__274();
+        while(current_obj) { await __body_ref__283();
          if(__BREAK__FLAG__) {
              break;
             

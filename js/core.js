@@ -1,7 +1,7 @@
 // Source: core.lisp  
-// Build Time: 2026-12-16 06:30:45
-// Version: 2026.12.16.06.30
-export const DLISP_ENV_VERSION='2026.12.16.06.30';
+// Build Time: 2026-12-16 07:39:36
+// Version: 2026.12.16.07.39
+export const DLISP_ENV_VERSION='2026.12.16.07.39';
 
 
 
@@ -4620,16 +4620,16 @@ await Environment.set_global("sort_dependencies",async function() {
                                     return await (async function() {
                                         let __for_body__319=async function(req) {
                                             {
-                                                let _expr_41177;
+                                                let _expr_90737;
                                                 let req_sym;
                                                 let req_ns;
                                                 let explicit;
-                                                _expr_41177=await (async function(){
+                                                _expr_90737=await (async function(){
                                                      return await (await Environment.get_global("decomp_symbol"))(req,name) 
                                                 })();
-                                                req_sym=(_expr_41177 && _expr_41177["0"]);
-                                                req_ns=(_expr_41177 && _expr_41177["1"]);
-                                                explicit=(_expr_41177 && _expr_41177["2"]);
+                                                req_sym=(_expr_90737 && _expr_90737["0"]);
+                                                req_ns=(_expr_90737 && _expr_90737["1"]);
+                                                explicit=(_expr_90737 && _expr_90737["2"]);
                                                 if (check_true ((req_ns&& await (await Environment.get_global("not"))((req===symname))&& await (await Environment.get_global("not"))(await (await Environment.get_global("contains?"))(req,invalids))))){
                                                     {
                                                         if (check_true (await (await Environment.get_global("not"))((req_ns===name)))){

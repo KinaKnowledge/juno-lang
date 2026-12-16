@@ -1,7 +1,7 @@
 // Source: environment.lisp  
-// Build Time: 2026-12-16 06:30:45
-// Version: 2026.12.16.06.30
-export const DLISP_ENV_VERSION='2026.12.16.06.30';
+// Build Time: 2026-12-16 07:39:36
+// Version: 2026.12.16.07.39
+export const DLISP_ENV_VERSION='2026.12.16.07.39';
 
 
 
@@ -5177,29 +5177,29 @@ export async function init_dlisp(Environment)  {
         {
             await async function(){
                 comps[0]=await (async function(){
-                    let __array_op_rval__215=sanitizer_fn;
-                     if (__array_op_rval__215 instanceof Function){
-                        return await __array_op_rval__215((comps && comps["0"])) 
+                    let __array_op_rval__224=sanitizer_fn;
+                     if (__array_op_rval__224 instanceof Function){
+                        return await __array_op_rval__224((comps && comps["0"])) 
                     } else {
-                        return [__array_op_rval__215,(comps && comps["0"])]
+                        return [__array_op_rval__224,(comps && comps["0"])]
                     }
                 })();
                 return comps;
                 
             }();
             await (async function(){
-                 let __test_condition__216=async function() {
+                 let __test_condition__225=async function() {
                     return ((comps && comps.length)>0)
                 };
-                let __body_ref__217=async function() {
+                let __body_ref__226=async function() {
                     (acc).push((comps).shift());
                     return (acc_full).push(await (async function(){
                          return await (await Environment.get_global("expand_dot_accessor"))((acc).join("."),ctx) 
                     })())
                 };
                 let __BREAK__FLAG__=false;
-                while(await __test_condition__216()) {
-                     await __body_ref__217();
+                while(await __test_condition__225()) {
+                     await __body_ref__226();
                      if(__BREAK__FLAG__) {
                          break;
                         
