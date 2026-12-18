@@ -142,7 +142,6 @@
     ["border-radius" "4px"]
     ["padding" "3px"]])
 
-
 (create_css_entry "tbody.juno-big-table  td.al-cen"
    [["text-align" "center"]])
 
