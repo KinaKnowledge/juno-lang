@@ -885,6 +885,12 @@
                                  (for (value_code (or value_array []))
                                       [(dtext value_code) value_code]))))
        (boolean_type [ true false ])
+       ;; options that only show in the sample once a style is set: changing one of these 
+       ;; while the style is None moves the style to decimal so the change can be seen
+       (style_dependent_keys [ "minimumFractionDigits" "maximumFractionDigits"
+                               "minimumSignificantDigits" "maximumSignificantDigits"
+                               "signDisplay" "roundingPriority" "roundingMode"
+                               "trailingZeroDisplay" "useGrouping" ])
        (keys_and_values  {
                            _style: (construct_option [`decimal `currency `percent ] "None")
                            currency: (construct_option (sort (each *currency_values* first)) "Off")
@@ -940,6 +946,19 @@
                                  (if (is_number? (second (prop keys_and_values (first orig_path))))
                                      (parseInt new_value)
                                      new_value))))
+                        (when (and (eq nil locale_options_object.style)
+                                   (not (== "null" new_value))
+                                   (contains? (first path) style_dependent_keys))
+                           (set_prop locale_options_object
+                              `style "decimal")
+                           (set_prop settings_object
+                              `_style "decimal")
+                           (when view
+                              (let
+                                 ((style_select (-> view `querySelector "[lpath='_style']")))
+                                 (when style_select
+                                    (set_prop style_select
+                                       `value "decimal")))))
                         (try
                            (if options.on_change
                               (-> options `on_change path new_value))
@@ -1007,11 +1026,24 @@
        (col_id_for table_view.get_column_id_by_number)
        (target_row event.row)
        (target_column event.column)
+       (columns (or state.columns []))
+       ;; the nearest column index from `from` in direction `dir` (1 or -1) that isn't hidden, or -1 if none
+       (visible_column_from (function (from dir)
+                               (let
+                                  ((idx (+ from dir)))
+                                  (while (and (>= idx 0)
+                                              (< idx columns.length)
+                                              (prop (prop columns idx) `hidden))
+                                     (= idx (+ idx dir)))
+                                  (if (and (>= idx 0)
+                                           (< idx columns.length))
+                                      idx
+                                      -1))))
        (allowed_moves {
            `top: (> event.row 0)
-           `left: (> event.column 0)
+           `left: (>= (visible_column_from event.column -1) 0)
            `bottom: (< event.row (- state.total_rows 1))
-           `right: (< event.column (- state.total_columns 1))
+           `right: (>= (visible_column_from event.column 1) 0)
        })
        (shift_amount (fn (row column)
                         (let
@@ -1064,7 +1096,7 @@
          (progn
             (-> table_view `clear_selection)
             (inc target_row)
-            (= target_column 0)
+            (= target_column (Math.max 0 (visible_column_from -1 1)))
             (shift_amount target_row target_column)
             (-> table_view `add_selection [ (row_id_for target_row) (col_id_for target_column) ]
                 event.browser_event.shiftKey))
@@ -1074,7 +1106,7 @@
          (progn
             (-> table_view `clear_selection)
             (dec target_row)
-            (= target_column (- state.total_columns 1))
+            (= target_column (Math.max 0 (visible_column_from state.total_columns -1)))
             ;(log "shift back: " target_row target_column)
             (shift_amount target_row target_column)
             (-> table_view `add_selection [ (row_id_for target_row) (col_id_for target_column) ]
@@ -1084,7 +1116,7 @@
               allowed_moves.left)
          (progn
             (-> table_view `clear_selection)
-            (dec target_column)
+            (= target_column (visible_column_from target_column -1))
             (shift_amount target_row target_column)
             (-> table_view `add_selection [ (row_id_for target_row) (col_id_for target_column) ]
                 false))
@@ -1094,7 +1126,7 @@
          (progn
             (unless shift_key?
                (-> table_view `clear_selection))
-            (inc target_column)
+            (= target_column (visible_column_from target_column 1))
             ;(log "shifting right" target_row target_column)
             (shift_amount target_row target_column)
             (-> table_view `add_selection [ (row_id_for target_row) (col_id_for target_column) ]
@@ -1105,7 +1137,7 @@
          (progn
             (unless shift_key?
                (-> table_view `clear_selection))
-            (dec target_column)
+            (= target_column (visible_column_from target_column -1))
             (shift_amount target_row target_column)
             (-> table_view `add_selection [ (row_id_for target_row) (col_id_for target_column) ]
                                                                 event.browser_event.shiftKey))
@@ -2022,25 +2054,41 @@
                                                    (or (== key "name")
                                                        (== key "uuid")))
                                                 false ;; do nothing
+                                                (== key "number_formatter")
+                                                false ;; built per column below, never shared
                                                 else
                                                 (set_prop real_column_data
-                                                   key (if (is_string? value)
-                                                           (trim value)
-                                                           value))))
+                                                   key (cond
+                                                          (is_string? value)
+                                                          (trim value)
+                                                          ;; each column gets its own copy of object values (formats, filters), 
+                                                          ;; so that columns never share the same object 
+                                                          (is_object? value)
+                                                          (clone value)
+                                                          else
+                                                          value))))
                                         (cond
                                            (and (== column_data.data_type 2)
                                                 (is_object? format_view.settings))
                                            (set_prop real_column_data
                                               `date_format
-                                              format_view.settings)
+                                              (clone format_view.settings))
                                            (and (== column_data.data_type 1)
                                                 (is_object? format_view.settings))
-                                           (set_prop real_column_data
-                                              `number_format
-                                              format_view.settings
-                                              `number_formatter
-                                              format_view.formatter
-                                              ))
+                                           (let
+                                              ((number_format (clone format_view.settings)))
+                                              (set_prop real_column_data
+                                                 `number_format
+                                                 number_format
+                                                 `number_formatter
+                                                 (if (eq nil number_format.style)
+                                                     nil
+                                                     (try
+                                                        (new Intl.NumberFormat format_view.locale number_format)
+                                                        (catch Error (e)
+                                                           (progn
+                                                              (log_error "column_properties_dialog: invalid number_format: " e.message)
+                                                              nil)))))))
                                         (if (not (== orig_type real_column_data.data_type))
                                             (-> tbl `normalize column_id))
                                         (log "column_properties_dialog: apply_changes: filter_state " filter_state)
@@ -2404,6 +2452,7 @@
                                       `data_type: (profiled_data_type idx)
                                       `vertical_align: 0
                                       `uuid: (uuid)
+                                      `hidden: false
                                       }
                                     (is_object? col_data)
                                     (+  (clone col_data)
@@ -2419,6 +2468,7 @@
                                                    (prop header_names idx))
                                          `width: (column_width_for idx col_data.width)
                                          `uuid: (or col_data.uuid (uuid))
+                                         `hidden: (if col_data.hidden true false)
                                          `vertical_align: (or col_data.vertical_align 0)
                                          `data_type: (cond
                                                         (is_string? col_data.data_type)
@@ -2594,6 +2644,27 @@
                                      (reduce_sync (col state.columns)
                                         (when (not (eq nil (prop col property)))
                                            col))))
+       ;; hidden columns keep their place (and their letter name) but take no width on screen
+       (column_hidden? (function (col_idx)
+                          (let
+                             ((col (get_column_info col_idx)))
+                             (if (and col col.hidden)
+                                 true
+                                 false))))
+       (display_width_at (function (col_idx)   ;; the column's width, 0 if hidden, undefined if no such column
+                            (let
+                               ((col (get_column_info col_idx)))
+                               (cond
+                                  (not (is_object? col))
+                                  undefined
+                                  col.hidden
+                                  0
+                                  else
+                                  col.width))))
+       (get_hidden_columns (function ()
+                              (reduce_sync (col state.columns)
+                                 (when col.hidden
+                                    col.uuid))))
        (get_row_element_by_uuid (function (uuid_row)
                                    (if tbody_elem
                                       (-> tbody_elem `querySelector (+ "tr[row_id='" uuid_row "']"))
@@ -3217,9 +3288,15 @@
                                   (and (is_element? upper_left_corner)
                                        column_header_elements)
                                   (Math.round (- (sum (each column_header_elements `offsetWidth))
-                                                 (/ (sum (each (get_columns_for_viewport) `width)) state.render_scale)))
+                                                 (/ (viewport_display_width) state.render_scale)))
                                   else
-                                  (- (- state.display_geometry.width state.defaults.row_header_width) (sum (each (get_columns_for_viewport) `width)))))))
+                                  (- (- state.display_geometry.width state.defaults.row_header_width) (viewport_display_width))))))
+       (viewport_display_width (function ()
+                                  (let
+                                     ((acc 0))
+                                     (for (idx (range state.viewport.left (+ state.viewport.left state.viewport.num_columns)))
+                                          (inc acc (or (display_width_at idx) 0)))
+                                     acc)))
 
                                                            
        ;; calculates the current viewport as required and places it into state
@@ -3265,7 +3342,7 @@
                              ;; at right edge
                              (progn
                                 (= num_displayed_columns state.viewport.num_columns)
-                                (= next_column_width (prop (get_column_info col_idx) `width))
+                                (= next_column_width (display_width_at col_idx))
                                 ;(log "right: view width:" "wdelta:" width_delta "leftward col: " (prop (get_column_info col_idx) `name) next_column_width col_idx "vp:" state.viewport.left state.viewport.num_columns) 
                                 (= needs_col_adjustment false)
                                 (= finished true)
@@ -3285,7 +3362,7 @@
                                       (dec num_displayed_columns))))
                                 
                              (and (> (+ state.viewport.left state.viewport.num_columns) state.total_columns)
-                                  (> width_delta (prop (get_column_info col_idx) `width)))
+                                  (> width_delta (display_width_at col_idx)))
                              (progn
                                 (set_prop state.viewport
                                    `left (- state.viewport.left 1))
@@ -3303,9 +3380,9 @@
                                    (= col_data (get_column_info col_idx))
                                    (inc num_displayed_columns)
                                    (if col_data.width
-                                      (inc acc (prop col_data `width))
+                                      (inc acc (display_width_at col_idx))
                                       (= finished true))
-                                   (= next_column_width (prop (get_column_info (+ col_idx 1)) `width))
+                                   (= next_column_width (display_width_at (+ col_idx 1)))
                                    ;(log "cpv: num_displayed_columns: " num_displayed_columns " acc at: " acc "next_column_width: " next_column_width "thresh width: " width)
                                    (cond
                                       (eq nil next_column_width)
@@ -3369,7 +3446,7 @@
                                     ((dims (if (is_element? container_element)
                                                (dimensions container_element))))
                                     (set_prop state
-                                       `total_column_width (sum (each state.columns `width)))
+                                       `total_column_width (column_offset state.total_columns))
                                     (if (is_object? dims)
                                         (set_prop state
                                            `display_geometry
@@ -3420,9 +3497,13 @@
                                         (min_width (or options.defaults.min_column_width 75)))
                                        (set_prop state `auto_width_pending false)
                                        (for (col state.columns)
-                                            (if (-> auto_ids `has col.uuid)
-                                                (inc num_auto)
-                                                (inc fixed_width (or col.width state.defaults.column_width))))
+                                            (cond
+                                               col.hidden
+                                               nil
+                                               (-> auto_ids `has col.uuid)
+                                               (inc num_auto)
+                                               else
+                                               (inc fixed_width (or col.width state.defaults.column_width))))
                                        (when (> num_auto 0)
                                           (= each_width (Math.floor (/ (- (available_column_width) fixed_width) num_auto)))
                                           (when (>= each_width min_width)
@@ -3430,7 +3511,7 @@
                                                   (when (-> auto_ids `has col.uuid)
                                                      (set_prop col `width each_width)))
                                              (set_prop state
-                                                `total_column_width (sum (each state.columns `width)))))
+                                                `total_column_width (column_offset state.total_columns))))
                                        each_width)))
        
        ;; Horizontal scrolling model
@@ -3441,8 +3522,10 @@
        ;; remaining columns all fit, so the far right of the scrollbar shows the last column.
        
        (column_width_at (function (col_idx)
-                           (or (prop (get_column_info col_idx) `width)
-                               state.defaults.column_width)))
+                           (if (column_hidden? col_idx)
+                               0
+                               (or (prop (get_column_info col_idx) `width)
+                                   state.defaults.column_width))))
        (column_offset (function (col_idx)   ;; content pixels from the start of column 0 to the start of col_idx
                          (let
                             ((acc 0)
@@ -4052,7 +4135,16 @@
                                                (progn
                                                   (= render_error e)
                                                   nil)))
-                                         nil)))
+                                         nil))
+                          ;; hidden columns are skipped, the cells keep their column index
+                          (cells (let
+                                    ((acc []))
+                                    (for (cell row)
+                                         (inc idx)
+                                         (unless (column_hidden? idx)
+                                            (push acc
+                                               (render_cell cell row_meta idx cell_row_data row_style (== idx active_cell_num)))))
+                                    acc)))
                          (tr { `row_num: row_meta.row_number `row_id: row_meta.uuid
                                `class: (+ "juno-table-row "
                                           (if (and row_style row_style.class)
@@ -4063,9 +4155,7 @@
                                               ""))
                                `style: (+ (or row_style.style "") ";height: " row_meta.height "px;") }
                            (th { row_num: row_meta.row_number class: "juno-table-header" `style: (+ "position: relative; padding: 2px; text-align: center;")} (+ "" row_meta.row_number))
-                           (for (cell row)
-                                (inc idx)
-                                (render_cell cell row_meta idx cell_row_data row_style (== idx active_cell_num)))))))
+                           cells))))
        
        
        ;; draws everything *inside* the table element, effectively renders the table contents to the viewport
@@ -4079,9 +4169,19 @@
                    (let
                       ((cols (get_columns_for_viewport))
                        (idx (- state.viewport.left 1))
+                       ;; [column_index column] for each column in the viewport that isn't hidden
+                       (visible_cols (let
+                                        ((acc [])
+                                         (cidx (- state.viewport.left 1)))
+                                        (for (column cols)
+                                             (inc cidx)
+                                             (when (and column
+                                                        (not column.hidden))
+                                                (push acc [cidx column])))
+                                        acc))
                        (filtered_columns (make_set (each state.filters `column_id)))
                        (row_elem nil)
-                       (remaining_cols cols.length)
+                       (remaining_cols visible_cols.length)
                        (acc_width 0)
                        (th_style (+ " "
                                     (if (< state.defaults.col_header_height 30)
@@ -4108,11 +4208,10 @@
                          `append
                          (colgroup {}
                                    (col { width: (+ "" state.defaults.row_header_width "px;") }) ;; upper left hand corner block
-                                   (for (column cols)
-                                        (inc idx)
+                                   (for ((cidx column) visible_cols)
                                         (dec remaining_cols)
                                         (inc acc_width column.width)
-                                        (col (+ { column: idx  } 
+                                        (col (+ { column: cidx  } 
                                                 (if (> remaining_cols 0) 
                                                     { width: (+ "" column.width "px" ) }
                                                     {}))))))
@@ -4125,9 +4224,8 @@
                                    (tr
                                       (= upper_left_corner (th { style: (+ "position: relative; height: " state.defaults.col_header_height "px;") })) ;; upper left hand corner block
                                       (= column_header_elements
-                                         (for (column cols)
+                                         (for ((cidx column) visible_cols)
                                               (progn
-                                                 (inc idx)
                                                  (inc num_columns_appended)
                                                  (th (+ { class: (+ (if column.sorted
                                                                          "juno-col-sorted"
@@ -4140,7 +4238,7 @@
                                                                          ""))
                                                                 }
                                                         
-                                                        { column: idx title: idx 
+                                                        { column: cidx title: cidx 
                                                           style: th_style 
                                                           scope: "col"  })
                                                      (if column.sorted
@@ -4148,7 +4246,7 @@
                                                         "")
                                                      (if column.name
                                                         column.name
-                                                        (to_alpha_name idx))
+                                                        (to_alpha_name cidx))
                                                      ))))))))
                          (= header_offset_height theader_elem.offsetHeight)
                          ;(log "columns: width:" acc_width theader_elem.offsetWidth "vp nc:" state.viewport.num_columns "# cols:" cols.length)
@@ -4302,6 +4400,101 @@
                                   ;(log "set_position: " state.viewport.left state.viewport.num_columns)
                                   (check_focus)))
                            )))
+       ;; COLUMN VISIBILITY AND REMOVAL
+       
+       ;; hides or shows a column.  A hidden column stays in the data and keeps its position, so the
+       ;; letter names of the other columns don't change, but it isn't drawn and takes no width.
+       (set_column_hidden (fn (column_id hidden? caller)
+                             (let
+                                ((cdata (get_column_info_by_id column_id))
+                                 (was_hidden (if (and cdata cdata.hidden) true false))
+                                 (active (get_active_cell)))
+                                (cond
+                                   (not (is_object? cdata))
+                                   (throw RangeError (+ caller ": no column with the id: " column_id))
+                                   (== was_hidden hidden?)
+                                   cdata  ;; already in the requested state
+                                   else
+                                   (progn
+                                      (set_prop cdata
+                                         `hidden hidden?)
+                                      (when hidden?
+                                         ;; a hidden column can't stay selected or hold the active cell
+                                         (when (contains? column_id (flatten state.selection))
+                                            (clear_selection))
+                                         (when (and active
+                                                    (== active.1 column_id))
+                                            (clear_active_cell)))
+                                      (calculate_geometry)
+                                      (publish_event {
+                                                       `type: (if hidden? "hide_column" "unhide_column")
+                                                       `column_id: column_id
+                                                       `column_num: (get_column_number_by_id column_id)
+                                                       })
+                                      cdata)))))
+       
+       ;; removes a column and its values from every row (including rows that are filtered out).
+       ;; The columns to its right move left, so their letter names are recomputed.
+       (remove_column (fn (column_id)
+                         (let
+                            ((cnum (get_column_number_by_id column_id))
+                             (cdata (get_column_info_by_id column_id))
+                             (col_map {})
+                             (idx -1))
+                            (unless (and (is_number? cnum)
+                                         (is_object? cdata))
+                               (throw RangeError (+ "remove_column_by_id: no column with the id: " column_id)))
+                            (clear_selection)
+                            ;; search results and a filter on this column would point at a column that is gone
+                            (when state.search
+                               (reset_search))
+                            (when (contains? column_id (each state.filters `column_id))
+                               (set_prop state
+                                  `filters
+                                  (reduce_sync (f state.filters)
+                                     (when (not (== f.column_id column_id))
+                                        f)))
+                               (set_prop cdata
+                                  `filter nil)
+                               (apply_filters true true))
+                            (for (row (values state.row_data_by_id))
+                                 (when (is_array? row)
+                                    (when (and (row_has_meta? row)
+                                               (is_object? (prop (first row) `cell_meta)))
+                                       (delete_prop (prop (first row) `cell_meta) column_id))
+                                    (when (> row.length (+ cnum 1))
+                                       (-> row `splice (+ cnum 1) 1))))
+                            (when (and (is_array? state.header_row)
+                                       (> state.header_row.length cnum))
+                               (-> state.header_row `splice cnum 1))
+                            (-> state.columns `splice cnum 1)
+                            (for (col state.columns)
+                                 (inc idx)
+                                 (set_prop col_map
+                                    col.uuid idx))
+                            (set_prop state
+                               `total_columns state.columns.length
+                               `column_id_map col_map
+                               `auto_width_columns (reduce_sync (cid (or state.auto_width_columns []))
+                                                      (when (not (== cid column_id))
+                                                         cid)))
+                            (get_column_sequence)
+                            (when (and state.last_focus
+                                       (== state.last_focus.1 column_id)
+                                       (> state.total_columns 0))
+                               (set_prop state
+                                  `last_focus
+                                  [state.last_focus.0 (get_column_id_by_number (Math.min cnum (- state.total_columns 1)))]))
+                            (set_prop state.viewport
+                               `left (Math.max 0 (Math.min state.viewport.left (- state.total_columns 1))))
+                            (calculate_geometry)
+                            (publish_event {
+                                             `type: "remove_column"
+                                             `column_id: column_id
+                                             `column_num: cnum
+                                             `column: cdata
+                                             })
+                            cdata)))
        (rename_column (fn (identifier new_name)
                          (let
                             ((cdata (cond
@@ -4565,8 +4758,10 @@
                                        (progn
                                           ;(log "store_result: found: " row_meta.uuid col_num)
                                           (= col_meta (get_column_info_by_id (get_column_id_by_number col_num)))
-                                          (make_path [ row_meta.uuid col_meta.uuid ] results.paths true)
-                                          (push results.order [ row_meta.uuid col_meta.uuid]))))
+                                          ;; values in hidden columns aren't search results
+                                          (unless col_meta.hidden
+                                             (make_path [ row_meta.uuid col_meta.uuid ] results.paths true)
+                                             (push results.order [ row_meta.uuid col_meta.uuid])))))
                       (is_regex search_opts.regex)
                       (is_case_sensitive search_opts.case_sensitive)
                       (filter_mode search_opts.filter_results)
@@ -4925,7 +5120,8 @@
                                                    (range grow_from (+ grow_from grow_count))
                                                    (range_inc (+ grow_from grow_count) grow_from)))
                                           (= inserted_id (get_column_id_by_number idx))
-                                          (when (not (contains? inserted_id (each sel `1)))
+                                          (when (and (not (column_hidden? idx))
+                                                     (not (contains? inserted_id (each sel `1))))
                                              (push sel [ `* inserted_id ] )))
                                      (when (not (contains? path.1 (each sel `1)))
                                         (push sel path))))
@@ -5205,6 +5401,23 @@
                             (when (or event.row_id event.column_id event.all_cells)
                                (publish_event event)))))
        
+       ;; asks the user before a column and its data are removed, returns true if removed
+       (confirm_remove_column (fn (column_id)
+                                 (let
+                                    ((cdata (get_column_info_by_id column_id))
+                                     (choice nil))
+                                    (when cdata
+                                       (= choice
+                                          (request_button_choice (+ (dtext "Remove the column") " "
+                                                                    (or cdata.name (to_alpha_name (get_column_number_by_id column_id)))
+                                                                    "? " (dtext "Its values are removed from every row."))
+                                                                 [[(dtext "Remove Column") 1]
+                                                                  [(dtext "Cancel") 2]]))
+                                       (if (== (+ "" choice) "1")
+                                           (progn
+                                              (remove_column column_id)
+                                              true)
+                                           false)))))
        (handle_context_menu (fn (e)
                                (let
                                   ((cell_data (get_data_for_elem e.srcElement))
@@ -5268,7 +5481,14 @@
                                                                                               })
                                                                        (progn
                                                                           (log "selected: " it)
-                                                                          (set_column_data_type event.column_id (parseInt it)))))]]
+                                                                          (set_column_data_type event.column_id (parseInt it)))))]
+                                                              ["--" nil]
+                                                              [(dtext "Hide Column")
+                                                               (fn (menu_click_event)
+                                                                  (set_column_hidden event.column_id true "hide_column_by_id"))]
+                                                              [(+ (dtext "Remove Column") "...")
+                                                               (fn (menu_click_event)
+                                                                  (confirm_remove_column event.column_id))]]
                                                              {
                                                                `min_width: 200
                                                                }
@@ -5464,6 +5684,9 @@
                      (all_data_rows)
                      (map (fn (row) (rest row))
                           (all_data_rows))))
+          `get_rows (function ()   ;; synchronous: every row's values, in the original order, without meta
+                       (for (row_id state.original_sort_order)
+                            (rest (prop state.row_data_by_id row_id))))
           `get_filtered_data (fn ()
                                 (filtered_data_rows))
           `get_current_dimensions (function ()
@@ -5478,6 +5701,16 @@
                                (get_column_info_by_id id))
           `get_column_id_by_number (function (id)
                                       (get_column_id_by_number id))
+          `remove_column_by_id (fn (column_id)
+                                  (remove_column column_id))
+          `confirm_remove_column (fn (column_id)
+                                    (confirm_remove_column column_id))
+          `hide_column_by_id (fn (column_id)
+                                (set_column_hidden column_id true "hide_column_by_id"))
+          `unhide_column_by_id (fn (column_id)
+                                  (set_column_hidden column_id false "unhide_column_by_id"))
+          `get_hidden_columns (function ()
+                                 (get_hidden_columns))
           `get_path (function (path)
                        (get_path path))
           `get_row_by_id (function (row_id)
@@ -5528,7 +5761,16 @@
                      (resize))
           `options (function ()
                       (+ {
-                           columns: state.columns
+                           ;; number_formatter is an Intl.NumberFormat instance rebuilt from number_format
+                           ;; when the table is created, so it is left out of the exported columns
+                           columns: (for (col state.columns)
+                                       (let
+                                          ((col_copy (+ {} col)))
+                                          (delete_prop col_copy `number_formatter)
+                                          (when (is_object? col_copy.number_format)
+                                             (set_prop col_copy
+                                                `number_format (clone col_copy.number_format)))
+                                          col_copy))
                            viewport: {
                                        top: state.viewport.top
                                        left: state.viewport.left
@@ -5639,7 +5881,7 @@
                      "scale:number - The initial render scale of the table.  Defaults to 0.9.  When set later via "
                      "`set_scale` the value is bounded between 0.1 and 3.<br>"
                      "read_only:boolean - If true, cells cannot be edited and the built in column header context "
-                     "menu is not offered.  Defaults to false.<br>"
+                     "menu, which includes Hide Column and Remove Column, is not offered.  Defaults to false.<br>"
                      "table_style:string - Additional CSS text appended to the style of the table element.<br>"
                      "table_class:string - A CSS class name to apply to the table element.<br>"
                      "fixed_width:boolean - If true, adds the `fixed-width` class to the table body.<br>"
@@ -5667,6 +5909,7 @@
                      "on_event:function - Called as `(event intf)` for each table event, such as `set_active_cell`, "
                      "`clear_active_cell`, `set_value_at_position`, `rename_column`, `set_column_data_type`, "
                      "`set_filter`, `reset_filters`, `move_to_search_result`, `show_only_search_rows`, "
+                     "`hide_column`, `unhide_column`, `remove_column`, "
                      "`reset_search`, `reset_search_filter`, `contextmenu` and `table_complete`.  Each event has "
                      "`type`, `source_id` and `event_id` properties.  Handler errors are caught and logged.<br>"
                      "log_events:boolean - If true, each published event is written to the log.<br>"
@@ -5689,14 +5932,22 @@
                      "uuid:string - A stable column id.  Defaults to a generated uuid.<br>"
                      "sorted:number - The sort direction, 0 ascending or 1 descending.  If set, the table is "
                      "sorted by the first such column when the data is set.<br>"
+                     "hidden:boolean - If true, the column is not drawn.  It keeps its position, so the "
+                     "letter names of the other columns don't change: with columns A, B, C and D and B hidden, "
+                     "the headers show A, C and D.  Hidden columns are skipped by keyboard navigation and "
+                     "search.  Every column has this property and it defaults to false.<br>"
                      "Other properties, such as `date_format`, `number_formatter` and `color_code_data_types`, "
                      "are kept with the column and used when rendering.  The `options` method of the interface "
                      "returns the current column definitions, which can be passed back in to recreate the "
                      "table.<br><br>"
                      "#### Interface  <br><br>"
                      "The returned object contains `id` and `view` (the table's root element), plus functions to "
-                     "manage the data: `set`, `get`, `get_path`, `set_path`, `get_filtered_data`, `normalize`, "
-                     "`get_state`, `get_columns`, `get_column_by_id`, `get_data_type_map` and `destroy`; the view: "
+                     "manage the data: `set`, `get`, `get_rows` (synchronous), `get_path`, `set_path`, `get_filtered_data`, `normalize`, "
+                     "`get_state`, `get_columns`, `get_column_by_id`, `get_data_type_map` and `destroy`; the "
+                     "columns: `remove_column_by_id` (removes the column with the given uuid and its values from "
+                     "every row, then redraws), `confirm_remove_column` (asks the user first), `hide_column_by_id`, "
+                     "`unhide_column_by_id` and `get_hidden_columns` (an array of the uuids of the hidden "
+                     "columns); the view: "
                      "`redraw`, `resize`, `options`, `set_option`, `set_scale`, `set_fixed_width`, `set_stripes`, "
                      "`set_position`, `focus`, `path_visible?` and `show_geometry_view`; selection and the active "
                      "cell: `add_selection`, `remove_selection`, `clear_selection`, `select_all`, `get_selection`, "
@@ -5842,6 +6093,9 @@
                         [])
                     ["Reset Filters" (fn (e)
                                         (reset_filters))]
+                    [(+ (dtext "Hidden Columns") "...")
+                     (fn (e)
+                        (hidden_columns_dialog))]
                     ["Log State" (fn (e)
                                     (log (-> table_view `get_state)))]
                     ]))
@@ -6028,6 +6282,10 @@
                                  (== event.type "contextmenu")
                                  (progn
                                     (handle_context_menu event))
+                                 (or (== event.type "hide_column")
+                                     (== event.type "unhide_column")
+                                     (== event.type "remove_column"))
+                                 (refresh_hidden_columns_dialog)
                                  (== event.type "click")
                                  (try
                                     (progn
@@ -6091,6 +6349,118 @@
                               (if options.log_events
                                  (log "event: " event "position: " position.history.length position.point))
                               )))
+    ;; the columns a column context menu acts on: the selected columns, or the clicked column
+    (menu_column_ids (fn (event)
+                        (if (and event.multi_selection
+                                 (== event.selection_type "column"))
+                            (-> table_view `get_selected_column_ids)
+                            [event.column_id])))
+    (hide_columns (fn (column_ids)
+                     (progn
+                        (for (column_id column_ids)
+                             (-> table_view `hide_column_by_id column_id))
+                        (refresh_hidden_columns_dialog))))
+    (remove_columns (fn (column_ids)
+                       (if (== column_ids.length 1)
+                           (-> table_view `confirm_remove_column column_ids.0)
+                           (when (== (+ ""
+                                        (request_button_choice (+ (dtext "Remove") " " column_ids.length " "
+                                                                  (dtext "columns") "? "
+                                                                  (dtext "Their values are removed from every row."))
+                                                               [[(dtext "Remove Columns") 1]
+                                                                [(dtext "Cancel") 2]]))
+                                     "1")
+                              (for (column_id column_ids)
+                                   (-> table_view `remove_column_by_id column_id))
+                              (refresh_hidden_columns_dialog)
+                              true))))
+    ;; Hidden Columns dialog: visible columns on the left, hidden columns on the right,
+    ;; with > and < buttons between them to hide and show the selected columns
+    (hidden_columns_view nil)
+    (refresh_hidden_columns_dialog (fn ()
+                                      (when (and hidden_columns_view table_view)
+                                         (-> hidden_columns_view `refresh))))
+    (hidden_columns_dialog (fn ()
+                              (if hidden_columns_view
+                                  (-> hidden_columns_view `refresh)
+                                  (let
+                                     ((list_style "width: 100%; flex-grow: 1; min-height: 150px;")
+                                      (visible_select (select { `multiple: true `t_role: "visible_columns" `style: list_style }))
+                                      (hidden_select (select { `multiple: true `t_role: "hidden_columns" `style: list_style }))
+                                      (hide_button (button { `title: (dtext "Hide the selected columns") `t_role: "hide_columns" `style: "min-width: 40px;" } ">"))
+                                      (show_button (button { `title: (dtext "Show the selected columns") `t_role: "show_columns" `style: "min-width: 40px;" } "<"))
+                                      (column_label (fn (col idx)
+                                                       (if (and col.name
+                                                                (not (blank? (+ "" col.name))))
+                                                           (+ (to_alpha_name idx) " - " col.name)
+                                                           (to_alpha_name idx))))
+                                      (refresh (fn (keep_selected)
+                                                  (let
+                                                     ((idx -1)
+                                                      (keep (make_set (or keep_selected []))))
+                                                     (-> visible_select `replaceChildren)
+                                                     (-> hidden_select `replaceChildren)
+                                                     (for (col (-> table_view `get_columns))
+                                                          (inc idx)
+                                                          (-> (if col.hidden hidden_select visible_select)
+                                                             `append
+                                                             (option (+ { `value: col.uuid }
+                                                                        (if (-> keep `has col.uuid)
+                                                                            { `selected: true }
+                                                                            {}))
+                                                                     (column_label col idx))))
+                                                     (set_disabled_if (== 0 visible_select.options.length) hide_button)
+                                                     (set_disabled_if (== 0 hidden_select.options.length) show_button))))
+                                      (set_disabled_if (fn (disabled? elem)
+                                                          (if disabled?
+                                                              (set_disabled elem)
+                                                              (set_enabled elem))))
+                                      (move_selected (fn (from_select hide?)
+                                                        (let
+                                                           ((ids (for (opt (Array.from from_select.selectedOptions))
+                                                                      opt.value)))
+                                                           (for (column_id ids)
+                                                                (if hide?
+                                                                    (-> table_view `hide_column_by_id column_id)
+                                                                    (-> table_view `unhide_column_by_id column_id)))
+                                                           (refresh ids))))
+                                      (column_list (fn (title list_elem)
+                                                      (div { `style: "flex: 1; display: flex; flex-direction: column; min-width: 0;" }
+                                                           (div { `style: "font-weight: bold; padding-bottom: 5px;" } title)
+                                                           list_elem)))
+                                      (view (div { `style: "display: flex; gap: 10px; padding: 10px; height: calc(100% - 20px); box-sizing: border-box;" }
+                                                 (column_list (dtext "Visible Columns") visible_select)
+                                                 (div { `style: "display: flex; flex-direction: column; justify-content: center; gap: 10px;" }
+                                                      hide_button
+                                                      show_button)
+                                                 (column_list (dtext "Hidden Columns") hidden_select))))
+                                     (attach_event_listener hide_button `click
+                                        (fn (e)
+                                           (move_selected visible_select true)))
+                                     (attach_event_listener show_button `click
+                                        (fn (e)
+                                           (move_selected hidden_select false)))
+                                     (attach_event_listener visible_select `dblclick
+                                        (fn (e)
+                                           (move_selected visible_select true)))
+                                     (attach_event_listener hidden_select `dblclick
+                                        (fn (e)
+                                           (move_selected hidden_select false)))
+                                     (refresh)
+                                     (= hidden_columns_view
+                                        {
+                                          `refresh: (fn ()
+                                                       (refresh))
+                                          `view: view
+                                          `win: (floating_div view
+                                                              {
+                                                                `title: (dtext "Hidden Columns")
+                                                                `controls: true
+                                                                `on_close: (fn ()
+                                                                              (= hidden_columns_view nil))
+                                                                `position: { `height: 380 `width: 520 }
+                                                                })
+                                          })))))
     (column_menu (fn (event)
                             [(if event.multi_selection
                                  []
@@ -6122,6 +6492,22 @@
                              (if (== event.selection_type "column")
                                  ["--" nil]
                                  [])
+                             [(if (and event.multi_selection
+                                       (== event.selection_type "column"))
+                                  (dtext "Hide Selected Columns")
+                                  (dtext "Hide Column"))
+                              (fn (menu_click_event)
+                                 (hide_columns (menu_column_ids event)))]
+                             (if options.read_only
+                                 []
+                                 [(+ (if (and event.multi_selection
+                                              (== event.selection_type "column"))
+                                         (dtext "Remove Selected Columns")
+                                         (dtext "Remove Column"))
+                                     "...")
+                                  (fn (menu_click_event)
+                                     (remove_columns (menu_column_ids event)))])
+                             ["--" nil]
                              ]))
     (clipboard_menu (fn (event)
                        [(if event.selection_type
@@ -6306,8 +6692,23 @@
     (undo (fn (e)
                 (progn
                    (log "undo:" e))))
+    ;; Data passed in directly is saved as the table currently holds it, so it stays in step with
+    ;; the saved columns after a column is removed.  Data given as a path is saved as the path.
+    (data_passed_directly? (and (is_array? data_or_path)
+                                (is_array? data_or_path.0)))
+    (current_data (function ()
+                     (let
+                        ((rows (-> table_view `get_rows))
+                         (header_row (prop (-> table_view `get_state) `header_row)))
+                        (if (and options.has_header_row
+                                 (is_array? header_row))
+                            (conj [(clone header_row)] rows)
+                            rows))))
     (to_json (function ()
-                `(ctable ,#data_or_path
+                `(ctable ,#(if (and data_passed_directly?
+                                    (is_object? table_view))
+                               (current_data)
+                               data_or_path)
                          ,#(+ options
                               (-> table_view `options)))))
     (on_initialize (fn (self)
